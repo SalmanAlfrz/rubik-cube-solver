@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { SolutionLoader } from "@/components/solver/solution-view";
+import { checkCube, isFace, sizeOf } from "@/lib/cube";
+import { getSession } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Langkah penyelesaian" };
+
+export default async function SolutionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const { kubus, cara } = await searchParams;
+  const cubeState = typeof kubus === "string" ? kubus : "";
+  const size = sizeOf(cubeState);
+  // An address without a solvable cube has nothing to show.
+  if (!size || ![...cubeState].every(isFace) || checkCube(cubeState).length)
+    redirect("/isi-warna");
+  return (
+    <SolutionLoader
+      key={cubeState}
+      size={size}
+      cubeState={cubeState}
+      mode={cara === "kamera" ? "camera" : "manual"}
+      signedIn={Boolean(await getSession())}
+    />
+  );
+}

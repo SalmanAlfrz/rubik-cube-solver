@@ -1,9 +1,9 @@
 import starter from "../../starter.config.json";
 
-// Change these values to give every page your app's name and description.
+// Name, description, and landing page used across the app.
 export const siteConfig = {
   id: starter.id,
   name: starter.name,
   description: starter.description,
-  homePath: "/app",
+  homePath: "/",
 } as const;

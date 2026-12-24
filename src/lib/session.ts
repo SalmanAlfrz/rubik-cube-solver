@@ -10,9 +10,12 @@ export const getSession = cache(async () =>
 );
 
 // Use at the data boundary too: a layout alone doesn't protect actions or APIs.
-export async function requireSession() {
+export async function requireSession(returnTo?: string) {
   const session = await getSession();
-  if (!session) redirect("/sign-in");
+  if (!session)
+    redirect(
+      returnTo ? `/masuk?kembali=${encodeURIComponent(returnTo)}` : "/masuk",
+    );
   return session;
 }
 
@@ -27,8 +30,11 @@ export async function hasPermission(userId: string, permissions: Permissions) {
 
 // Page and Server Action guard. Renders not-found rather than a "forbidden"
 // screen so a signed-in user cannot map out the routes they lack access to.
-export async function requirePermission(permissions: Permissions) {
-  const session = await requireSession();
+export async function requirePermission(
+  permissions: Permissions,
+  returnTo?: string,
+) {
+  const session = await requireSession(returnTo);
   if (!(await hasPermission(session.user.id, permissions))) notFound();
   return session;
 }

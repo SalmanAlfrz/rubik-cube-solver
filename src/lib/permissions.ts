@@ -9,6 +9,8 @@ import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 export const statement = {
   ...defaultStatements,
   notes: ["read-any", "delete-any"],
+  lessons: ["manage"],
+  patterns: ["manage"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -16,10 +18,12 @@ export const ac = createAccessControl(statement);
 // A role is a subset of the statement. Keep `user` deliberately empty: the
 // signed-in default should be able to do nothing beyond its own records.
 export const roles = {
-  user: ac.newRole({ notes: [] }),
+  user: ac.newRole({ notes: [], lessons: [], patterns: [] }),
   admin: ac.newRole({
     ...adminAc.statements,
     notes: ["read-any", "delete-any"],
+    lessons: ["manage"],
+    patterns: ["manage"],
   }),
 } as const;
 

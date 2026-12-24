@@ -1,30 +1,46 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Rubik, Rubik_Mono_One } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { Providers } from "@/components/providers";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
+
+const rubik = Rubik({ subsets: ["latin"], variable: "--font-rubik" });
+const rubikMono = Rubik_Mono_One({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-rubik-mono",
+});
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} — Your starting point`,
+    default: `${siteConfig.name}: isi warna, ikuti langkahnya`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
 };
 
+export const viewport: Viewport = { themeColor: "#c6c8ca" };
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="id" className={`${rubik.variable} ${rubikMono.variable}`}>
       <body>
         <Providers>
           <a
             href="#main-content"
-            className="sr-only z-50 rounded-md bg-foreground p-3 text-background focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+            className="sr-only z-50 rounded-md bg-black p-3 text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
           >
-            Skip to content
+            Langsung ke isi
           </a>
-          {children}
+          <SiteHeader />
+          <main id="main-content">{children}</main>
+          <SiteFooter />
+          <Toaster />
         </Providers>
       </body>
     </html>

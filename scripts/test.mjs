@@ -1,8 +1,13 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readdirSync } from "node:fs";
+import { readdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
-import { root } from "./lib.mjs";
+import { availablePostgresPort, root } from "./lib.mjs";
+import {
+  dockerAvailable,
+  startPortable,
+  stopPortable,
+} from "./portable-postgres.mjs";
 
 const mode = process.argv[2];
 if (!["unit", "e2e"].includes(mode))
@@ -10,6 +15,10 @@ if (!["unit", "e2e"].includes(mode))
 const project = `starter-pg-test-${randomBytes(8).toString("hex")}`;
 const password = randomBytes(24).toString("hex");
 const dockerArgs = ["compose", "-p", project, "-f", "compose.test.yaml"];
+// Without Docker the same PostgreSQL version runs from .data/, in a folder that
+// belongs to this run only.
+const useDocker = dockerAvailable();
+const portableDir = resolve(root, ".data", project);
 const env = { ...process.env, STARTER_TEST_PASSWORD: password };
 let active;
 let interrupted = false;
@@ -45,10 +54,7 @@ async function run(command, args, childEnv = env, capture = false) {
   });
 }
 
-try {
-  console.log(
-    "Starting an isolated PostgreSQL test server. The app database is not used.",
-  );
+async function startDocker() {
   await run("docker", [
     ...dockerArgs,
     "up",
@@ -67,6 +73,50 @@ try {
   const port = address.trim().match(/^127\.0\.0\.1:(\d+)$/)?.[1];
   if (!port)
     throw new Error("Could not determine the isolated PostgreSQL port.");
+  return port;
+}
+
+async function startWithoutDocker() {
+  const port = await availablePostgresPort();
+  await startPortable({
+    dataDir: portableDir,
+    user: "starter_test",
+    password,
+    database: "starter_test",
+    port,
+  });
+  return port;
+}
+
+/** Removes only what this run created. */
+function cleanUp() {
+  if (useDocker) {
+    const result = spawnSync(
+      "docker",
+      [...dockerArgs, "down", "--volumes", "--remove-orphans"],
+      { cwd: root, env, stdio: "inherit" },
+    );
+    if (result.error || result.status !== 0)
+      throw new Error(
+        `Remove the disposable Docker Compose project ${project} after checking Docker.`,
+      );
+    return;
+  }
+  if (!stopPortable(portableDir))
+    throw new Error(`Stop the test server and remove ${portableDir}.`);
+  for (const path of [
+    portableDir,
+    `${portableDir}.log`,
+    `${portableDir}-setup.log`,
+  ])
+    rmSync(path, { recursive: true, force: true, maxRetries: 5 });
+}
+
+try {
+  console.log(
+    "Starting an isolated PostgreSQL test server. The app database is not used.",
+  );
+  const port = await (useDocker ? startDocker() : startWithoutDocker());
   const url = `postgresql://starter_test:${password}@127.0.0.1:${port}/starter_test`;
   const testEnv = {
     ...env,
@@ -79,6 +129,7 @@ try {
   };
   delete testEnv.__NEXT_PROCESSED_ENV;
   await run(process.execPath, ["scripts/migrate.mjs"], testEnv);
+  await run(process.execPath, ["scripts/seed.mjs"], testEnv);
   if (mode === "unit") {
     const files = readdirSync(resolve(root, "tests"))
       .filter((file) => file.endsWith(".test.mjs"))
@@ -93,20 +144,14 @@ try {
   }
 } catch (error) {
   console.error(
-    `Tests stopped: ${error.message} Start Docker Desktop if needed.`,
+    `Tests stopped: ${error.message}${useDocker ? " Start Docker Desktop if needed." : ""}`,
   );
   process.exitCode = interrupted ? 130 : 1;
 } finally {
-  // This generated project owns only this run's disposable test server.
-  const result = spawnSync(
-    "docker",
-    [...dockerArgs, "down", "--volumes", "--remove-orphans"],
-    { cwd: root, env, stdio: "inherit" },
-  );
-  if (result.error || result.status !== 0) {
-    console.error(
-      `Test cleanup failed. Remove the disposable Docker Compose project ${project} after checking Docker.`,
-    );
+  try {
+    cleanUp();
+  } catch (error) {
+    console.error(`Test cleanup failed. ${error.message}`);
     process.exitCode = 1;
   }
 }

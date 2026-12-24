@@ -5,48 +5,59 @@ One app, one package, one PostgreSQL database. A monorepo or shared package laye
 ```text
 src/
   app/
-    page.tsx                    starter welcome and first prompt
-    (auth)/                     sign-in and sign-up pages
-    (protected)/app/page.tsx     blank, authenticated application
-    api/auth/[...all]/route.ts   Better Auth's HTTP endpoints
-    api/notes/route.ts           authenticated list/create example
-    api/notes/[id]/route.ts      authenticated read/update/delete example
+    page.tsx                    home, with a cube that solves itself
+    isi-warna, scan, solusi/    enter colors, scan with the camera, play the solution
+    belajar, pola, timer/       academy, pattern library, speed timer
+    riwayat, masuk, daftar/     saved solutions and times, accounts
+    kelola/                     lesson and pattern management for admins
+    api/                        thin HTTP handlers; see backend.md
   components/
+    cube/                       3D cube (React Three Fiber), 2D cube, move tiles
     ui/                         shadcn/ui source, owned by this project
-    auth-form.tsx               interactive signin/signup form
-    providers.tsx               reduced-motion configuration
-  config/site.ts                shared identity and app path
-  db/
-    schema/
-      index.ts                  shared export entrypoint for all tables
-      user.ts                   Better Auth user table
-      session.ts                Better Auth session table
-      account.ts                Better Auth provider/password table
-      verification.ts           Better Auth verification table
-      notes.ts                  example user-owned application table
-    index.ts                    server-only PostgreSQL/Drizzle pool
-  services/notes.service.ts     application rules and all Notes queries
-  validators/notes.ts           strict request validation and input types
+    solver, lessons, patterns, timer, history, manage, account/
   lib/
-    api.ts                      API session, origin, JSON, and error helpers
-    auth.ts                     server-side Better Auth configuration
-    auth-client.ts              same-origin browser client
-    session.ts                  real session validation
-    env.ts                      validated server settings
+    cube/                       cube states, moves, scrambles, validity check
+    lesson-content.ts           reads lesson text with its demo blocks
+    scan.ts                     turns camera pixels into cube colors
+    api.ts, session.ts          sessions, permissions, origin, JSON errors
+    permissions.ts              roles and what they may do
+  solver/                       one module per cube size, no web or database code
+    index.ts                    picks the module and checks every answer
+    worker.ts                   runs it on its own thread
+  services/                     application rules and all database queries
+  validators/                   strict request validation and input types
+  db/
+    schema/                     one file per table, exported from index.ts
+    seed/                       starting lessons and patterns
+  instrumentation.ts            starts the solver thread with the server
 drizzle/                        SQL migrations and migration metadata
-scripts/                        setup, diagnosis, migrations, safe copying
+scripts/                        setup, diagnosis, migrations, seeding
+prototype/                      the static HTML prototype the pages came from
 .agents/skills/                 workflows for coding assistants
 ```
 
+## The solver
+
+A cube state is a string of colors: the sides U, R, F, D, L, B, each from top left to bottom right. `checkCube` in `src/lib/cube/check.ts` explains why a state is impossible; the browser uses it for quick feedback and the server uses the same function for the real decision.
+
+| Size | Method                                                                  | Usual length    |
+| ---- | ----------------------------------------------------------------------- | --------------- |
+| 2x2  | A table with the distance of every state, so the way is always shortest | at most 11      |
+| 3x3  | Kociemba's two-phase algorithm from three directions and the inverse    | 20 or fewer     |
+| 4x4  | Centers, then edge pairs, then as a 3x3                                 | about 55 to 65  |
+| 5x5  | The same, with one more kind of center piece                            | about 85 to 100 |
+
+The tables take a few seconds to build. `src/instrumentation.ts` starts the thread when the server starts, 3x3 first. To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
+
 ## Request flow
 
-The browser form calls Better Auth through `/api/auth`. Better Auth validates credentials, hashes passwords, writes through Drizzle, and manages session cookies. The browser redirects to `/app`. The protected layout and page read the session through Better Auth before displaying user information. Signout revokes the session through the same library.
+The browser form calls Better Auth through `/api/auth`. Better Auth validates credentials, hashes passwords, writes through Drizzle, and manages session cookies. The browser then returns to the page the visitor came from. Signout revokes the session through the same library.
 
-`getSession()` is React-request-cached, not persistently cached between users. `requireSession()` redirects anonymous visitors to `/sign-in`. The base does not implement a second token system, middleware cookie-only authorization, or a custom password hasher.
+`getSession()` is React-request-cached, not persistently cached between users. `requireSession()` redirects anonymous visitors to `/masuk`. The base does not implement a second token system, middleware cookie-only authorization, or a custom password hasher.
 
 Authentication at a layout is a UI gate. New actions and APIs must authenticate independently and filter user-owned rows by `session.user.id`. Return 401 from APIs for missing sessions; do not redirect an API client to an HTML signin page. Return a not-found result for a row the user does not own.
 
-Application requests follow **API route → session/validation → service → Drizzle**. The [backend guide](backend.md) defines the HTTP contract and a complete CRUD example. Services receive a verified user ID and enforce ownership in their queries. The API layer owns request parsing, responses, mutation origin checks, and JSON errors. Database queries stay out of routes and components. Notes is a reference backend; its UI is left for feature work.
+Application requests follow **API route → session/validation → service → Drizzle**. The [backend guide](backend.md) defines the HTTP contract. Services receive a verified user ID and enforce ownership in their queries. The API layer owns request parsing, responses, mutation origin checks, and JSON errors. Database queries stay out of routes and components.
 
 ## Data and configuration
 

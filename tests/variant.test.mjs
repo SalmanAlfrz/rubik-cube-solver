@@ -13,6 +13,20 @@ import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { createVariant } from "../scripts/create-variant.mjs";
 
+// Windows only allows links with developer mode or administrator rights.
+const cannotLink = (() => {
+  const parent = mkdtempSync(resolve(tmpdir(), "starter-link-"));
+  try {
+    writeFileSync(resolve(parent, "target"), "");
+    symlinkSync(resolve(parent, "target"), resolve(parent, "link"));
+    return false;
+  } catch {
+    return "this computer does not allow symbolic links";
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+})();
+
 function fixture(parent) {
   const source = resolve(parent, "base");
   const files = {
@@ -52,82 +66,91 @@ function fixture(parent) {
   return source;
 }
 
-test("a derivative preserves base files and provenance while excluding local state", () => {
-  const parent = mkdtempSync(resolve(tmpdir(), "starter-variant-"));
-  try {
-    const source = fixture(parent);
-    symlinkSync(
-      resolve(source, ".env.local"),
-      resolve(source, "src/leaked-secret"),
-    );
-    const target = createVariant(
-      "dashboard",
-      resolve(parent, "dashboard"),
-      source,
-    );
-    assert.equal(
-      JSON.parse(readFileSync(resolve(target, "package.json"))).name,
-      "ngodingpakeai-dashboard",
-    );
-    assert.equal(
-      JSON.parse(readFileSync(resolve(target, "package-lock.json"))).packages[
-        ""
-      ].name,
-      "ngodingpakeai-dashboard",
-    );
-    assert.equal(
-      JSON.parse(readFileSync(resolve(target, "starter.config.json")))
-        .baseVersion,
-      "0.1.0",
-    );
-    assert.ok(existsSync(resolve(target, "src/app/page.tsx")));
-    assert.ok(existsSync(resolve(target, ".env.example")));
-    assert.ok(existsSync(resolve(target, "compose.dev.yaml")));
-    assert.ok(existsSync(resolve(target, "agent.md")));
-    assert.ok(existsSync(resolve(target, "AGENTS.md")));
-    assert.ok(
-      existsSync(resolve(target, ".agents/skills/dev-database/SKILL.md")),
-    );
-    assert.ok(existsSync(resolve(target, "compose.test.yaml")));
-    for (const name of [
-      ".env.local",
-      "src/.env.local",
-      "src/nested.db",
-      "src/leaked-secret",
-      ".data",
-      ".git",
-      "uploads",
-      ".codex/config.local.toml",
-    ])
-      assert.ok(!existsSync(resolve(target, name)), name);
-  } finally {
-    rmSync(parent, { recursive: true, force: true });
-  }
-});
+test(
+  "a derivative preserves base files and provenance while excluding local state",
+  { skip: cannotLink },
+  () => {
+    const parent = mkdtempSync(resolve(tmpdir(), "starter-variant-"));
+    try {
+      const source = fixture(parent);
+      symlinkSync(
+        resolve(source, ".env.local"),
+        resolve(source, "src/leaked-secret"),
+      );
+      const target = createVariant(
+        "dashboard",
+        resolve(parent, "dashboard"),
+        source,
+      );
+      assert.equal(
+        JSON.parse(readFileSync(resolve(target, "package.json"))).name,
+        "ngodingpakeai-dashboard",
+      );
+      assert.equal(
+        JSON.parse(readFileSync(resolve(target, "package-lock.json"))).packages[
+          ""
+        ].name,
+        "ngodingpakeai-dashboard",
+      );
+      assert.equal(
+        JSON.parse(readFileSync(resolve(target, "starter.config.json")))
+          .baseVersion,
+        "0.1.0",
+      );
+      assert.ok(existsSync(resolve(target, "src/app/page.tsx")));
+      assert.ok(existsSync(resolve(target, ".env.example")));
+      assert.ok(existsSync(resolve(target, "compose.dev.yaml")));
+      assert.ok(existsSync(resolve(target, "agent.md")));
+      assert.ok(existsSync(resolve(target, "AGENTS.md")));
+      assert.ok(
+        existsSync(resolve(target, ".agents/skills/dev-database/SKILL.md")),
+      );
+      assert.ok(existsSync(resolve(target, "compose.test.yaml")));
+      for (const name of [
+        ".env.local",
+        "src/.env.local",
+        "src/nested.db",
+        "src/leaked-secret",
+        ".data",
+        ".git",
+        "uploads",
+        ".codex/config.local.toml",
+      ])
+        assert.ok(!existsSync(resolve(target, name)), name);
+    } finally {
+      rmSync(parent, { recursive: true, force: true });
+    }
+  },
+);
 
-test("a derivative refuses overwrites, nested destinations, and paths through a symlink", () => {
-  const parent = mkdtempSync(resolve(tmpdir(), "starter-variant-"));
-  try {
-    const source = fixture(parent);
-    assert.throws(
-      () => createVariant("dashboard", source, source),
-      /already exists/,
-    );
-    assert.throws(
-      () => createVariant("dashboard", resolve(source, "child"), source),
-      /outside/,
-    );
-    symlinkSync(source, resolve(parent, "alias"), "dir");
-    assert.throws(
-      () => createVariant("dashboard", resolve(parent, "alias/child"), source),
-      /outside/,
-    );
-    assert.throws(
-      () => createVariant("../invalid", resolve(parent, "new"), source),
-      /Usage/,
-    );
-    assert.ok(!existsSync(resolve(source, "child")));
-  } finally {
-    rmSync(parent, { recursive: true, force: true });
-  }
-});
+test(
+  "a derivative refuses overwrites, nested destinations, and paths through a symlink",
+  { skip: cannotLink },
+  () => {
+    const parent = mkdtempSync(resolve(tmpdir(), "starter-variant-"));
+    try {
+      const source = fixture(parent);
+      assert.throws(
+        () => createVariant("dashboard", source, source),
+        /already exists/,
+      );
+      assert.throws(
+        () => createVariant("dashboard", resolve(source, "child"), source),
+        /outside/,
+      );
+      symlinkSync(source, resolve(parent, "alias"), "dir");
+      assert.throws(
+        () =>
+          createVariant("dashboard", resolve(parent, "alias/child"), source),
+        /outside/,
+      );
+      assert.throws(
+        () => createVariant("../invalid", resolve(parent, "new"), source),
+        /Usage/,
+      );
+      assert.ok(!existsSync(resolve(source, "child")));
+    } finally {
+      rmSync(parent, { recursive: true, force: true });
+    }
+  },
+);

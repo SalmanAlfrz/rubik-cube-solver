@@ -8,7 +8,7 @@ Open this folder in your AI editor and describe the app you want:
 
 ## What runs where
 
-`compose.dev.yaml` runs PostgreSQL 17. Next.js runs on your computer for normal development and hot reload. You need Node.js 22.12+ and Docker with Compose v2; Docker Desktop includes both the engine and Compose.
+`compose.dev.yaml` runs PostgreSQL 17. Next.js runs on your computer for normal development and hot reload. You need Node.js 22.18+ and Docker with Compose v2; Docker Desktop includes both the engine and Compose.
 
 ```sh
 npm run setup

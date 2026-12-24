@@ -22,7 +22,10 @@ tests
 test-results
 playwright-report
 playwright.config.ts
+compose.yaml
 compose.dev.yaml
+prototype
+.bikinpakeai
 compose.test.yaml
 Dockerfile
 .dockerignore

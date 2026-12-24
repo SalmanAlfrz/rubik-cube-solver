@@ -1,4 +1,35 @@
-# Hosting the PostgreSQL starter
+# Hosting
+
+## Everything in Docker
+
+`compose.yaml` runs the website, PostgreSQL, and a one-time job that applies migrations and adds the starting lessons and patterns. Create `.env.docker` (ignored by Git) with your own values:
+
+```dotenv
+# Letters and digits only: it becomes part of a connection string.
+POSTGRES_PASSWORD=a-long-random-password
+# At least 32 random characters.
+BETTER_AUTH_SECRET=another-long-random-value
+# The address people open in their browser. The camera needs https or localhost.
+BETTER_AUTH_URL=http://localhost:3000
+```
+
+`node -p "crypto.randomBytes(32).toString('hex')"` prints a good value for the first two. Then:
+
+```sh
+docker compose --env-file .env.docker up -d --build
+```
+
+Run the same command again after an update. `docker compose --env-file .env.docker down` stops everything and keeps the database volume. The database is only reachable from the other containers.
+
+To make an account an admin, sign up in the app first and then run:
+
+```sh
+docker compose --env-file .env.docker exec postgres psql -U app -d app -c "UPDATE \"user\" SET role = 'admin' WHERE email = 'you@example.com'"
+```
+
+The rest of this page is about hosting the parts separately.
+
+## Separate hosting
 
 Run the app on a Node.js-compatible host connected to a persistent PostgreSQL service. The application's filesystem does not hold your database.
 
@@ -19,15 +50,18 @@ Keep provider-required TLS settings. Do not disable certificate verification. Th
 ```sh
 npm ci
 npm run db:migrate
+npm run db:seed
 npm run build
 npm start
 ```
+
+`db:seed` adds lessons and patterns that are missing and never changes existing ones; run it once for a new database. The solver builds its tables in a background thread when the server starts, which takes a few seconds and about 100 MB of memory.
 
 Apply migrations once per release. `MIGRATION_DATABASE_URL` takes precedence only for migration/Drizzle tooling; the app uses `DATABASE_URL`. Use a role with schema permissions for migrations and the permissions needed by your application at runtime. Auth migrations contain `public` tables and a Drizzle migration-history schema.
 
 ## Docker image
 
-`Dockerfile` builds two targets from one `next build`. The default `runner` target ships `.next/standalone`: a minimal server, the traced runtime files, and nothing else. The `migrator` target adds `drizzle-orm` and the committed SQL so a release can migrate before the new app starts.
+`Dockerfile` builds two targets from one `next build`. The default `runner` target ships `.next/standalone`: a minimal server, the traced runtime files, and nothing else. The `migrator` target adds `drizzle-orm`, the committed SQL, and the starting content, so a release can migrate before the new app starts.
 
 ```sh
 docker build -t my-app .

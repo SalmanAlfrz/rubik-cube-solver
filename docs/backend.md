@@ -1,47 +1,50 @@
 # Backend standard
 
-The Notes API is a small, working reference backend. It saves real PostgreSQL rows and uses the existing Better Auth accounts. It has no seeded users, mock sessions, or fabricated responses. Use the same structure for new features.
+Every endpoint follows the same path. Saving a solution, for example:
 
 ```text
 HTTP request
-  → src/app/api/notes/route.ts or notes/[id]/route.ts
+  → src/app/api/solves/route.ts
   → withApiSession: Better Auth session and mutation origin check
-  → src/validators/notes.ts: validate JSON, parameters, and query strings
-  → src/services/notes.service.ts: domain operations and Drizzle queries
-  → src/db/schema/notes.ts: PostgreSQL table
+  → src/validators/solves.ts: validate the JSON body
+  → src/services/solves.service.ts: domain rules and Drizzle queries
+  → src/db/schema/solves.ts: PostgreSQL table
 ```
 
 ## Responsibilities
 
 - **Routes** own HTTP: authenticate, parse/validate, call a service, and choose response status. Application routes do not query Drizzle or PostgreSQL directly.
 - **Services** own application rules and database queries. They receive the verified session's user ID as a separate argument. Every user-owned read, update, and delete filters by it in SQL. Updates/deletes use one scoped statement, avoiding a separate ownership check that could race. Services never accept a request, return a Response, redirect, or read cookies.
-- **Validators** define allowed input and inferred TypeScript types. Strict schemas reject unknown fields, including submitted owner IDs. PATCH requires at least one editable field. Database IDs and query parameters are validated before queries.
+- **Validators** define allowed input and inferred TypeScript types. Strict schemas reject unknown fields, including submitted owner IDs. Their messages are shown to people, so they are in Indonesian. PATCH requires at least one editable field. Database IDs and query parameters are validated before queries.
 - **Schemas** define tables, indexes, defaults, and relationships. Each table has its own file; `src/db/schema/index.ts` exports them all for Drizzle Kit, the pool, and Better Auth. Table files import dependencies directly from sibling files, avoiding circular barrel imports.
 - **Shared HTTP helpers** in `src/lib/api.ts` provide session checks, JSON parsing, errors, and private response caching. Better Auth's own `/api/auth/*` handler stays delegated to Better Auth and its Drizzle adapter.
 
-Authenticate every entrypoint before calling a service. `withApiSession` performs an authoritative Better Auth lookup and returns JSON 401 for an absent, expired, or revoked session. A protected layout is not API authorization. If a Server Component needs a service, first call `requireSession()` there; browser operations use API routes. Do not put SQL into a page or introduce a parallel Server Action mutation flow for ordinary app features.
+Authenticate every entrypoint before calling a service. `withApiSession` performs an authoritative Better Auth lookup and returns JSON 401 for an absent, expired, or revoked session. `withApi` is for endpoints that guests may use too; its handler receives `null` instead of a session. If a Server Component needs a service, first call `requireSession()` or `getSession()` there; browser operations use API routes.
 
-## Notes endpoints
+## Endpoints
 
-| Method | Path                           | Result                                            |
-| ------ | ------------------------------ | ------------------------------------------------- |
-| GET    | `/api/notes?limit=20&offset=0` | 200, current user's notes and pagination metadata |
-| POST   | `/api/notes`                   | 201, creates a note and returns a Location header |
-| GET    | `/api/notes/:id`               | 200, a single owned note                          |
-| PATCH  | `/api/notes/:id`               | 200, changes title and/or content                 |
-| DELETE | `/api/notes/:id`               | 204, no response body                             |
+| Method and path                              | Who     | Result                                                      |
+| -------------------------------------------- | ------- | ----------------------------------------------------------- |
+| `POST /api/solve`                            | anyone  | `{ moves, solverVersion, moveCount, elapsedMs }`            |
+| `GET /api/lessons`, `GET /api/lessons/:slug` | anyone  | published lessons; `status` is null for guests              |
+| `PUT /api/lessons/:slug/progress`            | account | saves `belum`, `sedang`, or `selesai`                       |
+| `GET /api/patterns`                          | anyone  | the pattern library                                         |
+| `GET`, `POST /api/solves`                    | account | own saved solutions; saving checks that the moves solve it  |
+| `GET`, `DELETE /api/solves/:id`              | account | one own solution                                            |
+| `GET`, `POST /api/times`                     | account | own times: count, best, and the latest 100                  |
+| `DELETE /api/times/:id`                      | account | removes one own time                                        |
+| `GET`, `POST /api/admin/lessons`             | admin   | all lessons with drafts; `POST` answers 409 for a used slug |
+| `PATCH`, `DELETE /api/admin/lessons/:id`     | admin   | changes some fields, or removes the lesson                  |
+| `GET`, `POST /api/admin/patterns`            | admin   | all patterns; the slug comes from the name                  |
+| `PATCH`, `DELETE /api/admin/patterns/:id`    | admin   | replaces the pattern's fields; the slug stays the same      |
 
-All endpoints require the Better Auth session cookie. POST/PATCH accept `Content-Type: application/json`. Every mutation, including DELETE, requires an `Origin` header matching `BETTER_AUTH_URL`; browsers send it for same-origin fetches. Command-line clients must set it explicitly. Cross-site mutations are rejected even with a valid cookie. Better Auth's CSRF checks cover its own endpoints; the helper protects these application endpoints separately.
+`POST` and `PATCH` accept `Content-Type: application/json`. Every mutation, including DELETE and the public `/api/solve`, requires an `Origin` header matching `BETTER_AUTH_URL`; browsers send it for same-origin fetches, command-line clients must set it. Results come in `data`. IDs are UUIDs and timestamps are ISO strings.
 
-Create input: `{ "title": "My first note", "content": "Optional text" }`. Title is trimmed and must contain 1–160 characters; content is at most 10,000 characters and defaults to an empty string. IDs are UUIDs. List `limit` is 1–100 (default 20); `offset` is 0–1,000,000 (default 0). Results sort newest first, then by ID for stable ordering. Offset pagination is deliberately simple for this example; concurrent writes can shift pages.
-
-Single-item responses wrap a note in `data`. Each note contains `id`, `title`, `content`, `createdAt`, and `updatedAt`; timestamps serialize as ISO strings. Lists return `{ "data": [...], "meta": { "limit", "offset", "hasMore" } }`. Owner IDs and auth records are not part of these responses.
-
-Errors use `{ "error": { "code": "...", "message": "..." } }`, with field `details` for validation errors. Statuses are 400 for malformed JSON, 401 for missing/invalid sessions, 403 for rejected origins, 404 for missing or unowned records, 415 for unsupported content types, 422 for invalid input, and 500 for unexpected failures. Missing and unowned records have identical responses. Database exceptions and private values are not returned. Application API responses use `Cache-Control: private, no-store`.
+Errors use `{ "error": { "code": "...", "message": "..." } }`, with field `details` for validation errors and impossible cubes. Statuses are 400 for malformed JSON, 401 for missing sessions, 403 for rejected origins or roles, 404 for missing or unowned records, 409 for a used slug, 415 for unsupported content types, 422 for invalid input, 503 when more than 30 cubes are waiting for the solver, and 500 for unexpected failures. Missing and unowned records have identical responses. Database exceptions and private values are not returned. Responses use `Cache-Control: private, no-store`.
 
 ## Role-based access
 
-Ownership answers "is this row mine?". Roles answer "may this account reach past its own rows?". The starter ships a worked example of the second question using the Better Auth admin plugin.
+Ownership answers "is this row mine?". Roles answer "may this account do more than that?". Here, the `admin` role manages lessons and patterns.
 
 ```text
 src/lib/permissions.ts   statement (resources → actions) and roles built from it
@@ -51,21 +54,23 @@ src/lib/session.ts       requirePermission / hasPermission for pages
 src/lib/api.ts           withApiPermission for API routes
 ```
 
-A statement lists every resource and the actions it allows. A role is a subset. Name actions for the extra reach they grant, because owners already reach their own rows through the session:
+A statement lists every resource and the actions it allows. A role is a subset:
 
 ```ts
 export const statement = {
   ...defaultStatements, // Better Auth's own user and session management
-  notes: ["read-any", "delete-any"],
+  lessons: ["manage"],
+  patterns: ["manage"],
 } as const;
 
 export const ac = createAccessControl(statement);
 
 export const roles = {
-  user: ac.newRole({ notes: [] }),
+  user: ac.newRole({ lessons: [], patterns: [] }),
   admin: ac.newRole({
     ...adminAc.statements,
-    notes: ["read-any", "delete-any"],
+    lessons: ["manage"],
+    patterns: ["manage"],
   }),
 };
 ```
@@ -83,46 +88,20 @@ Guard the server, in both places:
 ```ts
 // API route: 401 without a session, 403 without the permission.
 export function GET(request: Request) {
-  return withApiPermission(request, { notes: ["read-any"] }, async () =>
-    Response.json(await listAnyNotes({ limit: 20, offset: 0 })),
+  return withApiPermission(request, { lessons: ["manage"] }, async () =>
+    Response.json({ data: await listAllLessons() }),
   );
 }
 
 // Page or Server Action: renders not-found, so the route stays invisible.
-const { user } = await requirePermission({ notes: ["read-any"] });
+const { user } = await requirePermission({ lessons: ["manage"] });
 ```
 
 Both helpers read the stored role, so revoking a role takes effect on the next request rather than when the session expires. Hiding a link with `hasPermission` or the client's `authClient.admin.checkRolePermission` is presentation only; it never replaces the server check.
 
-| Method | Path                   | Result                                                   |
-| ------ | ---------------------- | -------------------------------------------------------- |
-| GET    | `/api/admin/notes`     | 200, every account's notes plus `ownerName`/`ownerEmail` |
-| DELETE | `/api/admin/notes/:id` | 204, deletes any account's note                          |
-
-Cross-account service functions carry an `Any` suffix (`listAnyNotes`, `deleteAnyNote`) because they deliberately skip the ownership filter. They are only safe behind a permission check — never call them from a handler that merely has a session. Ordinary `listNotes`/`deleteNote` stay scoped to the session user even for an admin, so `/admin` and `/app` show different things to the same person.
+Service functions that need a role are grouped under a comment that says so. They are only safe behind a permission check.
 
 The admin plugin also adds `banned`, `banReason`, `banExpires`, and `session.impersonatedBy`, plus its own `/api/auth/admin/*` endpoints for user management. Those are guarded by the `user` and `session` actions in `defaultStatements`, which only `admin` holds here.
-
-## Try it
-
-Start the app and create an account or sign in. In that app tab's browser console:
-
-```js
-const response = await fetch("/api/notes", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    title: "My first note",
-    content: "It is saved in PostgreSQL.",
-  }),
-});
-const result = await response.json();
-console.log(result);
-
-await fetch("/api/notes").then((response) => response.json());
-```
-
-The browser sends your existing session cookie and origin. Visiting `/api/notes` while signed out returns 401. The example has no Notes UI; it establishes the backend pattern for your app.
 
 ## Extend it
 
@@ -131,6 +110,4 @@ The browser sends your existing session cookie and origin. Visiting `/api/notes`
 3. Add a server-only `*.service.ts` under `src/services/` with all domain queries. Require the authenticated user ID for user-owned operations.
 4. Add thin API route handlers using `withApiSession`, or `withApiPermission` when the endpoint reaches past the caller's own rows, then call them from the frontend.
 5. Generate a new migration with `npm run db:generate`, inspect it, and apply with `npm run db:migrate`. Keep SQL and metadata together; do not edit applied migrations.
-6. Run `npm run check`, `npm run build`, and `npm run test:e2e`. Add tests for CRUD, rejected input, anonymous access, and cross-account isolation like `e2e/notes.spec.ts`. Tests use their own disposable PostgreSQL server.
-
-Notes is replaceable example functionality. If removing it from a project that has already migrated, remove its routes/service/validator/schema export and generate a new reviewed migration. Do not delete or rewrite historical migrations, or drop saved notes without authorization.
+6. Run `npm run check`, `npm run build`, and `npm run test:e2e`. Add tests for CRUD, rejected input, anonymous access, and cross-account isolation like `e2e/api.spec.ts`. Tests use their own disposable PostgreSQL server.

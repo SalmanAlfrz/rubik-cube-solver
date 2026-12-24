@@ -1,0 +1,54 @@
+# The whole app in containers: PostgreSQL, a job that prepares the tables and
+# the starting lessons, and the website. For development use npm run dev.
+#
+#   docker compose --env-file .env.docker up -d --build
+#
+# .env.docker holds POSTGRES_PASSWORD, BETTER_AUTH_SECRET, and BETTER_AUTH_URL.
+# See docs/deployment.md.
+name: rubik-cube-solver
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env.docker}
+      POSTGRES_DB: app
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/app
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set it in .env.docker}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

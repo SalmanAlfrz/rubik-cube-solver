@@ -9,6 +9,7 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    public details?: { field: string; message: string }[],
   ) {
     super(message);
   }
@@ -17,9 +18,10 @@ export class ApiError extends Error {
 type Session = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
 
 // Shared HTTP concerns only. Domain rules and Drizzle queries live in services.
-export async function withApiSession(
+// For endpoints that guests may use too; `session` is null for them.
+export async function withApi(
   request: Request,
-  handler: (session: Session) => Promise<Response>,
+  handler: (session: Session | null) => Promise<Response>,
 ) {
   let response: Response;
   try {
@@ -27,9 +29,6 @@ export async function withApiSession(
       headers: request.headers,
       query: { disableCookieCache: true },
     });
-    if (!session)
-      throw new ApiError(401, "UNAUTHORIZED", "Sign in to continue.");
-
     // Better Auth protects its own endpoints. Custom cookie-authenticated mutations need this check too.
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
       if (
@@ -39,14 +38,20 @@ export async function withApiSession(
         throw new ApiError(
           403,
           "FORBIDDEN_ORIGIN",
-          "Send this request from the app's configured origin.",
+          "Permintaan ini harus dikirim dari alamat aplikasinya.",
         );
     }
     response = await handler(session);
   } catch (error) {
     if (error instanceof ApiError) {
       response = Response.json(
-        { error: { code: error.code, message: error.message } },
+        {
+          error: {
+            code: error.code,
+            message: error.message,
+            details: error.details,
+          },
+        },
         { status: error.status },
       );
     } else if (error instanceof ZodError) {
@@ -54,7 +59,7 @@ export async function withApiSession(
         {
           error: {
             code: "VALIDATION_ERROR",
-            message: "Check the supplied fields.",
+            message: "Periksa lagi isiannya.",
             details: error.issues.map((issue) => ({
               field: issue.path.join("."),
               message: issue.message,
@@ -73,7 +78,7 @@ export async function withApiSession(
         {
           error: {
             code: "INTERNAL_ERROR",
-            message: "Something went wrong. Try again.",
+            message: "Ada yang salah di server. Coba lagi sebentar lagi.",
           },
         },
         { status: 500 },
@@ -82,6 +87,18 @@ export async function withApiSession(
   }
   response.headers.set("Cache-Control", "private, no-store");
   return response;
+}
+
+// For endpoints that need an account.
+export function withApiSession(
+  request: Request,
+  handler: (session: Session) => Promise<Response>,
+) {
+  return withApi(request, (session) => {
+    if (!session)
+      throw new ApiError(401, "UNAUTHORIZED", "Masuk dulu untuk melanjutkan.");
+    return handler(session);
+  });
 }
 
 // Same contract as withApiSession, plus a role check before the handler runs.
@@ -99,7 +116,7 @@ export function withApiPermission(
       throw new ApiError(
         403,
         "FORBIDDEN",
-        "Your account cannot perform this action.",
+        "Akunmu tidak punya izin untuk ini.",
       );
     return handler(session);
   });
@@ -115,11 +132,15 @@ export async function readJson(request: Request): Promise<unknown> {
     throw new ApiError(
       415,
       "UNSUPPORTED_MEDIA_TYPE",
-      "Send an application/json body.",
+      "Kirim isi permintaan sebagai application/json.",
     );
   try {
     return await request.json();
   } catch {
-    throw new ApiError(400, "INVALID_JSON", "Send valid JSON.");
+    throw new ApiError(
+      400,
+      "INVALID_JSON",
+      "Isi permintaan bukan JSON yang benar.",
+    );
   }
 }

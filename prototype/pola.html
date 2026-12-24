@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pola kubus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah">
+  <div class="judul">
+    <div><h1>Pola kubus</h1><p>Mulai dari kubus yang sudah selesai, ikuti gerakannya, dan polanya muncul.</p></div>
+  </div>
+  <div class="baris" style="margin-bottom:28px;gap:12px 20px">
+    <div class="pilih" role="group" aria-label="Kategori" id="kategori"><button type="button" data-v="" aria-pressed="true">Semua</button><button type="button" data-v="Geometris" aria-pressed="false">Geometris</button><button type="button" data-v="Gambar" aria-pressed="false">Gambar</button><button type="button" data-v="Huruf" aria-pressed="false">Huruf</button></div>
+    <div class="pilih" role="group" aria-label="Tingkat kesulitan" id="sulit"><button type="button" data-v="Mudah" aria-pressed="false">Mudah</button><button type="button" data-v="Sedang" aria-pressed="false">Sedang</button><button type="button" data-v="Sulit" aria-pressed="false">Sulit</button></div>
+    <span class="redup" id="jumlah" aria-live="polite"></span>
+  </div>
+  <ul class="galeri" id="galeri"></ul>
+  <div class="kosong" id="kosong" hidden><h2>Belum ada pola yang cocok</h2><p>Coba tingkat kesulitan lain untuk kategori ini.</p><button class="tombol" type="button" id="semua">Tampilkan semua pola</button></div>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, $$, buatEl } = App;
+  let kategori = '', sulit = '';
+  $('#galeri').append(...DATA.pola.map((q) => {
+    const c = buatEl('canvas', {}); c.dataset.kubus = ''; c.dataset.alg = q.alg; c.dataset.ukuran = q.n;
+    const li = buatEl('li', {}, buatEl('a', { href: 'pola-detail.html#' + q.slug }, c, buatEl('h3', { textContent: q.nama }), buatEl('span', { className: 'redup', textContent: q.sulit + ', ' + Kubus.daftar(q.alg).length + ' gerakan' })));
+    li.dataset.k = q.kategori; li.dataset.s = q.sulit;
+    return li;
+  }));
+  App.pasangMini($('#galeri'));
+  function saring() {
+    let n = 0;
+    $$('#galeri li').forEach((li) => { li.hidden = (kategori && li.dataset.k !== kategori) || (sulit && li.dataset.s !== sulit); n += !li.hidden; });
+    $$('#kategori button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === kategori));
+    $$('#sulit button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === sulit));
+    $('#jumlah').textContent = n + ' pola'; $('#kosong').hidden = n > 0;
+  }
+  $('#kategori').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { kategori = b.dataset.v; saring(); } });
+  $('#sulit').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sulit = sulit === b.dataset.v ? '' : b.dataset.v; saring(); } });
+  $('#semua').addEventListener('click', () => { kategori = sulit = ''; saring(); });
+  saring();
+})();
+</script>
+</body>
+</html>

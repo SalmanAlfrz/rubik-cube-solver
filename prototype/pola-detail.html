@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detail pola</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah" id="pola" style="padding-top:18px">
+  <a href="pola.html">Semua pola</a>
+  <div class="judul" style="padding-top:10px"><div><h1 id="nama"></h1><p id="ket"></p></div></div>
+  <div class="detail-pola">
+    <div>
+      <div class="panggung"><canvas tabindex="0" role="img" aria-label="Pratinjau pola di kubus 3D. Geser untuk memutar."></canvas><div class="alat-kubus"><button class="alat" type="button" data-alat="besar" aria-label="Perbesar kubus" title="Perbesar"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="alat" type="button" data-alat="kecil" aria-label="Perkecil kubus" title="Perkecil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="alat" type="button" data-alat="pulih" aria-label="Kembalikan sudut pandang" title="Kembalikan sudut pandang"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="alat" type="button" data-alat="huruf" aria-pressed="false" aria-label="Tampilkan huruf warna di stiker" title="Huruf warna: P putih, K kuning, M merah, O oranye, B biru, H hijau">Aa</button></div></div>
+      <div class="kendali"><button class="bulat" type="button" data-aksi="awal" aria-label="Kembali ke awal" title="Kembali ke awal"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14L9 12zM5 5v14"/></svg></button><button class="bulat" type="button" data-aksi="mundur" aria-label="Mundur satu langkah" title="Mundur satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="bulat utama" type="button" data-aksi="main" aria-label="Mainkan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><svg hidden class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><button class="bulat" type="button" data-aksi="maju" aria-label="Maju satu langkah" title="Maju satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="pilih" role="group" aria-label="Kecepatan"><button type="button" data-aksi="laju" data-laju="0.55" aria-pressed="false">Pelan</button><button type="button" data-aksi="laju" data-laju="1" aria-pressed="true">Normal</button><button type="button" data-aksi="laju" data-laju="2" aria-pressed="false">Cepat</button></div></div>
+    </div>
+    <div class="tumpuk" style="gap:24px">
+      <dl class="sifat"><dt>Kategori</dt><dd id="kategori"></dd><dt>Kesulitan</dt><dd id="sulit"></dd><dt>Ukuran</dt><dd id="ukuran"></dd><dt>Gerakan</dt><dd id="gerakan"></dd></dl>
+      <div class="tumpuk" style="gap:10px"><h3>Langkah membuatnya</h3><ol class="rangkai"></ol><p id="kalimat" aria-live="polite" style="min-height:3.1em;font-weight:500"></p></div>
+      <div class="baris"><button class="tombol besar" type="button" id="peragakan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Peragakan</button><button class="tombol putih besar" type="button" id="balik">Kembalikan ke kubus selesai</button></div>
+      <p class="catatan">Pegang kubus selesai dengan hijau di depan dan putih di atas sebelum mulai.</p>
+    </div>
+  </div>
+  <section class="bagian"><h2 style="margin-bottom:14px">Pola lain</h2><ul class="galeri" id="lain"></ul></section>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, buatEl } = App, K = Kubus;
+  let p, q, mundur = false;
+  function perbarui(x, warna) {
+    const j = x.jalan || x.t.gerak ? Math.max(0, x.i - 1) : x.i;
+    $('#kalimat').textContent = x.i >= x.langkah.length && !x.jalan && !x.t.gerak ? (mundur ? 'Kubus kembali selesai.' : 'Pola selesai.') : K.kalimat(x.langkah[Math.min(j, x.langkah.length - 1)], x.n, warna[j]);
+  }
+  function muat(balik) {
+    mundur = balik === true;
+    q = DATA.pola.find((x) => x.slug === location.hash.slice(1)) || DATA.pola[0];
+    const langkah = K.daftar(mundur ? K.balik(q.alg) : q.alg), awal = mundur ? K.acak(q.n, q.alg) : K.teksSelesai(q.n);
+    document.title = q.nama;
+    $('#nama').textContent = q.nama; $('#ket').textContent = q.ket; $('#kategori').textContent = q.kategori; $('#sulit').textContent = q.sulit;
+    $('#ukuran').textContent = q.n + 'x' + q.n; $('#gerakan').textContent = langkah.length;
+    if (p) p.ganti(q.n, awal, langkah);
+    else p = App.pemutar($('#pola'), { n: q.n, awal, langkah, saatUbah: perbarui });
+    if (!mundur) p.lompat(langkah.length); // tampilkan hasil pola lebih dulu
+  }
+  function lain() {
+    $('#lain').replaceChildren(...DATA.pola.filter((x) => x !== q).slice(0, 4).map((x) => {
+      const c = buatEl('canvas', {}); c.dataset.kubus = ''; c.dataset.alg = x.alg; c.dataset.ukuran = x.n;
+      return buatEl('li', {}, buatEl('a', { href: '#' + x.slug }, c, buatEl('h3', { textContent: x.nama })));
+    }));
+    App.pasangMini($('#lain'));
+  }
+  $('#peragakan').addEventListener('click', () => { if (mundur) muat(); p.lompat(0); p.main(); });
+  $('#balik').addEventListener('click', () => { muat(true); p.main(); });
+  addEventListener('hashchange', () => { muat(); lain(); scrollTo(0, 0); });
+  muat(); lain();
+})();
+</script>
+</body>
+</html>

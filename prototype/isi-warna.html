@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isi warna kubus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah">
+  <div class="judul">
+    <div><h1>Isi warna kubus</h1></div>
+    <div class="baris">
+      <div class="pilih" role="group" aria-label="Ukuran kubus" id="ukuran">
+        <button type="button" data-n="2">2x2</button><button type="button" data-n="3">3x3</button><button type="button" data-n="4">4x4</button><button type="button" data-n="5">5x5</button>
+      </div>
+      <a class="tombol putih" href="scan.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>Scan kamera</a>
+    </div>
+  </div>
+
+  <div id="masalah" class="tumpuk" style="margin-bottom:24px" role="alert" hidden></div>
+  <p class="catatan" id="dari-kamera" style="margin-bottom:24px" hidden>Warna ini datang dari kamera. Kamu masih bisa mengubah stiker mana pun sebelum menekan Selesaikan.</p>
+
+  <div class="meja">
+    <section aria-labelledby="nama-sisi">
+      <div class="pegangan"><h2 id="nama-sisi"></h2><p id="cara-pegang"></p></div>
+      <div class="kerja">
+        <div class="arah" id="arah"><span class="a"></span><span class="k"></span><div class="muka" id="muka"></div><span class="n"></span><span class="b"></span></div>
+        <div class="bingkai palet" id="palet" role="group" aria-label="Pilih warna untuk stiker yang disorot"></div>
+      </div>
+      <div class="baris" style="margin-top:14px">
+        <button class="tombol" type="button" id="lanjut"></button>
+        <button class="tombol polos" type="button" id="urung"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Urungkan</button>
+        <button class="tombol polos" type="button" id="hapus">Kosongkan sisi ini</button>
+      </div>
+    </section>
+
+    <section class="cermin" id="cermin" aria-label="Cermin kubus 3D">
+      <div class="panggung"><canvas tabindex="0" role="img" aria-label="Kubus 3D yang mengikuti warna isianmu. Ketuk stiker untuk memilihnya."></canvas><div class="alat-kubus"><button class="alat" type="button" data-alat="besar" aria-label="Perbesar kubus" title="Perbesar"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="alat" type="button" data-alat="kecil" aria-label="Perkecil kubus" title="Perkecil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="alat" type="button" data-alat="pulih" aria-label="Kembalikan sudut pandang" title="Kembalikan sudut pandang"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="alat" type="button" data-alat="huruf" aria-pressed="false" aria-label="Tampilkan huruf warna di stiker" title="Huruf warna: P putih, K kuning, M merah, O oranye, B biru, H hijau">Aa</button></div></div>
+      <div class="baris" style="justify-content:center;margin-top:8px"><div class="pilih" role="group" aria-label="Bentuk"><button type="button" data-buka="0" aria-pressed="true">Kubus</button><button type="button" data-buka="1" aria-pressed="false">Bentangkan enam sisi</button></div></div>
+    </section>
+  </div>
+
+  <div class="sisi-sisi" id="sisi" role="group" aria-label="Pilih sisi"></div>
+
+  <div class="tuntas">
+    <div><strong id="jumlah" aria-live="polite"></strong><p class="redup" id="ket-jumlah"></p></div>
+    <div class="baris"><button class="tombol polos" type="button" id="isi-contoh">Isi dengan kubus contoh</button><button class="tombol besar" type="button" id="selesaikan">Selesaikan</button></div>
+  </div>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, $$, buatEl } = App, K = Kubus, URUT = ['F', 'R', 'B', 'L', 'U', 'D'], PALET = ['U', 'D', 'R', 'L', 'B', 'F'];
+  const TETANGGA = { F: 'URDL', R: 'UBDF', B: 'ULDR', L: 'UFDB', U: 'BRFL', D: 'FRBL' }; // atas, kanan, bawah, kiri
+  const SUDUT = { F: [-0.5, 0.42], R: [-2.07, 0.42], B: [-3.64, 0.42], L: [1.07, 0.42], U: [-0.4, 1.05], D: [-0.4, -1.05] };
+  const PEGANG = {
+    F: 'Pegang kubus dengan pusat hijau menghadapmu dan pusat putih di atas.',
+    R: 'Putar seluruh kubus sekali ke kiri sampai pusat merah menghadapmu. Putih tetap di atas.',
+    B: 'Putar sekali lagi ke kiri sampai pusat biru menghadapmu. Putih tetap di atas.',
+    L: 'Putar sekali lagi ke kiri sampai pusat oranye menghadapmu. Putih tetap di atas.',
+    U: 'Kembali ke sisi hijau, lalu miringkan kubus ke arahmu. Pusat putih menghadapmu, hijau di bawah.',
+    D: 'Kembali ke sisi hijau, lalu miringkan kubus menjauh. Pusat kuning menghadapmu, hijau di atas.'
+  };
+  const PEGANG_GENAP = {
+    F: 'Kubus berukuran genap tidak punya stiker tengah tetap. Pilih satu posisi pegang dan jangan diganti sampai keenam sisi terisi.',
+    R: 'Putar seluruh kubus sekali ke kiri. Sisi atas tetap di atas.', B: 'Putar sekali lagi ke kiri. Sisi atas tetap di atas.',
+    L: 'Putar sekali lagi ke kiri. Sisi atas tetap di atas.', U: 'Kembali ke sisi depan, lalu miringkan kubus ke arahmu.', D: 'Kembali ke sisi depan, lalu miringkan kubus menjauh.'
+  };
+  let n = 3, isi = [], sisi = 'F', kini = 0, jejak = [], salah = new Set();
+
+  const t = new K.Tampilan($('#cermin canvas'), { kubus: K.buat(3), yaw: SUDUT.F[0], pitch: SUDUT.F[1], pinggir: 56, saatKetuk: (i) => { sisi = K.SISI[Math.floor(i / (n * n))]; if (!tetap(i)) kini = i; gambar(); } });
+  App.alat($('#cermin'), t);
+
+  const l = () => n * n;
+  const awalSisi = (f) => K.SISI.indexOf(f) * l();
+  const tetap = (i) => n % 2 === 1 && i % l() === (l() - 1) / 2;
+  const kosongDi = (f) => { for (let i = awalSisi(f); i < awalSisi(f) + l(); i++) if (isi[i] === '.') return i; return -1; };
+  const penuh = (f) => kosongDi(f) < 0;
+  const nm = (f) => K.NAMA_SISI[f].toLowerCase();
+
+  function mulai(ukuran, teks) {
+    n = ukuran; jejak = []; salah.clear(); $('#masalah').hidden = true;
+    isi = teks ? [...teks] : K.SISI.map((f) => [...Array(l()).keys()].map((i) => (tetap(i) ? f : '.'))).flat();
+    $$('#ukuran button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.n === n));
+    pilihSisi(URUT.find((f) => !penuh(f)) || 'F');
+  }
+
+  function pilihSisi(f, arahkan) {
+    sisi = f;
+    const k = kosongDi(f);
+    kini = k < 0 ? awalSisi(f) : k;
+    gambar();
+    if (arahkan !== false) t.arahkan(SUDUT[f][0], SUDUT[f][1]);
+  }
+
+  function warnai(w) {
+    if (tetap(kini)) return;
+    jejak.push([kini, isi[kini]]);
+    isi[kini] = w; salah.delete(kini);
+    const a = awalSisi(sisi);
+    let k = -1;
+    for (let j = 1; j < l(); j++) { const i = a + (kini - a + j) % l(); if (isi[i] === '.') { k = i; break; } }
+    if (k >= 0) kini = k;
+    gambar();
+  }
+
+  function gambar() {
+    const hitung = K.hitung(isi), ganjil = n % 2 === 1;
+    $('#nama-sisi').textContent = 'Sisi ' + nm(sisi) + (ganjil ? ', pusat ' + K.WARNA[sisi].nama.toLowerCase() : '');
+    $('#cara-pegang').textContent = (ganjil ? PEGANG : PEGANG_GENAP)[sisi];
+    ['a', 'n', 'b', 'k'].forEach((q, i) => {
+      const f = TETANGGA[sisi][i], el = $('#arah .' + q);
+      el.textContent = ganjil ? K.WARNA[f].nama : K.NAMA_SISI[f];
+      ganjil ? (el.dataset.w = f) : delete el.dataset.w;
+    });
+    const muka = $('#muka');
+    muka.style.setProperty('--n', n);
+    muka.replaceChildren(...[...Array(l()).keys()].map((j) => {
+      const i = awalSisi(sisi) + j, w = isi[i], nama = w === '.' ? '' : K.WARNA[w].nama;
+      const b = buatEl('button', { type: 'button', className: 'kotak' + (i === kini && !tetap(i) ? ' aktif' : '') + (salah.has(i) ? ' salah' : '') + (tetap(i) ? ' tetap' : '') });
+      b.dataset.w = w;
+      b.setAttribute('aria-label', 'Baris ' + (Math.floor(j / n) + 1) + ' kolom ' + (j % n + 1) + ', ' + (nama || 'kosong') + (tetap(i) ? ', pusat, tidak bisa diubah' : ''));
+      b.append(buatEl('span', { textContent: nama }));
+      if (tetap(i)) b.setAttribute('aria-disabled', 'true');
+      b.addEventListener('click', () => { if (!tetap(i)) { kini = i; gambar(); } });
+      return b;
+    }));
+    $('#palet').replaceChildren(...PALET.map((f) => {
+      const b = buatEl('button', { type: 'button', className: hitung[f] > l() ? 'lebih' : '', title: 'Tombol ' + K.WARNA[f].huruf }, buatEl('span', { textContent: K.WARNA[f].nama }), buatEl('span', { textContent: hitung[f] + '/' + l() }));
+      b.dataset.w = f; b.addEventListener('click', () => warnai(f));
+      return b;
+    }));
+    const beres = URUT.filter(penuh).length;
+    $('#sisi').replaceChildren(...URUT.map((f) => {
+      const mini = buatEl('span', { className: 'muka mini', style: '--n:' + n });
+      for (let j = 0; j < l(); j++) { const s = buatEl('i'); s.dataset.w = isi[awalSisi(f) + j]; mini.append(s); }
+      const sisa = isi.slice(awalSisi(f), awalSisi(f) + l()).filter((x) => x === '.').length;
+      const bermasalah = [...salah].some((i) => i >= awalSisi(f) && i < awalSisi(f) + l());
+      const b = buatEl('button', { type: 'button' }, mini, buatEl('span', {}, K.NAMA_SISI[f], buatEl('small', { textContent: bermasalah ? 'Periksa lagi' : sisa ? 'Sisa ' + sisa : 'Selesai' })));
+      if (f === sisi) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => pilihSisi(f));
+      return b;
+    }));
+    const lebih = PALET.filter((f) => hitung[f] > l());
+    $('#jumlah').textContent = beres + ' dari 6 sisi selesai';
+    $('#ket-jumlah').textContent = lebih.length ? lebih.map((f) => K.WARNA[f].nama + ' sudah ' + hitung[f] + ', seharusnya ' + l()).join('. ') + '.' : salah.size ? 'Perbaiki stiker yang bergaris, lalu tekan Selesaikan lagi.' : beres === 6 ? 'Semua stiker terisi. Tekan Selesaikan untuk melihat langkahnya.' : 'Tekan stiker, lalu pilih warnanya. Sorotan pindah sendiri ke stiker berikutnya.';
+    const berikut = URUT.find((f) => !penuh(f) && f !== sisi) || URUT[(URUT.indexOf(sisi) + 1) % 6];
+    $('#lanjut').textContent = 'Lanjut ke sisi ' + nm(berikut);
+    $('#lanjut').className = 'tombol' + (penuh(sisi) && beres < 6 ? '' : ' putih');
+    $('#lanjut').onclick = () => pilihSisi(berikut);
+    $('#urung').disabled = !jejak.length;
+    t.kubus = K.buat(n, isi.join('')); t.aktif = tetap(kini) ? -1 : kini; t.tanda = salah; t.gambar();
+  }
+
+  function tampilMasalah(daftar) {
+    const el = $('#masalah');
+    salah = new Set(daftar.flatMap((m) => m.stiker));
+    el.replaceChildren(...daftar.slice(0, 3).map((m) => {
+      const kotak = buatEl('div', {}, buatEl('strong', { textContent: m.judul }), buatEl('p', { textContent: m.saran }));
+      if (m.sisi.length) kotak.append(buatEl('div', { className: 'baris' }, ...[...new Set(m.sisi)].map((f) => {
+        const b = buatEl('button', { className: 'tombol putih', type: 'button', textContent: 'Buka sisi ' + nm(f) });
+        b.addEventListener('click', () => { pilihSisi(f); kini = m.stiker.find((i) => K.SISI[Math.floor(i / l())] === f); gambar(); $('#nama-sisi').scrollIntoView({ block: 'center' }); });
+        return b;
+      })));
+      return buatEl('div', { className: 'peringatan' }, kotak);
+    }));
+    el.hidden = false;
+    const f = daftar[0].sisi[0];
+    if (f) { pilihSisi(f); kini = daftar[0].stiker[0]; }
+    gambar();
+    el.scrollIntoView({ block: 'nearest' });
+  }
+
+  $('#selesaikan').addEventListener('click', () => {
+    const teks = isi.join(''), m = K.periksa(teks, n);
+    if (m.length) {
+      const f = URUT.find((q) => !penuh(q));
+      if (f) { m[0].saran = 'Sisi ' + nm(f) + ' belum lengkap. Isi semua stikernya dulu.'; pilihSisi(f); }
+      return tampilMasalah(m);
+    }
+    $('#masalah').hidden = true;
+    const b = $('#selesaikan'); b.disabled = true; b.textContent = 'Menghitung langkah...';
+    const c = DATA.solusi[n === 3 ? 'contoh' : n];
+    setTimeout(() => { location.href = 'solusi.html#' + (n === 3 ? 'contoh' : n) + (c.awal === teks ? '' : '-lain'); }, 700);
+  });
+  // Kembali dari halaman solusi: browser bisa memulihkan halaman ini apa adanya, termasuk tombol yang sedang menghitung.
+  addEventListener('pageshow', (e) => { if (e.persisted) { $('#selesaikan').disabled = false; $('#selesaikan').textContent = 'Selesaikan'; } });
+  $('#ukuran').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) mulai(+b.dataset.n); });
+  $('#isi-contoh').addEventListener('click', () => { mulai(n, DATA.solusi[n === 3 ? 'contoh' : n].awal); App.roti('Kubus contoh terisi'); });
+  $('#urung').addEventListener('click', () => { const j = jejak.pop(); if (!j) return; isi[j[0]] = j[1]; kini = j[0]; sisi = K.SISI[Math.floor(j[0] / l())]; gambar(); });
+  $('#hapus').addEventListener('click', () => { for (let i = awalSisi(sisi); i < awalSisi(sisi) + l(); i++) if (!tetap(i)) { jejak.push([i, isi[i]]); isi[i] = '.'; } pilihSisi(sisi); });
+  $('#cermin').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-buka]');
+    if (!b) return;
+    $$('[data-buka]', $('#cermin')).forEach((x) => x.setAttribute('aria-pressed', x === b));
+    t.bukaJaring(b.dataset.buka === '1');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const f = PALET.find((q) => K.WARNA[q].huruf === e.key.toUpperCase());
+    if (f) warnai(f);
+  });
+
+  function dariAlamat() {
+    const h = location.hash.slice(1), c = DATA.solusi.contoh.awal;
+    $('#dari-kamera').hidden = h !== 'kamera';
+    if (['2', '4', '5'].includes(h)) return mulai(+h);
+    if (h === 'contoh') return mulai(3, c);
+    if (h === 'kamera') return mulai(3, App.simpan.ambil('pindaian') || c);
+    if (h === 'salah') {
+      // Dua stiker bersebelahan di sisi depan tertukar: kesalahan salin yang paling sering terjadi.
+      const s = [...c]; [s[20], s[21]] = [s[21], s[20]];
+      mulai(3, s.join('')); return tampilMasalah(K.periksa(s.join(''), 3));
+    }
+    mulai(3);
+  }
+  addEventListener('hashchange', dariAlamat);
+  dariAlamat();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riwayat waktu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah">
+  <div class="judul"><div><h1>Riwayat</h1></div>
+<nav class="pilih" aria-label="Jenis riwayat"><a href="riwayat.html">Solusi</a><a href="riwayat-waktu.html" aria-current="page">Waktu</a></nav>
+</div>
+<div class="kosong bila-tamu"><h2>Riwayat tersimpan di akunmu</h2><p>Masuk untuk menyimpan waktu dari timer dan membukanya lagi kapan saja. Tanpa akun pun semua fitur lain tetap bisa dipakai.</p><div class="baris"><a class="tombol" href="masuk.html">Masuk</a><a class="tombol putih" href="daftar.html">Buat akun</a></div></div>
+  <div class="bila-masuk tumpuk" style="gap:28px">
+    <dl class="angka"><div><dt>Terbaik</dt><dd id="baik"></dd></div><div><dt>Rata-rata 5 terakhir</dt><dd id="lima"></dd></div><div><dt>Rata-rata 12 terakhir</dt><dd id="duabelas"></dd></div><div><dt>Jumlah percobaan</dt><dd id="jumlah"></dd></div></dl>
+    <figure class="grafik"><figcaption style="font-weight:600;margin-bottom:10px">Waktu tiap percobaan (detik), 12 sampai 24 Desember. Makin rendah makin cepat.</figcaption><svg id="grafik" role="img" aria-label="Grafik garis waktu penyelesaian. Angkanya ada di tabel di bawah." tabindex="0"></svg><div class="tip" id="tip" hidden></div></figure>
+    <div><div class="baris jauh"><h2>Semua percobaan</h2><a class="tombol" href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Buka timer</a></div>
+    <div class="gulir" style="margin-top:10px"><table><thead><tr><th>Percobaan</th><th>Tanggal</th><th>Waktu</th><th>Selisih dari sebelumnya</th></tr></thead><tbody id="isi"></tbody></table></div>
+    <button class="tombol putih" type="button" id="semua" style="margin-top:14px">Tampilkan semua</button></div>
+  </div>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, buatEl } = App, W = DATA.waktu, NS = 'http://www.w3.org/2000/svg';
+  const fmt = (s) => s >= 60 ? Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0') : s.toFixed(2);
+  // Rata-rata gaya speedcubing: buang waktu terbaik dan terburuk, lalu rata-ratakan sisanya.
+  const rata = (n) => { const a = W.slice(-n).map((w) => w[1]).sort((x, y) => x - y).slice(1, -1); return a.reduce((x, y) => x + y) / a.length; };
+  const terbaik = Math.min(...W.map((w) => w[1])), iBaik = W.findIndex((w) => w[1] === terbaik);
+  $('#baik').textContent = fmt(terbaik); $('#lima').textContent = fmt(rata(5)); $('#duabelas').textContent = fmt(rata(12)); $('#jumlah').textContent = W.length;
+
+  const svg = $('#grafik'), tip = $('#tip');
+  const el = (n, a, isi) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (isi) e.textContent = isi; svg.append(e); return e; };
+  let titik = [], garis, bulat;
+  function gambar() {
+    const w = svg.clientWidth, h = 280, kiri = 34, kanan = 14, atas = 12, bawah = 30, lo = 40, hi = 80;
+    if (!w) return;
+    svg.replaceChildren(); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    const x = (i) => kiri + (w - kiri - kanan) * i / (W.length - 1), y = (v) => atas + (h - atas - bawah) * (hi - v) / (hi - lo);
+    for (let v = lo; v <= hi; v += 10) { el('line', { x1: kiri, x2: w - kanan, y1: y(v), y2: y(v), stroke: '#B4B7BA', 'stroke-width': 1 }); el('text', { x: 0, y: y(v) + 4 }, String(v)); }
+    const tgl = []; W.forEach((q, i) => { if (!i || W[i - 1][0] !== q[0]) tgl.push([i, q[0]]); });
+    let akhir = -99;
+    tgl.forEach(([i, s]) => { if (x(i) - akhir < 58 || x(i) > w - 34) return; akhir = x(i); el('text', { x: x(i), y: h - 6 }, s); });
+    titik = W.map((q, i) => [x(i), y(q[1])]);
+    el('path', { d: 'M' + titik.map((p) => p.join(' ')).join('L'), fill: 'none', stroke: '#000', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    const b = titik[iBaik];
+    el('circle', { cx: b[0], cy: b[1], r: 5, fill: '#000', stroke: '#DFE0E2', 'stroke-width': 2 });
+    const t = el('text', { x: b[0], y: b[1] + 22, 'text-anchor': b[0] > w - 90 ? 'end' : 'middle' }, 'Terbaik ' + fmt(terbaik)); t.style.fontWeight = 600; t.style.fill = '#000';
+    garis = el('line', { y1: atas, y2: h - bawah, stroke: '#000', 'stroke-width': 1, visibility: 'hidden' });
+    bulat = el('circle', { r: 5, fill: '#fff', stroke: '#000', 'stroke-width': 2, visibility: 'hidden' });
+  }
+  let pilih = -1;
+  function tunjuk(i) {
+    pilih = i; const p = titik[i], w = svg.clientWidth;
+    garis.setAttribute('x1', p[0]); garis.setAttribute('x2', p[0]); bulat.setAttribute('cx', p[0]); bulat.setAttribute('cy', p[1]);
+    garis.setAttribute('visibility', 'visible'); bulat.setAttribute('visibility', 'visible');
+    tip.hidden = false; tip.innerHTML = '<strong>' + fmt(W[i][1]) + '</strong><br>Percobaan ' + (i + 1) + ', ' + W[i][0];
+    tip.style.left = Math.min(Math.max(8, 18 + p[0] + 12), w - tip.offsetWidth + 10) + 'px'; tip.style.top = svg.getBoundingClientRect().top - tip.offsetParent.getBoundingClientRect().top + Math.max(0, p[1] - 66) + 'px';
+  }
+  function tutup() { pilih = -1; tip.hidden = true; garis.setAttribute('visibility', 'hidden'); bulat.setAttribute('visibility', 'hidden'); }
+  svg.addEventListener('pointermove', (e) => { const x = e.clientX - svg.getBoundingClientRect().left; tunjuk(titik.reduce((b, p, i) => Math.abs(p[0] - x) < Math.abs(titik[b][0] - x) ? i : b, 0)); });
+  svg.addEventListener('pointerleave', tutup); svg.addEventListener('blur', tutup);
+  svg.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); tunjuk(Math.max(0, Math.min(W.length - 1, pilih < 0 ? W.length - 1 : pilih + d))); });
+  new ResizeObserver(gambar).observe(svg); gambar();
+
+  function tabel(semua) {
+    const a = W.map((w, i) => [i, w]).reverse().slice(0, semua ? W.length : 8);
+    $('#isi').replaceChildren(...a.map(([i, w]) => {
+      const d = i ? w[1] - W[i - 1][1] : null;
+      return buatEl('tr', {}, buatEl('td', { className: 'angka-kol', textContent: i + 1 }), buatEl('td', { textContent: w[0] }), buatEl('td', { className: 'angka-kol' }, buatEl('strong', { textContent: fmt(w[1]) }), i === iBaik ? ' (terbaik)' : ''), buatEl('td', { className: 'angka-kol', textContent: d === null ? '-' : Math.abs(d).toFixed(2) + (d < 0 ? ' lebih cepat' : ' lebih lambat') }));
+    }));
+    $('#semua').hidden = semua;
+  }
+  $('#semua').addEventListener('click', () => tabel(true)); tabel(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materi belajar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah" style="padding-top:18px">
+  <a href="belajar.html">Semua materi</a>
+  <div class="ruang-materi" style="margin-top:14px">
+    <div id="artikel">
+
+      <article class="artikel" data-materi="bagian-kubus">
+        <h1>Mengenal bagian kubus</h1>
+        <p class="redup">Materi 1 dari 9, sekitar 4 menit</p>
+        <p>Kubus 3x3 terlihat seperti 54 stiker, padahal sebenarnya hanya ada 26 keping yang bisa kamu lihat. Kepingnya cuma tiga jenis. Tekan tiap contoh untuk menyorotnya di kubus 3D.</p>
+        <div class="contoh" data-topeng="pusat"><h2 style="margin:0">Pusat, satu stiker</h2><p>Ada 6. Pusat tidak pernah berpindah tempat, jadi warnanya menentukan warna sisi itu. Sisi dengan pusat hijau akan selalu menjadi sisi hijau.</p><button class="tombol putih" type="button" data-sorot>Sorot pusat</button></div>
+        <div class="contoh" data-topeng="tepi"><h2 style="margin:0">Tepi, dua stiker</h2><p>Ada 12, masing-masing di antara dua sudut. Tepi hanya bisa menempati tempat tepi, tidak pernah menjadi sudut.</p><button class="tombol putih" type="button" data-sorot>Sorot tepi</button></div>
+        <div class="contoh" data-topeng="sudut"><h2 style="margin:0">Sudut, tiga stiker</h2><p>Ada 8, di setiap pojok kubus. Satu keping sudut selalu punya tiga warna yang berbeda.</p><button class="tombol putih" type="button" data-sorot>Sorot sudut</button></div>
+        <p>Warna yang berseberangan juga tetap: putih dengan kuning, hijau dengan biru, merah dengan oranye. Karena itu tidak ada keping yang punya putih dan kuning sekaligus.</p>
+      </article>
+
+      <article class="artikel" data-materi="notasi" hidden>
+        <h1>Membaca notasi</h1>
+        <p class="redup">Materi 2 dari 9, sekitar 6 menit</p>
+        <p>Setiap gerakan ditulis dengan satu huruf dari nama sisi dalam bahasa Inggris. Huruf saja berarti seperempat putaran <strong>searah jarum jam</strong>, seolah kamu melihat sisi itu dari depan.</p>
+        <p>Tanda petik (') berarti <strong>berlawanan arah</strong>. Angka 2 berarti <strong>setengah putaran</strong>. Tekan ubin untuk melihat gerakannya.</p>
+        <div class="notasi" id="papan-notasi">
+          <button class="ubin" data-w="R" data-g="R">R</button><button class="ubin" data-w="R" data-g="R'">R'</button><button class="ubin" data-w="R" data-g="R2">R2</button><span>Kanan (right)</span>
+          <button class="ubin" data-w="L" data-g="L">L</button><button class="ubin" data-w="L" data-g="L'">L'</button><button class="ubin" data-w="L" data-g="L2">L2</button><span>Kiri (left)</span>
+          <button class="ubin" data-w="U" data-g="U">U</button><button class="ubin" data-w="U" data-g="U'">U'</button><button class="ubin" data-w="U" data-g="U2">U2</button><span>Atas (up)</span>
+          <button class="ubin" data-w="D" data-g="D">D</button><button class="ubin" data-w="D" data-g="D'">D'</button><button class="ubin" data-w="D" data-g="D2">D2</button><span>Bawah (down)</span>
+          <button class="ubin" data-w="F" data-g="F">F</button><button class="ubin" data-w="F" data-g="F'">F'</button><button class="ubin" data-w="F" data-g="F2">F2</button><span>Depan (front)</span>
+          <button class="ubin" data-w="B" data-g="B">B</button><button class="ubin" data-w="B" data-g="B'">B'</button><button class="ubin" data-w="B" data-g="B2">B2</button><span>Belakang (back)</span>
+        </div>
+        <p id="arti" class="catatan" aria-live="polite">Pilih satu gerakan di atas.</p>
+        <h2>Latihan pertama</h2>
+        <p>Rangkaian ini akan sering kamu pakai. Kalau diulang enam kali pada kubus yang selesai, kubusnya kembali selesai. Coba buktikan.</p>
+        <div class="contoh" data-alg="R U R' U'" data-ulang="6"><ol class="rangkai"></ol><button class="tombol putih" type="button" data-peragakan>Peragakan enam kali</button></div>
+      </article>
+
+      <article class="artikel" data-materi="tiga-lapis" hidden>
+        <h1>Tiga lapis, satu urutan</h1>
+        <p class="redup">Materi 3 dari 9, sekitar 3 menit</p>
+        <p>Pemula sering menyelesaikan satu sisi penuh, lalu bingung karena sisi lain ikut rusak. Cara yang lebih mudah: bayangkan kubus sebagai tiga lapis yang ditumpuk, lalu selesaikan dari bawah ke atas.</p>
+        <div class="contoh" data-topeng="hanya1" data-awal="z2"><h2 style="margin:0">Lapis pertama, putih</h2><p>Bukan hanya sisi putihnya. Warna di sekelilingnya juga harus cocok dengan pusat tiap sisi.</p><button class="tombol putih" type="button" data-sorot>Sorot lapis pertama</button></div>
+        <div class="contoh" data-topeng="hanya2" data-awal="z2"><h2 style="margin:0">Lapis kedua</h2><p>Pusatnya sudah benar sejak awal, jadi tinggal empat keping tepi.</p><button class="tombol putih" type="button" data-sorot>Sorot lapis kedua</button></div>
+        <div class="contoh" data-topeng="hanya3" data-awal="z2"><h2 style="margin:0">Lapis ketiga, kuning</h2><p>Lapis paling hati-hati. Setiap rumusnya mengacak lapis bawah sebentar, lalu mengembalikannya.</p><button class="tombol putih" type="button" data-sorot>Sorot lapis ketiga</button></div>
+        <p>Mulai materi berikutnya, pegang kubus dengan <strong>putih di bawah dan kuning di atas</strong>. Kubus 3D di halaman ini sudah mengikuti posisi itu.</p>
+      </article>
+
+      <article class="artikel" data-materi="palang-putih" hidden>
+        <h1>Palang putih</h1>
+        <p class="redup">Materi 4 dari 9, sekitar 12 menit</p>
+        <p>Tujuannya empat keping tepi putih mengelilingi pusat putih, dengan warna sampingnya cocok. Tidak ada rumus wajib di tahap ini. Cara termudah adalah lewat bentuk bunga.</p>
+        <h2>Buat bunga di sisi kuning</h2>
+        <p>Kumpulkan empat stiker tepi putih di sekeliling pusat kuning. Abaikan dulu warna sampingnya dan abaikan semua sudut.</p>
+        <h2>Turunkan kelopaknya satu per satu</h2>
+        <p>Putar lapis atas sampai warna samping kelopak sama dengan pusat di bawahnya. Setelah cocok, putar sisi itu setengah putaran.</p>
+        <div class="contoh" data-alg="U F2" data-awal="z2" data-topeng="palangputih"><ol class="rangkai"></ol><p>U mencocokkan kelopak dengan pusat hijau, F2 menurunkannya ke sisi putih.</p><button class="tombol putih" type="button" data-peragakan>Peragakan</button></div>
+        <p>Ulangi untuk tiga kelopak lain. Balikkan kubus: palang putih sudah jadi, dan tiap lengannya cocok dengan pusat di sampingnya.</p>
+      </article>
+
+      <article class="artikel" data-materi="sudut-putih" hidden>
+        <h1>Sudut putih</h1>
+        <p class="redup">Materi 5 dari 9, sekitar 10 menit</p>
+        <p>Cari keping sudut yang punya warna putih di lapis atas. Lihat dua warna lainnya, lalu putar lapis atas sampai sudut itu berada tepat di atas tempatnya, di kanan depan.</p>
+        <p>Sekarang ulangi rangkaian ini sampai sudutnya masuk dengan putih menghadap ke bawah:</p>
+        <div class="contoh" data-alg="R U R' U'" data-awal="z2" data-topeng="lapis1"><ol class="rangkai"></ol><p>Putih menghadap ke kanan: cukup sekali.</p><button class="tombol putih" type="button" data-peragakan>Peragakan</button></div>
+        <div class="contoh" data-alg="R U R' U'" data-ulang="3" data-awal="z2" data-topeng="lapis1"><p style="font-weight:500">Putih menghadap ke atas: ulangi tiga kali.</p><button class="tombol putih" type="button" data-peragakan>Peragakan tiga kali</button></div>
+        <div class="contoh" data-alg="R U R' U'" data-ulang="5" data-awal="z2" data-topeng="lapis1"><p style="font-weight:500">Putih menghadap ke depan: ulangi lima kali.</p><button class="tombol putih" type="button" data-peragakan>Peragakan lima kali</button></div>
+        <h2>Tidak ada sudut putih di lapis atas?</h2>
+        <p>Berarti ada yang terjebak di lapis bawah dengan arah salah. Taruh sudut itu di kanan depan, lakukan rangkaian di atas sekali supaya ia naik, lalu masukkan seperti biasa.</p>
+      </article>
+
+      <article class="artikel" data-materi="lapis-kedua" hidden>
+        <h1>Lapis kedua</h1>
+        <p class="redup">Materi 6 dari 9, sekitar 12 menit</p>
+        <p>Cari keping tepi di lapis atas yang <strong>tidak punya warna kuning</strong>. Putar lapis atas sampai warna depannya sama dengan pusat depan, sehingga membentuk garis tegak. Stiker di atasnya menunjukkan ke mana keping itu harus pergi.</p>
+        <h2>Masuk ke kanan</h2>
+        <div class="contoh" data-alg="U R U' R' U' F' U F" data-awal="z2" data-topeng="lapis2"><ol class="rangkai"></ol><p>Kalau stiker atasnya sama dengan pusat sisi kanan.</p><button class="tombol putih" type="button" data-peragakan>Peragakan</button></div>
+        <h2>Masuk ke kiri</h2>
+        <div class="contoh" data-alg="U' L' U L U F U' F'" data-awal="z2" data-topeng="lapis2"><ol class="rangkai"></ol><p>Kalau stiker atasnya sama dengan pusat sisi kiri. Ini cerminan dari rumus kanan.</p><button class="tombol putih" type="button" data-peragakan>Peragakan</button></div>
+        <h2>Semua tepi di lapis atas punya kuning?</h2>
+        <p>Berarti ada tepi yang salah tempat di lapis kedua. Taruh tempat itu di kanan depan dan lakukan rumus kanan sekali. Tepi yang salah akan naik ke atas.</p>
+      </article>
+
+      <article class="artikel" data-materi="palang-kuning" hidden>
+        <h1>Palang kuning</h1>
+        <p class="redup">Materi 7 dari 9, sekitar 8 menit</p>
+        <p>Lihat hanya stiker tepi di sisi kuning, abaikan sudutnya. Kamu akan melihat salah satu dari tiga bentuk, dan semuanya memakai rumus yang sama.</p>
+        <div class="contoh" data-alg="F R U R' U' F'" data-awal="z2" data-topeng="palangkuning"><h2 style="margin:0">Garis</h2><p>Pegang garisnya mendatar dari kiri ke kanan, lalu lakukan sekali.</p><ol class="rangkai"></ol><button class="tombol putih" type="button" data-peragakan>Peragakan</button></div>
+        <div class="contoh" data-alg="F R U R' U' F'" data-ulang="2" data-awal="z2" data-topeng="palangkuning"><h2 style="margin:0">Bentuk L</h2><p>Pegang supaya kedua ujung L ada di belakang dan di kiri, lalu lakukan dua kali.</p><button class="tombol putih" type="button" data-peragakan>Peragakan dua kali</button></div>
+        <div class="contoh"><h2 style="margin:0">Titik saja</h2><p>Lakukan rumusnya sekali dari posisi mana pun. Titik berubah menjadi bentuk L, lalu lanjutkan seperti di atas.</p></div>
+      </article>
+
+      <article class="artikel" data-materi="tempat-kuning" hidden>
+        <h1>Menempatkan keping kuning</h1>
+        <p class="redup">Materi 8 dari 9, sekitar 12 menit</p>
+        <h2>Cocokkan tepinya</h2>
+        <p>Putar lapis atas sampai <strong>dua</strong> tepi cocok dengan pusat sisinya. Pegang kubus supaya yang sudah cocok ada di belakang dan di kanan, lalu:</p>
+        <div class="contoh" data-alg="R U R' U R U2 R' U" data-awal="z2" data-topeng="palangkuning"><ol class="rangkai"></ol><button class="tombol putih" type="button" data-peragakan>Peragakan</button></div>
+        <p>Kalau yang cocok justru berseberangan, lakukan rumus ini sekali dari posisi mana pun, lalu cari lagi.</p>
+        <h2>Pindahkan sudutnya</h2>
+        <p>Cari satu sudut yang warnanya sudah sesuai tempatnya, walaupun arahnya masih terpuntir. Pegang sudut itu di kanan depan atas, lalu:</p>
+        <div class="contoh" data-alg="U R U' L' U R' U' L" data-awal="z2"><ol class="rangkai"></ol><p>Tiga sudut lain bertukar tempat. Kalau belum pas, lakukan sekali lagi.</p><button class="tombol putih" type="button" data-peragakan>Peragakan</button></div>
+        <p>Tidak ada satu pun sudut yang sesuai? Lakukan rumus ini sekali, lalu pasti muncul satu.</p>
+      </article>
+
+      <article class="artikel" data-materi="sudut-terakhir" hidden>
+        <h1>Memutar sudut terakhir</h1>
+        <p class="redup">Materi 9 dari 9, sekitar 8 menit</p>
+        <p>Semua keping sudah di tempatnya, tinggal memutar sudut yang kuningnya belum di atas. Taruh satu sudut yang salah di kanan depan atas, lalu ulangi rangkaian ini sampai kuning menghadap ke atas (dua atau empat kali).</p>
+        <div class="contoh" data-alg="R' D' R D"><ol class="rangkai"></ol></div>
+        <h2>Bagian yang sering membuat panik</h2>
+        <p>Lapis bawah akan terlihat rusak. Itu wajar. Jangan memutar seluruh kubus. Putar <strong>hanya lapis atas</strong> untuk membawa sudut berikutnya ke kanan depan atas, lalu ulangi lagi. Setelah sudut terakhir beres, lapis bawah ikut pulih.</p>
+        <div class="contoh" data-alg="R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'" data-awal="z2"><p style="font-weight:500">Contoh lengkap: dua sudut terpuntir, sampai kubus selesai.</p><button class="tombol putih" type="button" data-peragakan>Peragakan sampai selesai</button></div>
+        <div class="panel tumpuk" style="background:#fff"><h2 style="margin:0">Kamu sudah sampai di ujung jalur pemula</h2><p>Acak kubusmu sendiri dan coba dari awal. Kalau tersangkut, isi warnanya dan minta langkah dari solver.</p><a class="tombol" style="justify-self:start" href="isi-warna.html">Coba dengan kubusku</a></div>
+      </article>
+
+      <div class="baris" style="margin-top:28px">
+        <button class="tombol besar bila-masuk" type="button" id="tandai"></button>
+        <a class="tombol putih bila-tamu" href="masuk.html">Masuk untuk menandai selesai</a>
+      </div>
+      <nav class="langkah-nav" aria-label="Materi lain"><a class="tombol putih" id="sebelum"></a><a class="tombol putih" id="sesudah" style="margin-left:auto"></a></nav>
+    </div>
+
+    <div class="samping" id="samping">
+      <div class="panggung"><canvas tabindex="0" role="img" aria-label="Kubus 3D untuk memperagakan contoh. Geser untuk memutar."></canvas><div class="alat-kubus"><button class="alat" type="button" data-alat="besar" aria-label="Perbesar kubus" title="Perbesar"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="alat" type="button" data-alat="kecil" aria-label="Perkecil kubus" title="Perkecil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="alat" type="button" data-alat="pulih" aria-label="Kembalikan sudut pandang" title="Kembalikan sudut pandang"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="alat" type="button" data-alat="huruf" aria-pressed="false" aria-label="Tampilkan huruf warna di stiker" title="Huruf warna: P putih, K kuning, M merah, O oranye, B biru, H hijau">Aa</button></div></div>
+      <div class="kendali"><button class="bulat" type="button" data-aksi="awal" aria-label="Kembali ke awal" title="Kembali ke awal"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14L9 12zM5 5v14"/></svg></button><button class="bulat" type="button" data-aksi="mundur" aria-label="Mundur satu langkah" title="Mundur satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="bulat utama" type="button" data-aksi="main" aria-label="Mainkan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><svg hidden class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><button class="bulat" type="button" data-aksi="maju" aria-label="Maju satu langkah" title="Maju satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="pilih" role="group" aria-label="Kecepatan"><button type="button" data-aksi="laju" data-laju="0.55" aria-pressed="false">Pelan</button><button type="button" data-aksi="laju" data-laju="1" aria-pressed="true">Normal</button><button type="button" data-aksi="laju" data-laju="2" aria-pressed="false">Cepat</button></div></div>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, $$ } = App, K = Kubus;
+  const p = App.pemutar($('#samping'), { n: 3, awal: K.teksSelesai(3), langkah: [], rangkai: null });
+  const teksAwal = (setup, alg) => K.teksDari(K.terap(K.terap(K.buat(3), setup || ''), K.balik(alg || '')));
+  // Topeng dihitung dari tempat asal keping, jadi kondisi dibangun dengan gerakan, bukan dari teks.
+  function siapkan(setup, alg, topeng) {
+    p.ganti(3, teksAwal(setup, alg), K.daftar(alg));
+    p.t.o.topeng = null;
+    if (topeng) {
+      const asal = K.terap(K.terap(K.buat(3), setup || ''), K.balik(alg || '')).stiker, letak = asal.map((s) => s.p.join() + '|' + s.n.join());
+      const uji = App.topeng(topeng, 3);
+      // stiker ke-i di kubus pemutar menempati letak tertentu di posisi awal; cari keping aslinya di sana.
+      const awal = K.buat(3).stiker.map((s) => asal[letak.indexOf(s.p.join() + '|' + s.n.join())].asal);
+      p.t.o.topeng = (s) => uji({ asal: awal[s.asal] });
+    }
+    p.t.gambar();
+  }
+
+  $$('.contoh .rangkai').forEach((r) => {
+    const c = r.closest('.contoh'), alg = K.daftar(c.dataset.alg), warna = App.warnaLangkah(3, teksAwal(c.dataset.awal || 'z2'), alg);
+    const dasar = c.closest('[data-materi]').dataset.materi === 'notasi' ? App.warnaLangkah(3, K.teksSelesai(3), alg) : warna;
+    r.replaceChildren(...alg.map((g, i) => { const u = App.buatEl('span', { className: 'ubin', textContent: g, title: K.kalimat(g, 3, dasar[i]) }); u.dataset.w = dasar[i] || 'U'; return App.buatEl('li', {}, u); }));
+  });
+
+  $('#artikel').addEventListener('click', (e) => {
+    const c = e.target.closest('.contoh');
+    if (e.target.closest('[data-peragakan]')) {
+      const alg = Array(+(c.dataset.ulang || 1)).fill(c.dataset.alg).join(' ');
+      pilih(c); siapkan(c.dataset.awal, alg, c.dataset.topeng); p.main();
+    }
+    if (e.target.closest('[data-sorot]')) { pilih(c); siapkan(c.dataset.awal, '', c.dataset.topeng); }
+    const g = e.target.closest('[data-g]');
+    if (g) {
+      pilih(null); $('#arti').textContent = K.kalimat(g.dataset.g, 3, g.dataset.w);
+      siapkan('', '', null); p.ganti(3, K.teksSelesai(3), [g.dataset.g]);
+      if ('LDB'.includes(g.dataset.g[0])) p.t.arahkan({ L: 0.62, D: -0.62, B: 2.5 }[g.dataset.g[0]], g.dataset.g[0] === 'D' ? -0.5 : 0.5, 250); else p.t.arahkan(-0.62, 0.5, 250);
+      setTimeout(() => p.main(), 300);
+    }
+  });
+  function pilih(c) { $$('.contoh').forEach((x) => x.classList.toggle('dipilih', x === c)); }
+
+  const urutan = $$('[data-materi]').map((a) => a.dataset.materi);
+  function tampil() {
+    const slug = urutan.includes(location.hash.slice(1)) ? location.hash.slice(1) : urutan[0], i = urutan.indexOf(slug);
+    $$('[data-materi]').forEach((a) => { a.hidden = a.dataset.materi !== slug; });
+    const judul = (j) => $('[data-materi="' + urutan[j] + '"] h1').textContent;
+    document.title = judul(i);
+    const s = $('#sebelum'), n = $('#sesudah');
+    s.hidden = i === 0; n.hidden = i === urutan.length - 1;
+    if (i) { s.href = '#' + urutan[i - 1]; s.innerHTML = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>' + judul(i - 1); }
+    if (i < urutan.length - 1) { n.href = '#' + urutan[i + 1]; n.innerHTML = judul(i + 1) + '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'; }
+    pilih(null);
+    const c = $('[data-materi="' + slug + '"] .contoh[data-alg], [data-materi="' + slug + '"] .contoh[data-topeng]');
+    if (c && slug !== 'notasi') { const alg = Array(+(c.dataset.ulang || 1)).fill(c.dataset.alg || '').join(' '); siapkan(c.dataset.alg ? 'z2' : c.dataset.awal, alg, c.dataset.topeng); pilih(c); }
+    else siapkan('', '', null);
+    if (App.peran() !== 'tamu' && (Belajar.status()[slug] || 'belum') === 'belum') Belajar.atur(slug, 'sedang');
+    tombol(slug); scrollTo(0, 0);
+  }
+  function tombol(slug) {
+    const beres = Belajar.status()[slug] === 'selesai', b = $('#tandai');
+    b.innerHTML = beres ? '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>Sudah selesai' : 'Tandai selesai'; b.classList.toggle('putih', beres);
+    b.setAttribute('aria-pressed', beres);
+    b.onclick = () => { Belajar.atur(slug, beres ? 'sedang' : 'selesai'); App.roti(beres ? 'Tanda selesai dibatalkan' : 'Materi ditandai selesai'); tombol(slug); };
+  }
+  addEventListener('hashchange', tampil);
+  tampil();
+})();
+</script>
+</body>
+</html>

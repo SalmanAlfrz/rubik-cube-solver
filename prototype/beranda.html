@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubik Cube Solver: isi warna, ikuti langkahnya</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div id="pembuka">
+  <div class="wadah pembuka">
+    <div class="kata">
+      <h1>Selesaikan kubus yang kamu pegang</h1>
+      <p>Isi warna keenam sisinya, lalu ikuti langkah putarannya satu per satu di kubus 3D.</p>
+      <div class="baris">
+        <a class="tombol besar" href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna kubus</a>
+        <a class="tombol putih besar" href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar dari nol</a>
+      </div>
+      <p class="baris"><a href="scan.html">Scan dengan kamera</a> <a href="pola.html">Coba pola kubus</a></p>
+    </div>
+    <div class="panggung"><canvas tabindex="0" role="img" aria-label="Kubus 3x3 acak yang diselesaikan dalam 18 langkah. Geser untuk memutar."></canvas></div>
+  </div>
+  <div class="pita gelap">
+    <div class="wadah">
+      <button class="tombol" type="button" data-aksi="main" aria-label="Mainkan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+      <ol class="rangkai" aria-label="Langkah solusi contoh"></ol>
+    </div>
+  </div>
+</div>
+
+<section class="bagian wadah dua">
+  <div>
+    <h2>Dari kubus acak sampai selesai</h2>
+    <ol class="urut">
+      <li><div><h3>Salin warnanya</h3><p>Enam sisi, satu per satu. Warna tengah sudah terisi sebagai patokan, jadi kamu tahu sisi mana yang sedang diisi.</p></div></li>
+      <li><div><h3>Kami periksa dulu</h3><p>Kalau ada warna yang salah salin, stiker yang perlu dicek langsung ditandai.</p></div></li>
+      <li><div><h3>Ikuti langkahnya</h3><p>Paling banyak 20 gerakan. Warna tiap ubin menunjukkan sisi yang diputar: ubin merah berarti putar sisi yang tengahnya merah.</p></div></li>
+    </ol>
+  </div>
+  <div class="tumpuk" id="jaring">
+    <div class="panggung" style="height:420px"><canvas role="img" aria-label="Kubus yang bisa dibentangkan menjadi jaring-jaring enam sisi"></canvas></div>
+    <div class="baris" style="justify-content:center"><div class="pilih" role="group" aria-label="Bentuk"><button type="button" data-buka="0" aria-pressed="true">Kubus</button><button type="button" data-buka="1" aria-pressed="false">Bentangkan enam sisi</button></div></div>
+  </div>
+</section>
+
+<section class="bagian wadah">
+  <div class="baris jauh" style="margin-bottom:24px">
+    <h2>Belum pernah menyelesaikan kubus?</h2>
+    <a href="belajar.html">Lihat sembilan materi</a>
+  </div>
+  <ul class="lajur">
+    <li><a class="isi" href="materi.html#bagian-kubus"><canvas data-kubus data-topeng="sudut" style="width:84px;height:84px"></canvas><span><h3>Mengenal bagian kubus</h3><span class="redup">Pusat, tepi, dan sudut: tiga jenis keping yang perlu kamu bedakan.</span></span><span>4 menit</span></a></li>
+    <li><a class="isi" href="materi.html#notasi"><canvas data-kubus data-alg="R" style="width:84px;height:84px"></canvas><span><h3>Membaca notasi</h3><span class="redup">Arti R, U', dan F2, langsung dicoba di kubus 3D.</span></span><span>6 menit</span></a></li>
+    <li><a class="isi" href="materi.html#tiga-lapis"><canvas data-kubus data-topeng="lapis1" style="width:84px;height:84px"></canvas><span><h3>Tiga lapis, satu urutan</h3><span class="redup">Kenapa kubus diselesaikan per lapis, bukan per sisi.</span></span><span>3 menit</span></a></li>
+  </ul>
+</section>
+
+<section class="bagian wadah">
+  <div class="baris jauh" style="margin-bottom:12px">
+    <h2>Pola dari kubus yang sudah selesai</h2>
+    <a href="pola.html">Lihat semua pola</a>
+  </div>
+  <ul class="galeri">
+    <li><a href="pola-detail.html#papan-catur"><canvas data-kubus data-alg="U2 D2 F2 B2 L2 R2"></canvas><h3>Papan catur</h3><span class="redup">6 gerakan</span></a></li>
+    <li><a href="pola-detail.html#enam-titik"><canvas data-kubus data-alg="U D' R L' F B' U D'"></canvas><h3>Enam titik</h3><span class="redup">8 gerakan</span></a></li>
+    <li><a href="pola-detail.html#kubus-dalam-kubus"><canvas data-kubus data-alg="F L F U' R U F2 L2 U' L' B D' B' L2 U"></canvas><h3>Kubus dalam kubus</h3><span class="redup">15 gerakan</span></a></li>
+    <li><a href="pola-detail.html#palang"><canvas data-kubus data-alg="U F B' L2 U2 L2 F' B U2 L2 U"></canvas><h3>Palang di enam sisi</h3><span class="redup">11 gerakan</span></a></li>
+  </ul>
+</section>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const c = DATA.solusi.contoh;
+  const p = App.pemutar(App.$('#pembuka'), { n: 3, awal: c.awal, langkah: c.langkah, tunjuk: false, tampilan: { zoom: 1.12 } });
+  p.kecepatan = 1.25;
+  // Satu kali saja saat halaman dibuka: kubus acak menyelesaikan dirinya.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => { if (!p.i && !p.jalan) p.main(); }, 900);
+
+  const jaring = App.$('#jaring');
+  const t = new Kubus.Tampilan(App.$('canvas', jaring), { kubus: Kubus.buat(3, c.awal) });
+  jaring.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-buka]');
+    if (!b) return;
+    App.$$('[data-buka]', jaring).forEach((x) => x.setAttribute('aria-pressed', x === b));
+    t.bukaJaring(b.dataset.buka === '1');
+  });
+})();
+</script>
+</body>
+</html>

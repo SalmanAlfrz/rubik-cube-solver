@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan kubus dengan kamera</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah">
+  <div class="judul"><div><h1>Scan dengan kamera</h1></div><a class="tombol putih" href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi manual saja</a></div>
+
+  <section id="panduan" class="dua">
+    <div class="tumpuk" style="gap:24px">
+      <h2>Siapkan kubusmu</h2>
+      <ol class="urut" style="margin-top:0">
+        <li><div><h3>Cari cahaya yang rata</h3><p>Dekat jendela atau di bawah lampu putih. Lampu kuning membuat putih, kuning, dan oranye sulit dibedakan.</p></div></li>
+        <li><div><h3>Pegang di pinggirnya</h3><p>Jari jangan menutup stiker, dan miringkan sedikit kalau ada pantulan.</p></div></li>
+        <li><div><h3>Mulai dari sisi hijau</h3><p>Pusat hijau menghadap kamera, putih di atas. Kami memandu urutan sisi berikutnya.</p></div></li>
+      </ol>
+      <div class="baris"><button class="tombol besar" type="button" id="nyalakan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>Nyalakan kamera</button><button class="tombol polos" type="button" id="tolak">Lihat kalau izin ditolak</button></div>
+      <p class="redup kecil">Gambar diproses di perangkatmu dan tidak disimpan.</p>
+    </div>
+    <div class="panggung" style="height:420px"><canvas data-kubus data-teks="FUDDUFBRDFRBURBBULLBRBFFLDUBRRFDRRFFDLDLLUUDURLLDBBULF" aria-hidden="true"></canvas></div>
+  </section>
+
+  <section id="tahap-ditolak" hidden>
+    <div class="peringatan"><div><strong>Kamera tidak bisa dibuka</strong><p>Browser belum mengizinkan situs ini memakai kamera. Buka pengaturan izin di sebelah alamat situs, izinkan kamera, lalu coba lagi. Mengisi warna secara manual selalu bisa tanpa kamera.</p><div class="baris"><a class="tombol" href="isi-warna.html">Isi warna manual</a><button class="tombol putih" type="button" id="ulang">Coba lagi</button></div></div></div>
+  </section>
+
+  <section id="tahap-ambil" hidden>
+    <div class="kemajuan" id="kemajuan" style="margin-bottom:22px"></div>
+    <div class="meja">
+      <div class="tumpuk">
+        <div class="pegangan" style="min-height:0"><h2 id="nama"></h2><p id="cara"></p></div>
+        <div class="kamera"><canvas id="lensa" role="img" aria-label="Gambar kamera contoh yang memperlihatkan satu sisi kubus"></canvas><div class="bidik" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="ket">Gambar kamera contoh</span><span class="kilat"></span></div>
+        <button class="tombol besar" type="button" id="jepret"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>Ambil gambar sisi ini</button>
+      </div>
+      <div class="tumpuk" id="periksa">
+        <div><h2>Warna yang terbaca</h2><p id="ket-baca"></p></div>
+        <div class="kerja" style="margin:0"><div class="muka" id="muka" style="border-radius:22px;padding:10px;gap:8px;max-width:360px;width:100%"></div><div class="bingkai palet" id="palet" role="group" aria-label="Ganti warna stiker yang dipilih"></div></div>
+        <div class="baris"><button class="tombol besar" type="button" id="benar"></button><button class="tombol polos" type="button" id="lagi">Ambil ulang</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, $$, buatEl } = App, K = Kubus, URUT = ['F', 'R', 'B', 'L', 'U', 'D'], PALET = ['U', 'D', 'R', 'L', 'B', 'F'];
+  const SUDUT = { F: [0.07, 0.06], R: [-1.5, 0.05], B: [-3.08, 0.07], L: [1.63, 0.05], U: [0.05, 1.5], D: [0.05, -1.5] };
+  const CARA = {
+    F: 'Pusat hijau menghadap kamera, putih di atas.', R: 'Putar kubus sekali ke kiri. Putih tetap di atas.', B: 'Putar sekali lagi ke kiri. Putih tetap di atas.',
+    L: 'Putar sekali lagi ke kiri. Putih tetap di atas.', U: 'Kembali ke hijau, lalu miringkan ke arahmu. Hijau ada di bawah.', D: 'Kembali ke hijau, lalu miringkan menjauh. Hijau ada di atas.'
+  };
+  const asli = DATA.solusi.contoh.awal, hasil = [...asli].map(() => '.');
+  // Kesalahan baca yang disengaja: merah dan oranye tertukar karena cahaya hangat.
+  const keliru = { 10: 'L', 46: 'R' };
+  let k = 0, kini = -1, terbaca = false, t;
+
+  function mulai() {
+    $('#panduan').hidden = $('#tahap-ditolak').hidden = true; $('#tahap-ambil').hidden = false;
+    if (!t) t = new K.Tampilan($('#lensa'), { kubus: K.buat(3, asli), geser: false, bayangan: false, yaw: SUDUT.F[0], pitch: SUDUT.F[1], zoom: 1.13 });
+    sisi(0);
+  }
+  function sisi(i) {
+    k = i; terbaca = false; kini = -1;
+    const f = URUT[k];
+    $('#nama').textContent = 'Sisi ' + K.NAMA_SISI[f].toLowerCase() + ', pusat ' + K.WARNA[f].nama.toLowerCase();
+    $('#cara').textContent = CARA[f];
+    t.arahkan(SUDUT[f][0], SUDUT[f][1], 500); gambar();
+  }
+  function gambar() {
+    const f = URUT[k], o = K.SISI.indexOf(f) * 9;
+    $('#kemajuan').replaceChildren(...URUT.map((g, i) => { const s = buatEl('span', { textContent: K.NAMA_SISI[g], className: i < k ? 'sudah' : i === k ? 'kini' : '' }); s.dataset.w = g; return s; }));
+    $('#muka').replaceChildren(...[...Array(9).keys()].map((j) => {
+      const i = o + j, w = terbaca ? hasil[i] : '.', ragu = terbaca && keliru[i] === w;
+      const b = buatEl('button', { type: 'button', className: 'kotak' + (i === kini ? ' aktif' : '') + (ragu ? ' salah' : ''), disabled: !terbaca }, buatEl('span', { textContent: w === '.' ? '' : ragu ? K.WARNA[w].nama + '?' : K.WARNA[w].nama }));
+      b.dataset.w = w; b.addEventListener('click', () => { kini = i; gambar(); });
+      return b;
+    }));
+    const ragu = terbaca && Object.keys(keliru).some((i) => i >= o && i < o + 9 && hasil[i] === keliru[i]);
+    $('#ket-baca').textContent = !terbaca ? 'Paskan sisi kubus di dalam kotak, lalu ambil gambarnya.' : ragu ? 'Satu stiker kurang yakin. Tekan stiker bergaris itu, lalu pilih warna yang benar.' : kini >= 0 ? 'Pilih warna yang benar untuk stiker yang disorot.' : 'Cocokkan dengan kubusmu. Tekan stiker mana pun yang salah untuk mengganti warnanya.';
+    $('#palet').replaceChildren(...PALET.map((g) => { const b = buatEl('button', { type: 'button' }, buatEl('span', { textContent: K.WARNA[g].nama })); b.dataset.w = g; b.addEventListener('click', () => { if (kini < 0) return; hasil[kini] = g; delete keliru[kini]; kini = -1; gambar(); }); return b; }));
+    $('#benar').textContent = k < 5 ? 'Warnanya benar, lanjut' : 'Warnanya benar, selesai';
+    $('#benar').disabled = !terbaca || ragu; $('#lagi').hidden = !terbaca; $('#jepret').disabled = terbaca;
+  }
+  $('#nyalakan').addEventListener('click', mulai); $('#ulang').addEventListener('click', mulai);
+  $('#tolak').addEventListener('click', () => { $('#panduan').hidden = true; $('#tahap-ditolak').hidden = false; });
+  $('#jepret').addEventListener('click', () => {
+    const q = $('.kilat'); q.classList.remove('nyala'); void q.offsetWidth; q.classList.add('nyala');
+    const o = K.SISI.indexOf(URUT[k]) * 9;
+    for (let i = o; i < o + 9; i++) hasil[i] = keliru[i] || asli[i];
+    terbaca = true;
+    const j = Object.keys(keliru).map(Number).find((i) => i >= o && i < o + 9);
+    kini = j === undefined ? -1 : j;
+    gambar();
+  });
+  $('#lagi').addEventListener('click', () => sisi(k));
+  $('#benar').addEventListener('click', () => {
+    if (k < 5) return sisi(k + 1);
+    App.simpan.taruh('pindaian', hasil.join('')); location.href = 'isi-warna.html#kamera';
+  });
+  if (location.hash === '#ambil') mulai();
+  if (location.hash === '#ditolak') $('#tolak').click();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riwayat solusi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah">
+  <div class="judul"><div><h1>Riwayat</h1></div>
+<nav class="pilih" aria-label="Jenis riwayat"><a href="riwayat.html" aria-current="page">Solusi</a><a href="riwayat-waktu.html">Waktu</a></nav>
+</div>
+<div class="kosong bila-tamu"><h2>Riwayat tersimpan di akunmu</h2><p>Masuk untuk menyimpan solusi yang pernah kamu cari dan membukanya lagi kapan saja. Tanpa akun pun semua fitur lain tetap bisa dipakai.</p><div class="baris"><a class="tombol" href="masuk.html">Masuk</a><a class="tombol putih" href="daftar.html">Buat akun</a></div></div>
+  <div class="bila-masuk">
+    <div class="gulir kartu"><table>
+      <thead><tr><th>Kondisi awal</th><th>Dicari pada</th><th>Ukuran</th><th>Cara isi</th><th>Langkah</th><th><span class="sr">Tindakan</span></th></tr></thead>
+      <tbody id="isi"></tbody>
+    </table></div>
+    <div class="kosong" id="kosong" hidden><h2>Belum ada solusi tersimpan</h2><p>Setelah solusi muncul, tekan Simpan ke riwayat supaya bisa kamu buka lagi di sini.</p><a class="tombol" href="isi-warna.html">Isi warna kubus</a></div>
+  </div>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, buatEl } = App;
+  const baris = Object.entries(DATA.solusi).filter(([k]) => /^s\d/.test(k)).map(([k, s]) => {
+    const c = buatEl('canvas', {}); c.dataset.kubus = ''; c.dataset.teks = s.awal; c.dataset.ukuran = s.n;
+    const hapus = buatEl('button', { type: 'button', className: 'tombol polos', innerHTML: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></svg>' }); hapus.setAttribute('aria-label', 'Hapus solusi ' + s.tanggal);
+    const tr = buatEl('tr', {}, buatEl('td', {}, c), buatEl('td', { textContent: s.tanggal }), buatEl('td', { textContent: s.n + 'x' + s.n }), buatEl('td', { textContent: s.cara }), buatEl('td', { className: 'angka-kol', textContent: s.langkah.length }),
+      buatEl('td', {}, buatEl('div', { className: 'baris' }, buatEl('a', { className: 'tombol putih', href: 'solusi.html#' + k, textContent: 'Buka lagi' }), hapus)));
+    hapus.addEventListener('click', () => { if (!confirm('Hapus solusi ini dari riwayat?')) return; tr.remove(); App.roti('Solusi dihapus'); $('#kosong').hidden = !!$('#isi tr'); $('.gulir').hidden = !$('#isi tr'); });
+    return tr;
+  });
+  $('#isi').append(...baris); App.pasangMini($('#isi')); App.labeli($('table'));
+})();
+</script>
+</body>
+</html>

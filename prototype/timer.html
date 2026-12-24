@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer kubus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah">
+  <div class="judul kala-diam">
+    <div><h1>Timer</h1></div>
+    <a class="tombol putih" href="riwayat-waktu.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat waktu</a>
+  </div>
+  <div class="kala-diam tumpuk" style="gap:10px;margin-bottom:12px">
+    <div class="baris jauh"><h3>Acak kubusmu dengan urutan ini</h3><button class="tombol polos" type="button" id="acak"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Acakan lain</button></div>
+    <ol class="rangkai" id="acakan"></ol>
+    <p class="kecil redup">Mulai dari kubus selesai, hijau di depan dan putih di atas. Kubus 3D menunjukkan hasil acakan yang benar.</p>
+  </div>
+  <div class="arena">
+    <div class="panggung"><canvas id="kubus" tabindex="0" role="img" aria-label="Kubus 3D hasil acakan. Geser untuk memutar."></canvas></div>
+    <button class="jam" type="button" id="jam"><b id="angka" role="timer">0.00</b><span id="petunjuk">Tahan spasi atau tekan lama di sini, lalu lepas untuk mulai.</span></button>
+  </div>
+  <div class="kala-diam" style="margin-top:28px">
+    <dl class="angka"><div><dt>Terakhir</dt><dd id="s-akhir"></dd></div><div><dt>Terbaik</dt><dd id="s-baik"></dd></div><div><dt>Rata-rata 5 terakhir</dt><dd id="s-lima"></dd></div><div><dt>Jumlah percobaan</dt><dd id="s-jumlah"></dd></div></dl>
+    <p class="catatan bila-tamu" style="margin-top:14px">Waktumu hilang saat halaman ditutup. <a href="masuk.html">Masuk</a> supaya tersimpan di riwayat.</p>
+  </div>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, buatEl } = App, K = Kubus;
+  const t = new K.Tampilan($('#kubus'), { kubus: K.buat(3) });
+  const waktu = App.peran() === 'tamu' ? [] : DATA.waktu.map((w) => w[1]);
+  let nomor = 0, status = 'diam', mulai = 0, tunda;
+  const fmt = (s) => s >= 60 ? Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0') : s.toFixed(2);
+
+  function acak() {
+    const alg = DATA.acakan[nomor++ % DATA.acakan.length], g = K.daftar(alg);
+    $('#acakan').replaceChildren(...g.map((x) => { const u = buatEl('span', { className: 'ubin', textContent: x, title: K.kalimat(x, 3, K.urai(x, 3).muka) }); u.dataset.w = K.urai(x, 3).muka; return buatEl('li', {}, u); }));
+    t.kubus = K.terap(K.buat(3), alg); t.gambar();
+  }
+  function angka() {
+    const n = waktu.length, lima = waktu.slice(-5), tengah = lima.slice().sort((a, b) => a - b).slice(1, 4);
+    $('#s-akhir').textContent = n ? fmt(waktu[n - 1]) : '-'; $('#s-baik').textContent = n ? fmt(Math.min(...waktu)) : '-';
+    $('#s-lima').textContent = n >= 5 ? fmt(tengah.reduce((a, b) => a + b) / 3) : '-'; $('#s-jumlah').textContent = n;
+  }
+  function atur(s, pesan) {
+    status = s; $('#jam').className = 'jam ' + s; document.body.classList.toggle('berjalan', s === 'jalan'); $('#petunjuk').textContent = pesan;
+  }
+  function tekan() {
+    if (status === 'jalan') {
+      const s = (performance.now() - mulai) / 1000, baik = waktu.length && s < Math.min(...waktu);
+      waktu.push(s); $('#angka').textContent = fmt(s); angka(); acak();
+      t.kubus = K.buat(3); t.gambar(); setTimeout(() => { nomor--; acak(); }, 1800);
+      return atur('usai', baik ? 'Waktu terbaikmu sejauh ini. Tahan lagi untuk percobaan berikutnya.' : 'Tahan lagi untuk percobaan berikutnya.');
+    }
+    if (status === 'tahan' || status === 'siap') return;
+    atur('tahan', 'Tahan sebentar...'); $('#angka').textContent = '0.00';
+    tunda = setTimeout(() => atur('siap', 'Lepas untuk mulai'), 400);
+  }
+  function lepas() {
+    clearTimeout(tunda);
+    if (status === 'tahan') atur('diam', 'Tahan sedikit lebih lama, lalu lepas.');
+    if (status !== 'siap') return;
+    mulai = performance.now(); atur('jalan', 'Tekan apa saja untuk berhenti');
+    const tik = () => { if (status !== 'jalan') return; $('#angka').textContent = fmt((performance.now() - mulai) / 1000); requestAnimationFrame(tik); };
+    tik();
+  }
+  $('#jam').addEventListener('pointerdown', (e) => { e.preventDefault(); $('#jam').setPointerCapture(e.pointerId); tekan(); });
+  $('#jam').addEventListener('pointerup', lepas); $('#jam').addEventListener('pointercancel', lepas);
+  $('#jam').addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('keydown', (e) => {
+    if (status === 'jalan' && !e.repeat) { e.preventDefault(); return tekan(); }
+    if (e.key === ' ' && (e.target === document.body || e.target.id === 'jam' || e.target.id === 'kubus')) { e.preventDefault(); if (!e.repeat) tekan(); }
+  });
+  addEventListener('keyup', (e) => { if (e.key === ' ') { if (e.target.id === 'jam') e.preventDefault(); lepas(); } });
+  $('#acak').addEventListener('click', acak);
+  acak(); angka();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langkah solusi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html" aria-current="page"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah" id="solusi">
+  <div class="judul">
+    <div><h1 id="judul"></h1><p id="pegang"></p></div>
+    <div class="baris"><a class="tombol polos" href="isi-warna.html">Cari solusi lain</a><button class="tombol putih bila-masuk" type="button" id="simpan">Simpan ke riwayat</button><a class="tombol putih bila-tamu" href="masuk.html">Masuk untuk menyimpan</a></div>
+  </div>
+  <p class="catatan" id="lain" style="margin-bottom:20px" hidden>Prototipe ini belum punya mesin solver. Langkah di bawah memakai kubus contoh, bukan warna yang baru kamu isi.</p>
+  <div class="solusi">
+    <div>
+      <div class="panggung"><canvas tabindex="0" role="img" aria-label="Kubus 3D yang memperagakan langkah solusi. Geser untuk memutar."></canvas><div class="alat-kubus"><button class="alat" type="button" data-alat="besar" aria-label="Perbesar kubus" title="Perbesar"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="alat" type="button" data-alat="kecil" aria-label="Perkecil kubus" title="Perkecil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="alat" type="button" data-alat="pulih" aria-label="Kembalikan sudut pandang" title="Kembalikan sudut pandang"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="alat" type="button" data-alat="huruf" aria-pressed="false" aria-label="Tampilkan huruf warna di stiker" title="Huruf warna: P putih, K kuning, M merah, O oranye, B biru, H hijau">Aa</button></div></div>
+      <div class="kendali"><button class="bulat" type="button" data-aksi="awal" aria-label="Kembali ke awal" title="Kembali ke awal"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14L9 12zM5 5v14"/></svg></button><button class="bulat" type="button" data-aksi="mundur" aria-label="Mundur satu langkah" title="Mundur satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="bulat utama" type="button" data-aksi="main" aria-label="Mainkan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><svg hidden class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><button class="bulat" type="button" data-aksi="maju" aria-label="Maju satu langkah" title="Maju satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="pilih" role="group" aria-label="Kecepatan"><button type="button" data-aksi="laju" data-laju="0.55" aria-pressed="false">Pelan</button><button type="button" data-aksi="laju" data-laju="1" aria-pressed="true">Normal</button><button type="button" data-aksi="laju" data-laju="2" aria-pressed="false">Cepat</button></div></div>
+    </div>
+    <div class="tumpuk" style="gap:22px">
+      <div class="kini-kotak" id="kini" aria-live="polite"><span class="ubin raksasa" id="besar"></span><div><h2 id="nomor"></h2><p id="kalimat" style="margin-top:6px"></p></div></div>
+      <div class="panel tumpuk" id="usai" hidden>
+        <h2>Kubusmu selesai</h2>
+        <p>Kalau kubus di tanganmu belum sama, mundur beberapa langkah dan cocokkan warnanya.</p>
+        <div class="baris"><a class="tombol" href="isi-warna.html">Cari solusi lain</a><a class="tombol putih" href="belajar.html">Belajar caranya sendiri</a></div>
+      </div>
+      <div class="tumpuk" style="gap:10px"><h3>Semua langkah</h3><ol class="rangkai"></ol><p class="kecil redup">Tekan ubin mana pun untuk lompat ke langkah itu. Di papan ketik: panah kiri, panah kanan, dan spasi.</p></div>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $ } = App, K = Kubus;
+  let p;
+  function perbarui(q, warna) {
+    const usai = q.i >= q.langkah.length && !q.t.gerak && !q.jalan;
+    const j = Math.min(q.jalan || q.t.gerak ? Math.max(0, q.i - 1) : q.i, q.langkah.length - 1), g = q.langkah[j], w = warna[j];
+    $('#kini').hidden = usai; $('#usai').hidden = !usai;
+    const b = $('#besar');
+    b.textContent = g; b.dataset.w = w || 'U'; b.classList.toggle('lebar', /[a-z]/.test(g));
+    $('#nomor').textContent = 'Langkah ' + (j + 1) + ' dari ' + q.langkah.length;
+    $('#kalimat').textContent = K.kalimat(g, q.n, w);
+  }
+  function muat() {
+    const [kunci, lain] = (location.hash.slice(1) || 'contoh').split('-'), s = DATA.solusi[kunci] || DATA.solusi.contoh;
+    $('#lain').hidden = !lain;
+    $('#judul').textContent = 'Selesai dalam ' + s.langkah.length + ' langkah';
+    $('#pegang').textContent = s.n === 3 ? 'Pegang kubus dengan hijau di depan dan putih di atas. Jangan ganti posisi pegang sampai langkah terakhir.' : 'Pegang kubus ' + s.n + 'x' + s.n + ' seperti saat kamu mengisi sisi depan. Jangan ganti posisi pegang sampai langkah terakhir.';
+    if (p) p.ganti(s.n, s.awal, s.langkah);
+    else p = App.pemutar($('#solusi'), { n: s.n, awal: s.awal, langkah: s.langkah, saatUbah: perbarui });
+  }
+  muat(); addEventListener('hashchange', muat);
+  $('#simpan').addEventListener('click', (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Tersimpan di riwayat'; App.roti('Tersimpan di riwayat'); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, select, textarea')) return;
+    if (e.key === 'ArrowRight') { p.jeda(); p.maju(); }
+    if (e.key === 'ArrowLeft') p.mundur();
+    if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); p.jalan ? p.jeda() : p.main(); }
+  });
+})();
+</script>
+</body>
+</html>

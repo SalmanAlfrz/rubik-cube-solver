@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id" data-peran="pengguna">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola materi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 32 9v16l-15 8L2 25V9z'/%3E%3Cpath d='m17 4.500 10.500 5.600L17 15.700 6.500 10.100z' fill='%23fff'/%3E%3Cpath d='M4.500 12.300 15.600 18.200v11.600L4.500 23.900z' fill='%23009B48'/%3E%3Cpath d='M29.500 12.300 18.400 18.200v11.600l11.100-5.900z' fill='%23B71234'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Rubik+Mono+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.peran = localStorage.getItem('rcs-peran') || 'pengguna'; } catch (e) {}</script>
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="merek" href="beranda.html"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1 32 9v16l-15 8L2 25V9z"/><path d="m17 4.500 10.500 5.600L17 15.700 6.500 10.100z" fill="#fff"/><path d="M4.500 12.300 15.600 18.200v11.600L4.500 23.900z" fill="#009B48"/><path d="M29.500 12.300 18.400 18.200v11.600l11.100-5.900z" fill="#B71234"/></svg>Rubik Cube Solver</a>
+    <nav class="menu" aria-label="Utama">
+      <a href="isi-warna.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Isi warna</a>
+      <a href="belajar.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Belajar</a>
+      <a href="pola.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Pola</a>
+      <a href="timer.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/></svg>Timer</a>
+      <a href="riwayat.html"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Riwayat</a>
+    </nav>
+    <div class="akun">
+      <a class="bila-admin" href="kelola-materi.html" aria-current="page">Kelola</a>
+      <a class="bila-tamu" href="masuk.html">Masuk</a>
+      <span class="nama bila-masuk">Dimas</span>
+      <button class="bila-masuk" type="button" data-keluar>Keluar</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wadah">
+  <div class="judul"><div><h1>Kelola materi</h1></div><div class="baris">
+<nav class="pilih" aria-label="Bagian kelola"><a href="kelola-materi.html" aria-current="page">Materi</a><a href="kelola-pola.html">Pola</a></nav>
+<button class="tombol bila-admin" type="button" id="baru"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah materi</button></div></div>
+<div class="kosong" id="bukan-admin" hidden><h2>Halaman ini khusus admin</h2><p>Akunmu tidak punya izin untuk mengubah materi dan pola.</p><a class="tombol" href="beranda.html">Ke beranda</a></div>
+  <div class="gulir bila-admin kartu"><table>
+    <thead><tr><th>Urutan</th><th>Judul</th><th>Tingkat</th><th>Waktu baca</th><th>Tayang</th><th><span class="sr">Tindakan</span></th></tr></thead>
+    <tbody id="isi"></tbody>
+  </table></div>
+</div>
+<dialog id="dialog" aria-labelledby="judul-dialog"><form method="dialog" id="form">
+  <div class="baris jauh"><h2 id="judul-dialog"></h2><button class="alat" type="button" data-tutup aria-label="Tutup"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="kolom"><label class="isian">Judul<input name="judul" required></label><label class="isian">Alamat halaman<input name="slug" required><small>Huruf kecil dan tanda hubung</small></label></div>
+  <div class="kolom"><label class="isian">Tingkat<select name="tingkat"><option>Dasar</option><option>Menengah</option><option>Lanjut</option></select></label><label class="isian">Urutan<input name="urutan" type="number" min="1" required></label><label class="isian">Waktu baca (menit)<input name="menit" type="number" min="1" required></label></div>
+  <label class="isian">Ringkasan<input name="ringkas" required></label>
+  <label class="isian">Isi materi<textarea name="konten"></textarea><small>Tulis gerakan di antara kurung siku, misalnya [R U R' U'], supaya bisa diperagakan di kubus 3D.</small></label>
+  <label class="baris" style="font-weight:500"><input class="saklar" type="checkbox" name="tayang">Tayangkan ke pengguna</label>
+  <div class="baris"><button class="tombol" type="submit">Simpan materi</button><button class="tombol polos" type="button" data-tutup>Batal</button></div>
+</form></dialog>
+</main>
+<footer class="kaki">
+  <div class="wadah"><strong>Rubik Cube Solver</strong><a href="isi-warna.html">Isi warna</a><a href="scan.html">Scan kamera</a><a href="belajar.html">Belajar</a><a href="pola.html">Pola</a><a href="timer.html">Timer</a></div>
+</footer>
+<script src="kubus.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+const { $, $$, buatEl } = App;
+  $('#bukan-admin').hidden = App.peran() === 'admin';
+  let data = [
+    ['Mengenal bagian kubus', 'bagian-kubus', 'Dasar', 4, 'Pusat, tepi, dan sudut: tiga jenis keping yang perlu kamu bedakan.', true],
+    ['Membaca notasi', 'notasi', 'Dasar', 6, "Arti R, U', dan F2, langsung dicoba di kubus 3D.", true],
+    ['Tiga lapis, satu urutan', 'tiga-lapis', 'Dasar', 3, 'Kenapa kubus diselesaikan per lapis, bukan per sisi.', true],
+    ['Palang putih', 'palang-putih', 'Menengah', 12, 'Empat keping tepi putih sebagai pondasi.', true],
+    ['Sudut putih', 'sudut-putih', 'Menengah', 10, 'Lapis pertama selesai dengan satu rangkaian empat gerakan.', true],
+    ['Lapis kedua', 'lapis-kedua', 'Menengah', 12, 'Memasukkan keping tepi ke kanan atau ke kiri.', true],
+    ['Palang kuning', 'palang-kuning', 'Lanjut', 8, 'Titik, bentuk L, atau garis: semuanya selesai dengan rumus yang sama.', true],
+    ['Menempatkan keping kuning', 'tempat-kuning', 'Lanjut', 12, 'Tepi dulu, lalu sudut, sampai semua ada di tempatnya.', true],
+    ['Memutar sudut terakhir', 'sudut-terakhir', 'Lanjut', 8, 'Langkah penutup. Kubus terlihat rusak sebentar, lalu selesai.', true],
+    ['Menyelesaikan lebih cepat', 'lebih-cepat', 'Lanjut', 15, 'Kebiasaan kecil yang memangkas waktu tanpa rumus baru.', false]
+  ].map(([judul, slug, tingkat, menit, ringkas, tayang], i) => ({ judul, slug, tingkat, menit, ringkas, tayang, urutan: i + 1, konten: ringkas }));
+  let sunting = null;
+  const d = $('#dialog'), f = $('#form');
+  function buka(m) {
+    sunting = m; $('#judul-dialog').textContent = m ? 'Ubah materi' : 'Tambah materi'; f.reset();
+    const v = m || { urutan: data.length + 1, menit: 5, tingkat: 'Dasar' };
+    Object.keys(v).forEach((k) => { const e = f.elements[k]; if (e) e.type === 'checkbox' ? (e.checked = v[k]) : (e.value = v[k]); });
+    d.showModal();
+  }
+  function gambar() {
+    data.sort((a, b) => a.urutan - b.urutan);
+    $('#isi').replaceChildren(...data.map((m) => {
+      const s = buatEl('input', { type: 'checkbox', className: 'saklar', checked: m.tayang }); s.setAttribute('aria-label', 'Tayangkan ' + m.judul);
+      s.addEventListener('change', () => { m.tayang = s.checked; App.roti(m.tayang ? m.judul + ' ditayangkan' : m.judul + ' disembunyikan'); });
+      const u = buatEl('button', { className: 'tombol polos', type: 'button', innerHTML: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.500-5.500z"/></svg>Ubah' }); u.addEventListener('click', () => buka(m));
+      const h = buatEl('button', { className: 'tombol polos', type: 'button', innerHTML: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></svg>' }); h.setAttribute('aria-label', 'Hapus ' + m.judul);
+      h.addEventListener('click', () => { if (confirm('Hapus materi "' + m.judul + '"? Kemajuan pengguna untuk materi ini ikut terhapus.')) { data = data.filter((x) => x !== m); gambar(); App.roti('Materi dihapus'); } });
+      return buatEl('tr', {}, buatEl('td', { className: 'angka-kol', textContent: m.urutan }), buatEl('td', { className: 'lebar' }, buatEl('strong', { textContent: m.judul }), buatEl('div', { className: 'redup kecil', textContent: m.ringkas })), buatEl('td', { textContent: m.tingkat }), buatEl('td', { textContent: m.menit + ' menit' }), buatEl('td', {}, s), buatEl('td', {}, buatEl('div', { className: 'baris' }, u, h)));
+    }));
+    App.labeli($('table'));
+  }
+  $('#baru').addEventListener('click', () => buka(null));
+  $$('[data-tutup]').forEach((b) => b.addEventListener('click', () => d.close()));
+  f.addEventListener('submit', () => {
+    const v = Object.fromEntries(new FormData(f)); v.urutan = +v.urutan; v.menit = +v.menit; v.tayang = f.elements.tayang.checked;
+    if (sunting) Object.assign(sunting, v); else data.push(v);
+    gambar(); App.roti('Materi disimpan');
+  });
+  gambar();
+})();
+</script>
+</body>
+</html>

@@ -23,13 +23,13 @@ src/
     permissions.ts              roles and what they may do
   solver/                       one module per cube size, no web or database code
     index.ts                    picks the module and checks every answer
-    worker.ts                   runs it on its own thread
+    worker.ts                   runs it on its own threads
   services/                     application rules and all database queries
   validators/                   strict request validation and input types
   db/
     schema/                     one file per table, exported from index.ts
     seed/                       starting lessons and patterns
-  instrumentation.ts            starts the solver thread with the server
+  instrumentation.ts            starts the solver threads with the server
 drizzle/                        SQL migrations and migration metadata
 scripts/                        setup, diagnosis, migrations, seeding
 prototype/                      the static HTML prototype the pages came from
@@ -47,7 +47,7 @@ A cube state is a string of colors: the sides U, R, F, D, L, B, each from top le
 | 4x4  | Centers, then edge pairs, then as a 3x3                                 | about 55 to 65  |
 | 5x5  | The same, with one more kind of center piece                            | about 85 to 100 |
 
-The tables take a few seconds to build. `src/instrumentation.ts` starts the thread when the server starts, 3x3 first. To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
+The tables take a few seconds to build. `src/instrumentation.ts` starts two threads with the server: one for 2x2 and 3x3, and one for the bigger cubes, so a slow 5x5 never holds up a 3x3. To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
 
 ## Request flow
 

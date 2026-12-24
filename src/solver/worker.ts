@@ -1,28 +1,30 @@
-import { parentPort } from "node:worker_threads";
+import { parentPort, workerData } from "node:worker_threads";
 import type { CubeSize } from "../lib/cube/index.ts";
 import { prepareSolver, solveCube, type Solution } from "./index.ts";
 
 // Runs the solver on its own thread, so pages and other requests never wait for
-// a hard cube.
+// a hard cube. `workerData.sizes` lists the
+// sizes this thread is for. It must be an object: the bundler adds to it.
 
 export type SolverRequest = { id: number; cubeState: string };
-export type SolverReply = { id: number; solution?: Solution };
+/** "ready" comes once, when all tables are built. */
+export type SolverReply = "ready" | { id: number; solution?: Solution };
 
 parentPort?.on("message", ({ id, cubeState }: SolverRequest) => {
-  const reply: SolverReply = { id };
+  let solution: Solution | undefined;
   try {
-    reply.solution = solveCube(cubeState);
+    solution = solveCube(cubeState);
   } catch (error) {
     console.error("Solver failure:", error);
   }
-  parentPort?.postMessage(reply);
+  parentPort?.postMessage({ id, solution } satisfies SolverReply);
 });
 
-// The most common size first. Between sizes, waiting questions get their turn.
-const sizes: CubeSize[] = [3, 2, 4, 5];
+// Between sizes, waiting questions get their turn.
+const { sizes } = workerData as { sizes: CubeSize[] };
 (function prepareNext() {
   const size = sizes.shift();
-  if (!size) return;
+  if (!size) return parentPort?.postMessage("ready" satisfies SolverReply);
   prepareSolver(size);
   setImmediate(prepareNext);
 })();

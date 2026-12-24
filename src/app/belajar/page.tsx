@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { capitalize } from "@/lib/format";
-import { lessons } from "@/lib/placeholder";
+import { getSession } from "@/lib/session";
 import { LEVELS, type Level, type ProgressStatus } from "@/lib/types";
+import { listLessons } from "@/services/lessons.service";
 
 export const metadata: Metadata = { title: "Belajar dari nol" };
 
@@ -19,8 +20,10 @@ const STATUS_COLOR: Record<ProgressStatus, string> = {
   belum: "U",
 };
 
-export default function LessonsPage() {
-  const signedIn = lessons.some((lesson) => lesson.status !== null);
+export default async function LessonsPage() {
+  const session = await getSession();
+  const signedIn = Boolean(session);
+  const lessons = await listLessons(session?.user.id ?? null);
   const next = lessons.find((lesson) => lesson.status !== "selesai");
   const done = lessons.filter((lesson) => lesson.status === "selesai").length;
   return (
@@ -34,14 +37,14 @@ export default function LessonsPage() {
           </p>
         </div>
         {lessons.length > 0 && (
-          <div className="grid justify-items-end gap-2">
+          <div className="grid justify-items-end gap-2 max-[800px]:justify-items-start">
             <Button asChild>
               <Link href={`/belajar/${(next ?? lessons[0]).slug}`}>
-                {!signedIn || done === 0
-                  ? "Mulai belajar"
-                  : next
+                {!next
+                  ? "Ulangi dari awal"
+                  : done > 0 || next.status === "sedang"
                     ? `Lanjutkan materi ${lessons.indexOf(next) + 1}`
-                    : "Ulangi dari awal"}
+                    : "Mulai belajar"}
               </Link>
             </Button>
             {signedIn && (

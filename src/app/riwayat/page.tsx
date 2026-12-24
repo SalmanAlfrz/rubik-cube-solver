@@ -5,8 +5,8 @@ import { GuestHistory, HistoryShell } from "@/components/history/history-shell";
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { formatDateTime } from "@/lib/format";
-import { listSolves } from "@/lib/placeholder";
 import { getSession } from "@/lib/session";
+import { listSolves } from "@/services/solves.service";
 
 export const metadata: Metadata = { title: "Riwayat solusi" };
 

@@ -6,8 +6,8 @@ import { TimeChart } from "@/components/history/time-chart";
 import { TimeTable } from "@/components/history/time-table";
 import { TimeStats } from "@/components/timer/time-stats";
 import { Button } from "@/components/ui/button";
-import { getTimeSummary } from "@/lib/placeholder";
 import { getSession } from "@/lib/session";
+import { getTimeSummary } from "@/services/times.service";
 
 export const metadata: Metadata = { title: "Riwayat waktu" };
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { SpeedTimer } from "@/components/timer/speed-timer";
 import { scramble } from "@/lib/cube";
-import { getTimeSummary } from "@/lib/placeholder";
 import { getSession } from "@/lib/session";
+import { getTimeSummary } from "@/services/times.service";
 
 export const metadata: Metadata = { title: "Timer" };
 

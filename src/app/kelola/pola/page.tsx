@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PatternManager } from "@/components/manage/pattern-manager";
-import { listAllPatterns } from "@/lib/placeholder";
 import { requirePermission } from "@/lib/session";
+import { listAllPatterns } from "@/services/patterns.service";
 
 export const metadata: Metadata = { title: "Kelola pola" };
 

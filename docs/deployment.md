@@ -55,7 +55,7 @@ npm run build
 npm start
 ```
 
-`db:seed` adds lessons and patterns that are missing and never changes existing ones; run it once for a new database. The solver builds its tables in a background thread when the server starts, which takes a few seconds and about 100 MB of memory.
+`db:seed` adds lessons and patterns that are missing and never changes existing ones; run it once for a new database. The solver builds its tables in two background threads when the server starts, which takes 5 to 10 seconds and about 120 MB of memory.
 
 Apply migrations once per release. `MIGRATION_DATABASE_URL` takes precedence only for migration/Drizzle tooling; the app uses `DATABASE_URL`. Use a role with schema permissions for migrations and the permissions needed by your application at runtime. Auth migrations contain `public` tables and a Drizzle migration-history schema.
 

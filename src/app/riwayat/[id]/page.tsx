@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SolutionView } from "@/components/solver/solution-view";
 import { Button } from "@/components/ui/button";
-import { getSolve } from "@/lib/placeholder";
 import { requireSession } from "@/lib/session";
+import { getSolve } from "@/services/solves.service";
+import { idSchema } from "@/validators/common";
 
 export const metadata: Metadata = { title: "Solusi tersimpan" };
 
@@ -14,6 +15,7 @@ export default async function SavedSolvePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (!idSchema.safeParse(id).success) notFound();
   const session = await requireSession(`/riwayat/${id}`);
   const solve = await getSolve(session.user.id, id);
   if (!solve) notFound();

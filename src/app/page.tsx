@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { BookOpen, Grid3x3 } from "lucide-react";
 import { MiniCube } from "@/components/cube";
 import { FoldDemo } from "@/components/home/fold-demo";
@@ -6,7 +7,8 @@ import { HeroDemo } from "@/components/home/hero-demo";
 import { PatternCard } from "@/components/pattern-card";
 import { Button } from "@/components/ui/button";
 import { invertMoves, maskedState, splitMoves, stateAfter } from "@/lib/cube";
-import { lessons, patterns } from "@/lib/placeholder";
+import { listLessons } from "@/services/lessons.service";
+import { listPatterns } from "@/services/patterns.service";
 
 const FOLD_STATE = stateAfter(
   3,
@@ -18,7 +20,13 @@ const LESSON_PICTURES = [
   <MiniCube key="3" state={maskedState("lapis-1")} className="size-[84px]" />,
 ];
 
-export default function Home() {
+export default async function Home() {
+  // The content comes from the database at request time, never at build time.
+  await connection();
+  const [lessons, patterns] = await Promise.all([
+    listLessons(null),
+    listPatterns(),
+  ]);
   return (
     <>
       <HeroDemo>

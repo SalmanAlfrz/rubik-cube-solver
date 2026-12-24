@@ -39,7 +39,9 @@ export function TimeTable({ summary }: { summary: TimeSummary }) {
                 <td className="num">{row.number}</td>
                 <td className="num whitespace-nowrap">
                   <strong>{formatTime(row.durationMs)}</strong>
-                  {row.durationMs === bestMs && " (terbaik)"}
+                  {row.durationMs === bestMs && (
+                    <span className="normal-nums"> (terbaik)</span>
+                  )}
                 </td>
                 <td className="num whitespace-nowrap">
                   {row.change === null

@@ -22,7 +22,7 @@ export function LessonManager({ lessons }: { lessons: ManagedLesson[] }) {
     <ManageShell
       title="Kelola materi"
       path="/kelola/materi"
-      action={<LessonForm nextOrder={lessons.length + 1} />}
+      action={<LessonForm nextOrder={(lessons.at(-1)?.orderIndex ?? 0) + 1} />}
     >
       {lessons.length === 0 ? (
         <div className="empty">

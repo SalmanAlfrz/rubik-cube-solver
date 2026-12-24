@@ -1,20 +1,28 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { PatternCard } from "@/components/pattern-card";
 import { PatternPlayer } from "@/components/patterns/pattern-player";
-import { patterns } from "@/lib/placeholder";
+import { listPatterns } from "@/services/patterns.service";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const readPatterns = cache(async () => {
+  await connection();
+  return listPatterns();
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const pattern = patterns.find((p) => p.slug === slug);
+  const pattern = (await readPatterns()).find((p) => p.slug === slug);
   return { title: pattern?.name ?? "Pola tidak ditemukan" };
 }
 
 export default async function PatternPage({ params }: Props) {
   const { slug } = await params;
+  const patterns = await readPatterns();
   const pattern = patterns.find((p) => p.slug === slug);
   if (!pattern) notFound();
   const others = patterns.filter((p) => p.slug !== slug).slice(0, 4);

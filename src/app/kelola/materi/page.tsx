@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LessonManager } from "@/components/manage/lesson-manager";
-import { listAllLessons } from "@/lib/placeholder";
 import { requirePermission } from "@/lib/session";
+import { listAllLessons } from "@/services/lessons.service";
 
 export const metadata: Metadata = { title: "Kelola materi" };
 

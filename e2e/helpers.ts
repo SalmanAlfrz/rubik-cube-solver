@@ -3,7 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { Pool } from "pg";
 import { expect, type APIRequestContext } from "@playwright/test";
 
-export const origin = "http://localhost:3101";
+export const origin = `http://localhost:${process.env.TEST_PORT || 3101}`;
 export const headers = { Origin: origin };
 export const password = "Kata-sandi-uji-123!";
 

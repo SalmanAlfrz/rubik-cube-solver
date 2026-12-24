@@ -125,7 +125,7 @@ try {
     STARTER_TEST_DATABASE_URL: url,
     STARTER_TEST_RUN: project,
     BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
-    BETTER_AUTH_URL: "http://localhost:3101",
+    BETTER_AUTH_URL: `http://localhost:${process.env.TEST_PORT || 3101}`,
   };
   delete testEnv.__NEXT_PROCESSED_ENV;
   await run(process.execPath, ["scripts/migrate.mjs"], testEnv);
@@ -138,7 +138,12 @@ try {
   } else {
     await run(
       process.execPath,
-      [resolve(root, "node_modules/@playwright/test/cli.js"), "test"],
+      [
+        resolve(root, "node_modules/@playwright/test/cli.js"),
+        "test",
+        // npm run test:e2e -- e2e/api.spec.ts runs only that file.
+        ...process.argv.slice(3),
+      ],
       testEnv,
     );
   }

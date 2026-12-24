@@ -61,14 +61,14 @@
       <li><div><h3>Ikuti langkahnya</h3><p>Paling banyak 20 gerakan. Warna tiap ubin menunjukkan sisi yang diputar: ubin merah berarti putar sisi yang tengahnya merah.</p></div></li>
     </ol>
   </div>
-  <div class="tumpuk" id="jaring">
+  <div class="perangkat" id="jaring">
     <div class="panggung" style="height:420px"><canvas role="img" aria-label="Kubus yang bisa dibentangkan menjadi jaring-jaring enam sisi"></canvas></div>
-    <div class="baris" style="justify-content:center"><div class="pilih" role="group" aria-label="Bentuk"><button type="button" data-buka="0" aria-pressed="true">Kubus</button><button type="button" data-buka="1" aria-pressed="false">Bentangkan enam sisi</button></div></div>
+    <div class="baris"><div class="pilih" role="group" aria-label="Bentuk"><button type="button" data-buka="0" aria-pressed="true">Kubus</button><button type="button" data-buka="1" aria-pressed="false">Bentangkan enam sisi</button></div></div>
   </div>
 </section>
 
 <section class="bagian wadah">
-  <div class="baris jauh" style="margin-bottom:24px">
+  <div class="baris jauh kepala-bagian">
     <h2>Belum pernah menyelesaikan kubus?</h2>
     <a href="belajar.html">Lihat sembilan materi</a>
   </div>
@@ -80,11 +80,11 @@
 </section>
 
 <section class="bagian wadah">
-  <div class="baris jauh" style="margin-bottom:12px">
+  <div class="baris jauh kepala-bagian">
     <h2>Pola dari kubus yang sudah selesai</h2>
     <a href="pola.html">Lihat semua pola</a>
   </div>
-  <ul class="galeri">
+  <ul class="galeri empat">
     <li><a href="pola-detail.html#papan-catur"><canvas data-kubus data-alg="U2 D2 F2 B2 L2 R2"></canvas><h3>Papan catur</h3><span class="redup">6 gerakan</span></a></li>
     <li><a href="pola-detail.html#enam-titik"><canvas data-kubus data-alg="U D' R L' F B' U D'"></canvas><h3>Enam titik</h3><span class="redup">8 gerakan</span></a></li>
     <li><a href="pola-detail.html#kubus-dalam-kubus"><canvas data-kubus data-alg="F L F U' R U F2 L2 U' L' B D' B' L2 U"></canvas><h3>Kubus dalam kubus</h3><span class="redup">15 gerakan</span></a></li>
@@ -101,7 +101,7 @@
 <script>
 (function () {
 const c = DATA.solusi.contoh;
-  const p = App.pemutar(App.$('#pembuka'), { n: 3, awal: c.awal, langkah: c.langkah, tunjuk: false, tampilan: { zoom: 1.12 } });
+  const p = App.pemutar(App.$('#pembuka'), { n: 3, awal: c.awal, langkah: c.langkah, tunjuk: false, tampilan: { zoom: 1.05 } });
   p.kecepatan = 1.25;
   // Satu kali saja saat halaman dibuka: kubus acak menyelesaikan dirinya.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => { if (!p.i && !p.jalan) p.main(); }, 900);

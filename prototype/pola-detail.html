@@ -32,21 +32,21 @@
 </header>
 <main>
 <div class="wadah" id="pola" style="padding-top:18px">
-  <a href="pola.html">Semua pola</a>
+  <a class="kembali" href="pola.html">Semua pola</a>
   <div class="judul" style="padding-top:10px"><div><h1 id="nama"></h1><p id="ket"></p></div></div>
   <div class="detail-pola">
-    <div>
+    <div class="perangkat">
       <div class="panggung"><canvas tabindex="0" role="img" aria-label="Pratinjau pola di kubus 3D. Geser untuk memutar."></canvas><div class="alat-kubus"><button class="alat" type="button" data-alat="besar" aria-label="Perbesar kubus" title="Perbesar"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="alat" type="button" data-alat="kecil" aria-label="Perkecil kubus" title="Perkecil"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="alat" type="button" data-alat="pulih" aria-label="Kembalikan sudut pandang" title="Kembalikan sudut pandang"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="alat" type="button" data-alat="huruf" aria-pressed="false" aria-label="Tampilkan huruf warna di stiker" title="Huruf warna: P putih, K kuning, M merah, O oranye, B biru, H hijau">Aa</button></div></div>
       <div class="kendali"><button class="bulat" type="button" data-aksi="awal" aria-label="Kembali ke awal" title="Kembali ke awal"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14L9 12zM5 5v14"/></svg></button><button class="bulat" type="button" data-aksi="mundur" aria-label="Mundur satu langkah" title="Mundur satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="bulat utama" type="button" data-aksi="main" aria-label="Mainkan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><svg hidden class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><button class="bulat" type="button" data-aksi="maju" aria-label="Maju satu langkah" title="Maju satu langkah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="pilih" role="group" aria-label="Kecepatan"><button type="button" data-aksi="laju" data-laju="0.55" aria-pressed="false">Pelan</button><button type="button" data-aksi="laju" data-laju="1" aria-pressed="true">Normal</button><button type="button" data-aksi="laju" data-laju="2" aria-pressed="false">Cepat</button></div></div>
     </div>
     <div class="tumpuk" style="gap:24px">
       <dl class="sifat"><dt>Kategori</dt><dd id="kategori"></dd><dt>Kesulitan</dt><dd id="sulit"></dd><dt>Ukuran</dt><dd id="ukuran"></dd><dt>Gerakan</dt><dd id="gerakan"></dd></dl>
-      <div class="tumpuk" style="gap:10px"><h3>Langkah membuatnya</h3><ol class="rangkai"></ol><p id="kalimat" aria-live="polite" style="min-height:3.1em;font-weight:500"></p></div>
+      <div class="tumpuk" style="gap:10px"><h3>Langkah membuatnya</h3><ol class="rangkai"></ol><p class="kalimat" id="kalimat" aria-live="polite"></p></div>
       <div class="baris"><button class="tombol besar" type="button" id="peragakan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Peragakan</button><button class="tombol putih besar" type="button" id="balik">Kembalikan ke kubus selesai</button></div>
       <p class="catatan">Pegang kubus selesai dengan hijau di depan dan putih di atas sebelum mulai.</p>
     </div>
   </div>
-  <section class="bagian"><h2 style="margin-bottom:14px">Pola lain</h2><ul class="galeri" id="lain"></ul></section>
+  <section class="bagian"><h2 style="margin-bottom:14px">Pola lain</h2><ul class="galeri empat" id="lain"></ul></section>
 </div>
 </main>
 <footer class="kaki">

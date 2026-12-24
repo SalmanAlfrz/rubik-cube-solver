@@ -2,7 +2,9 @@ import {
   AXES,
   COLORS,
   EMPTY,
+  EMPTY_HEX,
   FACES,
+  HIDDEN_HEX,
   NORMALS,
   applyMoves,
   faceStart,
@@ -117,8 +119,8 @@ export function MiniCube({
               const fill = isFace(color)
                 ? COLORS[color].hex
                 : color === EMPTY
-                  ? "#8e9195"
-                  : "#4a4d51";
+                  ? EMPTY_HEX
+                  : HIDDEN_HEX;
               return (
                 <path key={i} d={square(a, b, reach, curve)} fill={fill} />
               );

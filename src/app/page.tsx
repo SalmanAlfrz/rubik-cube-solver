@@ -15,9 +15,9 @@ const FOLD_STATE = stateAfter(
   invertMoves(splitMoves("R U' F2 D B' L2 U R' F D2 L B2 U' R2 F' D L' U2")),
 );
 const LESSON_PICTURES = [
-  <MiniCube key="1" state={maskedState("sudut")} className="size-[84px]" />,
-  <MiniCube key="2" algorithm="R" className="size-[84px]" />,
-  <MiniCube key="3" state={maskedState("lapis-1")} className="size-[84px]" />,
+  <MiniCube key="1" state={maskedState("sudut")} />,
+  <MiniCube key="2" algorithm="R" />,
+  <MiniCube key="3" state={maskedState("lapis-1")} />,
 ];
 
 export default async function Home() {
@@ -96,7 +96,7 @@ export default async function Home() {
 
       {lessons.length > 0 && (
         <section className="section wrap">
-          <div className="line apart mb-6">
+          <div className="line apart section-head">
             <h2>Belum pernah menyelesaikan kubus?</h2>
             <Link href="/belajar">Lihat semua materi</Link>
           </div>
@@ -119,11 +119,11 @@ export default async function Home() {
 
       {patterns.length > 0 && (
         <section className="section wrap">
-          <div className="line apart mb-3">
+          <div className="line apart section-head">
             <h2>Pola dari kubus yang sudah selesai</h2>
             <Link href="/pola">Lihat semua pola</Link>
           </div>
-          <ul className="gallery">
+          <ul className="gallery is-four">
             {patterns.slice(0, 4).map((pattern) => (
               <li key={pattern.slug}>
                 <PatternCard pattern={pattern} />

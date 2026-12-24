@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
-import { formatDateTime, formatTime } from "@/lib/format";
+import { formatChange, formatDateTime, formatTime } from "@/lib/format";
 import type { TimeSummary } from "@/lib/types";
 
 const FIRST = 8;
@@ -20,7 +20,7 @@ export function TimeTable({ summary }: { summary: TimeSummary }) {
     .reverse();
   return (
     <>
-      <div className="scroll-x mt-2.5">
+      <div className="scroll-x as-cards with-time mt-4">
         <table className="data-table">
           <thead>
             <tr>
@@ -37,22 +37,16 @@ export function TimeTable({ summary }: { summary: TimeSummary }) {
             {rows.slice(0, all ? undefined : FIRST).map((row) => (
               <tr key={row.id}>
                 <td className="num">{row.number}</td>
-                <td className="num whitespace-nowrap">
+                <td className="num">
                   <strong>{formatTime(row.durationMs)}</strong>
                   {row.durationMs === bestMs && (
-                    <span className="normal-nums"> (terbaik)</span>
+                    <span className="badge">Terbaik</span>
                   )}
                 </td>
-                <td className="num whitespace-nowrap">
-                  {row.change === null
-                    ? "-"
-                    : row.change === 0
-                      ? "Sama"
-                      : `${formatTime(Math.abs(row.change))} lebih ${row.change < 0 ? "cepat" : "lambat"}`}
+                <td className="num">
+                  {row.change === null ? "-" : formatChange(row.change)}
                 </td>
-                <td className="whitespace-nowrap">
-                  {formatDateTime(row.createdAt)}
-                </td>
+                <td>{formatDateTime(row.createdAt)}</td>
                 <td>
                   <div className="line">
                     <DeleteButton

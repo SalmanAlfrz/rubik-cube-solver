@@ -23,6 +23,13 @@ const HOLD_MS = 400;
 const START_HINT =
   "Tahan spasi atau tekan lama di sini, lalu lepas untuk mulai.";
 
+/** The block typeface draws dots as wide as digits, so CSS swaps those. */
+function Digits({ ms }: { ms: number }) {
+  return formatTime(ms)
+    .split(/([.:])/)
+    .map((part, i) => (i % 2 ? <i key={i}>{part}</i> : part));
+}
+
 function RunningTime({ startedAt }: { startedAt: number }) {
   const [now, setNow] = useState(startedAt);
   useEffect(() => {
@@ -32,7 +39,7 @@ function RunningTime({ startedAt }: { startedAt: number }) {
     });
     return () => cancelAnimationFrame(frame);
   }, []);
-  return formatTime(Math.max(0, now - startedAt));
+  return <Digits ms={Math.max(0, now - startedAt)} />;
 }
 
 export function SpeedTimer({
@@ -180,11 +187,9 @@ export function SpeedTimer({
           </Link>
         </Button>
       </div>
-      <div className="when-idle stack mb-3 gap-2.5">
-        <div className="line apart">
-          <h2 className="text-[1.1875rem] font-semibold">
-            Acak kubusmu dengan urutan ini
-          </h2>
+      <div className="when-idle stack mb-5 gap-2.5">
+        <div className="line apart is-tight">
+          <h2 className="h-small">Acak kubusmu dengan urutan ini</h2>
           <Button variant="ghost" onClick={() => setMoves(scramble(3))}>
             <RotateCcw className="icon" aria-hidden />
             Acakan lain
@@ -232,7 +237,7 @@ export function SpeedTimer({
             {running ? (
               <RunningTime startedAt={startedAt} />
             ) : (
-              formatTime(shownMs)
+              <Digits ms={shownMs} />
             )}
           </b>
           <span aria-live="polite">{hint}</span>

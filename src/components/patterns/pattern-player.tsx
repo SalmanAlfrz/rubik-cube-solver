@@ -49,7 +49,7 @@ export function PatternPlayer({ pattern }: { pattern: Pattern }) {
   const { current, finished } = player;
   return (
     <div className="pattern">
-      <div>
+      <div className="device">
         <CubeStage
           size={size}
           state={player.state}
@@ -75,11 +75,11 @@ export function PatternPlayer({ pattern }: { pattern: Pattern }) {
           <dd>{moves.length}</dd>
         </dl>
         <div className="stack gap-2.5">
-          <h2 className="text-[1.1875rem] font-semibold">
+          <h2 className="h-small">
             {undo ? "Langkah mengembalikannya" : "Langkah membuatnya"}
           </h2>
           <MoveTiles player={player} />
-          <p aria-live="polite" className="min-h-[3.1em] font-medium">
+          <p aria-live="polite" className="move-note">
             {finished
               ? undo
                 ? "Kubus kembali selesai."

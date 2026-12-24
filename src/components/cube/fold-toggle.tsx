@@ -8,7 +8,7 @@ export function FoldToggle({
   onChange: (unfolded: boolean) => void;
 }) {
   return (
-    <div className="line mt-2 justify-center">
+    <div className="line">
       <div className="segmented" role="group" aria-label="Bentuk">
         <button
           type="button"

@@ -34,6 +34,10 @@ export const COLORS: Record<
   B: { name: "Biru", letter: "B", hex: "#0046AD", ink: "#FFFFFF" },
 };
 
+/** What a sticker without a color looks like on the drawn cubes. */
+export const EMPTY_HEX = "#6B6E72";
+export const HIDDEN_HEX = "#4A4D51";
+
 /** Order in which colors are offered: light to dark, opposites side by side. */
 export const PALETTE: Face[] = ["U", "D", "R", "L", "B", "F"];
 

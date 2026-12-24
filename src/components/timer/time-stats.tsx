@@ -23,7 +23,10 @@ export function TimeStats({
   return (
     <dl className="stats">
       {items.map(([label, value]) => (
-        <div key={label}>
+        <div
+          key={label}
+          className={label === "Terbaik" && !showLast ? "is-best" : undefined}
+        >
           <dt>{label}</dt>
           <dd>{value}</dd>
         </div>

@@ -30,7 +30,7 @@ export function LessonManager({ lessons }: { lessons: ManagedLesson[] }) {
           <p>Tekan Tambah materi untuk menulis yang pertama.</p>
         </div>
       ) : (
-        <div className="scroll-x as-cards">
+        <div className="scroll-x as-cards with-number">
           <table className="data-table">
             <thead>
               <tr>
@@ -50,7 +50,7 @@ export function LessonManager({ lessons }: { lessons: ManagedLesson[] }) {
                   <td className="num" data-label="Urutan">
                     {lesson.orderIndex}
                   </td>
-                  <td className="is-wide" data-label="Judul">
+                  <td data-label="Judul">
                     <Link
                       href={`/belajar/${lesson.slug}`}
                       className="font-semibold"
@@ -263,7 +263,7 @@ function LessonForm({
             kata dengan **dua bintang** supaya tebal. Blok ini membuat kartu
             dengan tombol yang memperagakan gerakan di kubus 3D:
           </p>
-          <pre className="note scroll-x mt-2">
+          <pre className="note mt-2 overflow-x-auto">
             {`:::peraga
 judul: Garis
 pegang: z2

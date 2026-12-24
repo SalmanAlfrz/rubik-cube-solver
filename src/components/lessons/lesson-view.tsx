@@ -171,7 +171,7 @@ function LessonStage({ show }: { show: Show }) {
     run: show.id,
   });
   return (
-    <div className="lesson-stage">
+    <div className="lesson-stage device">
       <CubeStage
         size={3}
         state={player.state}
@@ -240,10 +240,12 @@ function DemoCard({
     () => tileColors(3, demoSetup({ ...demo, mask: null }).start, demo.moves),
     [demo],
   );
+  const hasTiles = demo.showTiles && demo.moves.length > 0;
+  const bare = !demo.title && !hasTiles;
   return (
     <div className={`example ${chosen ? "is-chosen" : ""}`}>
-      {demo.title && <h3 className="text-[1.4375rem]">{demo.title}</h3>}
-      {demo.showTiles && demo.moves.length > 0 && (
+      {demo.title && <h3>{demo.title}</h3>}
+      {hasTiles && (
         <ol className="tiles" aria-label="Rumus">
           {demo.moves.map((move, i) => (
             <li key={i}>
@@ -259,7 +261,8 @@ function DemoCard({
         </ol>
       )}
       {demo.body.map((line, i) => (
-        <p key={i}>
+        // Without a title or a formula, the first line says what is shown.
+        <p key={i} className={bare && i === 0 ? "is-strong" : undefined}>
           <Text>{line}</Text>
         </p>
       ))}

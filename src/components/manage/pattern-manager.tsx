@@ -25,7 +25,7 @@ export function PatternManager({ patterns }: { patterns: ManagedPattern[] }) {
           <p>Tekan Tambah pola untuk membuat yang pertama.</p>
         </div>
       ) : (
-        <div className="scroll-x as-cards">
+        <div className="scroll-x as-cards with-picture">
           <table className="data-table">
             <thead>
               <tr>

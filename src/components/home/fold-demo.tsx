@@ -6,7 +6,7 @@ import { CubeStage, FoldToggle } from "@/components/cube";
 export function FoldDemo({ state }: { state: string }) {
   const [unfolded, setUnfolded] = useState(false);
   return (
-    <div>
+    <div className="device">
       <CubeStage
         size={3}
         state={state}

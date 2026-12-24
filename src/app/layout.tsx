@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
-export const viewport: Viewport = { themeColor: "#c6c8ca" };
+export const viewport: Viewport = { themeColor: "#eceef0" };
 
 export default function RootLayout({
   children,
@@ -33,7 +33,7 @@ export default function RootLayout({
         <Providers>
           <a
             href="#main-content"
-            className="sr-only z-50 rounded-md bg-black p-3 text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+            className="sr-only z-50 rounded-md bg-primary p-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
           >
             Langsung ke isi
           </a>

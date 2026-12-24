@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { formatDay, formatTime } from "@/lib/format";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { formatChange, formatDay, formatTime } from "@/lib/format";
 import type { SolveTime } from "@/lib/types";
 
-const HEIGHT = 280;
-const PAD = { left: 40, right: 14, top: 12, bottom: 30 };
+const PAD = { left: 40, right: 12, top: 14, bottom: 34 };
 
 /** Round step so the axis shows about four to six labels. */
 function niceStep(span: number) {
@@ -13,21 +12,25 @@ function niceStep(span: number) {
   return steps.find((step) => span / step <= 5) ?? 3600;
 }
 
-const axisLabel = (seconds: number) =>
-  seconds >= 60
-    ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
-    : String(seconds);
-
-export function TimeChart({ times }: { times: SolveTime[] }) {
+export function TimeChart({
+  times,
+  firstNumber,
+}: {
+  times: SolveTime[];
+  /** Attempt number of the first time in the list. */
+  firstNumber: number;
+}) {
   const svg = useRef<SVGSVGElement>(null);
-  const [width, setWidth] = useState(0);
+  const tip = useRef<HTMLDivElement>(null);
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [picked, setPicked] = useState<number | null>(null);
 
+  // CSS decides the size, so phones can have a lower chart.
   useEffect(() => {
     const el = svg.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setWidth(entry.contentRect.width),
+    const observer = new ResizeObserver(([{ contentRect }]) =>
+      setSize({ width: contentRect.width, height: contentRect.height }),
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -41,11 +44,12 @@ export function TimeChart({ times }: { times: SolveTime[] }) {
     low + step,
     Math.ceil(Math.max(...values) / step) * step,
   );
+  const right = width - PAD.right;
+  const floor = height - PAD.bottom;
   const x = (i: number) =>
-    PAD.left +
-    ((width - PAD.left - PAD.right) * i) / Math.max(1, values.length - 1);
+    PAD.left + ((right - PAD.left) * i) / Math.max(1, values.length - 1);
   const y = (v: number) =>
-    PAD.top + ((HEIGHT - PAD.top - PAD.bottom) * (high - v)) / (high - low);
+    PAD.top + ((floor - PAD.top) * (high - v)) / (high - low);
 
   const days: { i: number; text: string }[] = [];
   let lastX = -Infinity;
@@ -54,28 +58,50 @@ export function TimeChart({ times }: { times: SolveTime[] }) {
     const text = formatDay(time.createdAt);
     if (text === lastDay) return;
     lastDay = text;
-    if (x(i) - lastX < 62 || x(i) > width - 40) return;
-    lastX = x(i);
+    if (x(i) - lastX < 62 || x(i) > width - 30) return;
+    // The first label starts at its tick, the others are centered on it.
+    lastX = x(i) + (i ? 0 : 20);
     days.push({ i, text });
   });
 
-  const point = picked === null ? null : times[picked];
+  const pickedX = picked === null ? 0 : x(picked);
+  const pickedY = picked === null ? 0 : y(values[picked]);
+  // The tooltip sits right above its point. Near an edge the box moves over,
+  // while its arrow keeps pointing at the point.
+  useLayoutEffect(() => {
+    const el = tip.current;
+    const card = el?.offsetParent?.getBoundingClientRect();
+    const area = svg.current?.getBoundingClientRect();
+    if (picked === null || !el || !card || !area) return;
+    const at = area.left - card.left + pickedX;
+    const w = el.offsetWidth;
+    const from = Math.min(Math.max(8, at - w / 2), card.width - w - 8);
+    const top = area.top - card.top + pickedY - el.offsetHeight - 16;
+    el.style.left = `${from}px`;
+    el.style.top = `${top}px`;
+    el.style.setProperty(
+      "--tip",
+      `${Math.min(Math.max(14, at - from), w - 14)}px`,
+    );
+  }, [picked, pickedX, pickedY]);
+
+  function pick(e: React.PointerEvent<SVGSVGElement>) {
+    const at = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    const i = Math.round(
+      ((at - PAD.left) / (right - PAD.left)) * (values.length - 1),
+    );
+    setPicked(Math.max(0, Math.min(values.length - 1, i || 0)));
+  }
+
   return (
-    <div className="chart-plot relative">
+    <>
       <svg
         ref={svg}
         role="img"
         aria-label="Grafik garis waktu penyelesaian. Angkanya ada di tabel di bawah."
         tabIndex={0}
-        viewBox={width ? `0 0 ${width} ${HEIGHT}` : undefined}
-        onPointerMove={(e) => {
-          const at = e.clientX - e.currentTarget.getBoundingClientRect().left;
-          const i = Math.round(
-            ((at - PAD.left) / (width - PAD.left - PAD.right)) *
-              (values.length - 1),
-          );
-          setPicked(Math.max(0, Math.min(values.length - 1, i || 0)));
-        }}
+        onPointerMove={pick}
+        onPointerDown={pick}
         onPointerLeave={() => setPicked(null)}
         onBlur={() => setPicked(null)}
         onKeyDown={(e) => {
@@ -94,40 +120,50 @@ export function TimeChart({ times }: { times: SolveTime[] }) {
             ).map((v) => (
               <g key={v}>
                 <line
+                  className={v === low ? "chart-grid chart-base" : "chart-grid"}
                   x1={PAD.left}
-                  x2={width - PAD.right}
+                  x2={right}
                   y1={y(v)}
                   y2={y(v)}
-                  stroke="#B4B7BA"
                 />
-                <text x={0} y={y(v) + 4}>
-                  {axisLabel(v)}
+                <text x={PAD.left - 10} y={y(v) + 4.5} textAnchor="end">
+                  {v}
                 </text>
               </g>
             ))}
             {days.map(({ i, text }) => (
-              <text key={i} x={x(i)} y={HEIGHT - 6}>
-                {text}
-              </text>
+              <g key={i}>
+                <line
+                  className="chart-grid chart-base"
+                  x1={x(i)}
+                  x2={x(i)}
+                  y1={floor}
+                  y2={floor + 6}
+                />
+                <text
+                  x={x(i)}
+                  y={height - 8}
+                  textAnchor={i ? "middle" : "start"}
+                >
+                  {text}
+                </text>
+              </g>
             ))}
             <path
+              className="chart-line"
               d={`M${values.map((v, i) => `${x(i)} ${y(v)}`).join("L")}`}
-              fill="none"
-              stroke="#000"
-              strokeWidth={2}
-              strokeLinejoin="round"
             />
             <circle
+              className="chart-best-dot"
               cx={x(best)}
               cy={y(values[best])}
-              r={5}
-              stroke="#DFE0E2"
-              strokeWidth={2}
+              r={6}
             />
             <text
               className="chart-best"
               x={x(best)}
-              y={y(values[best]) + 22}
+              // Below the dot, unless that would run into the dates.
+              y={y(values[best]) + (y(values[best]) > floor - 14 ? -14 : 25)}
               textAnchor={
                 x(best) > width - 90
                   ? "end"
@@ -141,40 +177,37 @@ export function TimeChart({ times }: { times: SolveTime[] }) {
             {picked !== null && (
               <>
                 <line
-                  x1={x(picked)}
-                  x2={x(picked)}
+                  className="chart-aim"
+                  x1={pickedX}
+                  x2={pickedX}
                   y1={PAD.top}
-                  y2={HEIGHT - PAD.bottom}
-                  stroke="#000"
+                  y2={floor}
                 />
                 <circle
-                  cx={x(picked)}
-                  cy={y(values[picked])}
-                  r={5}
-                  fill="#fff"
-                  stroke="#000"
-                  strokeWidth={2}
+                  className="chart-aim-dot"
+                  cx={pickedX}
+                  cy={pickedY}
+                  r={6}
                 />
               </>
             )}
           </>
         )}
       </svg>
-      {point && picked !== null && (
-        <div
-          className="chart-tip"
-          style={{
-            top: Math.max(0, y(values[picked]) - 66),
-            ...(x(picked) > width / 2
-              ? { right: width - x(picked) + 12 }
-              : { left: x(picked) + 12 }),
-          }}
-        >
-          <strong>{formatTime(point.durationMs)}</strong>
-          <br />
-          {formatDay(point.createdAt)}
+      {picked !== null && (
+        <div ref={tip} className="chart-tip">
+          <strong>{formatTime(times[picked].durationMs)}</strong>
+          Percobaan {firstNumber + picked}, {formatDay(times[picked].createdAt)}
+          {picked > 0 && (
+            <>
+              <br />
+              {formatChange(
+                times[picked].durationMs - times[picked - 1].durationMs,
+              )}
+            </>
+          )}
         </div>
       )}
-    </div>
+    </>
   );
 }

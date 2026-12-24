@@ -27,6 +27,12 @@ export function formatTime(ms: number): string {
   return minutes ? `${minutes}:${seconds.padStart(5, "0")}` : seconds;
 }
 
+/** Difference from the attempt before: "3.29 lebih cepat" */
+export const formatChange = (ms: number) =>
+  ms === 0
+    ? "Sama"
+    : `${formatTime(Math.abs(ms))} lebih ${ms < 0 ? "cepat" : "lambat"}`;
+
 /**
  * Speedcubing average: drop the best and the worst, then average the rest.
  * Null until there are enough times.

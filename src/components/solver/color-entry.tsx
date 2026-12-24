@@ -459,7 +459,7 @@ function Workbench({
           </div>
         </section>
 
-        <section className="mirror" aria-label="Cermin kubus 3D">
+        <section className="mirror device" aria-label="Cermin kubus 3D">
           <CubeStage
             size={size}
             state={colors}

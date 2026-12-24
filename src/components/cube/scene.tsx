@@ -8,7 +8,9 @@ import {
   AXES,
   COLORS,
   EMPTY,
+  EMPTY_HEX,
   FACES,
+  HIDDEN_HEX,
   NORMALS,
   faceOf,
   faceStart,
@@ -228,8 +230,8 @@ function Sticker({
   const fill = known
     ? COLORS[color].hex
     : color === EMPTY
-      ? "#8e9195"
-      : "#4a4d51";
+      ? EMPTY_HEX
+      : HIDDEN_HEX;
   return (
     <group position={position} quaternion={quaternion}>
       <mesh

@@ -217,7 +217,7 @@ export function SolutionView({
         </div>
       </div>
       <div className="solution">
-        <div>
+        <div className="device">
           <CubeStage
             size={size}
             state={player.state}
@@ -257,15 +257,14 @@ export function SolutionView({
                 className={`tile tile-giant${/[a-z\d]\w/.test(move) ? " is-wide" : ""}`}
                 data-color={player.colors[current] ?? "U"}
               >
-                {move}
+                {move.replace("'", "")}
+                {move.endsWith("'") && <i>&apos;</i>}
               </span>
               <div>
                 <h2>
                   Langkah {current + 1} dari {moves.length}
                 </h2>
-                <p className="mt-1.5">
-                  {describeMove(move, size, player.colors[current])}
-                </p>
+                <p>{describeMove(move, size, player.colors[current])}</p>
               </div>
             </div>
           )}

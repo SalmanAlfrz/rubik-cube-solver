@@ -19,12 +19,12 @@ export default async function SignUpPage({
     <div className="wrap door">
       <div>
         <h1>Buat akun</h1>
-        <p className="mt-3">
+        <p>
           Solver, materi, dan pola tetap bisa dipakai tanpa akun. Akun hanya
           untuk menyimpan.
         </p>
         <AccountForm mode="sign-up" returnTo={returnTo} />
-        <p className="mt-[22px]">
+        <p>
           Sudah punya akun?{" "}
           <Link href={`/masuk?kembali=${encodeURIComponent(returnTo)}`}>
             Masuk

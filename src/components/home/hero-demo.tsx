@@ -23,7 +23,7 @@ export function HeroDemo({ children }: { children: ReactNode }) {
   }, [play]);
 
   return (
-    <>
+    <div className="hero-band">
       <div className="wrap hero">
         {children}
         <CubeStage
@@ -31,7 +31,7 @@ export function HeroDemo({ children }: { children: ReactNode }) {
           state={player.state}
           turn={player.turn}
           onTurnEnd={player.settle}
-          zoom={1.12}
+          zoom={1.05}
           label={`Kubus 3x3 acak yang diselesaikan dalam ${MOVES.length} langkah. Geser untuk memutar.`}
         />
       </div>
@@ -41,6 +41,6 @@ export function HeroDemo({ children }: { children: ReactNode }) {
           <MoveTiles player={player} label="Langkah kubus di atas" />
         </div>
       </div>
-    </>
+    </div>
   );
 }

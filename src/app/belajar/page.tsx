@@ -37,7 +37,7 @@ export default async function LessonsPage() {
           </p>
         </div>
         {lessons.length > 0 && (
-          <div className="grid justify-items-end gap-2 max-[800px]:justify-items-start">
+          <div className="next-up">
             <Button asChild>
               <Link href={`/belajar/${(next ?? lessons[0]).slug}`}>
                 {!next

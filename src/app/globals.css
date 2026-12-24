@@ -4,44 +4,117 @@
 
 @theme inline {
   --color-background: var(--ground);
-  --color-foreground: #000000;
+  --color-foreground: var(--ink);
   --color-card: var(--panel);
-  --color-card-foreground: #000000;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #000000;
-  --color-primary: #000000;
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
   --color-primary-foreground: #ffffff;
-  --color-secondary: var(--panel);
-  --color-secondary-foreground: #000000;
-  --color-muted: var(--panel);
+  --color-secondary: var(--well);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--well);
   --color-muted-foreground: var(--dim);
-  --color-accent: var(--panel);
-  --color-accent-foreground: #000000;
-  --color-border: var(--rule);
-  --color-input: #000000;
-  --color-ring: #000000;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --color-accent: var(--well);
+  --color-accent-foreground: var(--ink);
+  --color-border: var(--hairline);
+  --color-input: var(--field-line);
+  --color-ring: var(--ink);
+  --radius-md: var(--r-2);
+  --radius-lg: var(--r-3);
   --font-sans: var(--type);
 }
 
 :root {
-  --ground: #c6c8ca;
-  --panel: #dfe0e2;
-  --light: #f1f2f2;
-  --rule: #9fa2a6;
-  --dim: #3a3c3f;
-  --plastic: #000000;
+  /* Materials */
+  --ink: #0c0c0c;
+  --gray-0: #ffffff;
+  --gray-1: #f5f6f7;
+  --gray-2: #eceef0;
+  --gray-3: #dde0e3;
+  --gray-4: #c6cace;
+  --gray-5: #797e84;
+  --gray-6: #52565b;
+  --gray-7: #2b2e31;
 
+  /* Stickers, the same values as COLORS in src/lib/cube/faces.ts */
   --c-white: #ffffff;
   --c-red: #b71234;
   --c-green: #009b48;
   --c-yellow: #ffd500;
   --c-orange: #ff5800;
   --c-blue: #0046ad;
-  --c-empty: #8e9195;
+  --c-empty: #6b6e72;
 
+  /* Roles */
+  --ground: var(--gray-2);
+  --panel: var(--gray-0);
+  --light: var(--gray-1);
+  --well: var(--gray-3);
+  --hairline: rgb(12 12 12 / 0.13);
+  --field-line: var(--gray-5);
+  --dim: var(--gray-6);
+  --plastic: var(--ink);
+  --studio: linear-gradient(180deg, #e4e6e9 0%, #d6d9dd 58%, #c3c8cd 100%);
+
+  /* Type */
   --type: var(--font-rubik), system-ui, -apple-system, "Segoe UI", sans-serif;
   --type-block: var(--font-rubik-mono), var(--type);
+  --t-xs: 0.8125rem;
+  --t-s: 0.9375rem;
+  --t-m: 1.0625rem;
+  --t-l: 1.1875rem;
+  --t-xl: 1.375rem;
+  --t-2xl: clamp(1.5rem, 1.2rem + 1vw, 1.9375rem);
+  --t-3xl: clamp(2rem, 1.45rem + 2.1vw, 3rem);
+  --t-giant: clamp(2.75rem, 1.2rem + 5.1vw, 5.25rem);
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
   --edge: clamp(16px, 4vw, 48px);
+
+  /* Corners: the bigger the thing, the bigger its corner */
+  --r-1: 7px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --r-4: 18px;
+  --r-5: 26px;
+
+  /* Key lips and lift. Only the device and floating layers cast a shadow. */
+  --lip: inset 0 -3px 0 rgb(12 12 12 / 0.1);
+  --lip-dark: inset 0 -3px 0 rgb(255 255 255 / 0.17);
+  --lip-sticker:
+    inset 0 -4px 0 rgb(0 0 0 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --recess:
+    inset 0 0 0 1px rgb(12 12 12 / 0.08), inset 0 3px 8px rgb(12 12 12 / 0.09);
+  --lift: 0 0 0 1px var(--hairline), 0 18px 36px -24px rgb(12 12 12 / 0.4);
+  --float: 0 28px 72px -12px rgb(12 12 12 / 0.42);
+
+  /* Motion */
+  --fast: 130ms;
+  --medium: 220ms;
+  --glide: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --header-height: 60px;
+  --tab-bar: 0px;
+}
+
+/* Phones: slightly smaller type and corners, and room for the tab bar */
+@media (max-width: 800px) {
+  :root {
+    --tab-bar: calc(64px + env(safe-area-inset-bottom));
+    --header-height: 54px;
+    --t-m: 1rem;
+    --t-l: 1.125rem;
+    --t-xl: 1.25rem;
+    --r-5: 22px;
+    --r-4: 15px;
+  }
 }

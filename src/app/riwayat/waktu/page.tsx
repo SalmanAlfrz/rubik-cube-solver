@@ -41,14 +41,17 @@ export default async function TimeHistoryPage() {
         <TimeStats summary={summary} />
         {recent.length > 1 && (
           <figure className="chart">
-            <figcaption className="mb-2.5 font-semibold">
-              Waktu{" "}
-              {recent.length < count
-                ? `${recent.length} percobaan terakhir`
-                : "tiap percobaan"}{" "}
-              (detik). Makin rendah makin cepat.
+            <figcaption>
+              <strong>
+                Waktu{" "}
+                {recent.length < count
+                  ? `${recent.length} percobaan terakhir`
+                  : "tiap percobaan"}
+                , dalam detik
+              </strong>
+              <span className="dim fine">Makin rendah makin cepat.</span>
             </figcaption>
-            <TimeChart times={recent} />
+            <TimeChart times={recent} firstNumber={count - recent.length + 1} />
           </figure>
         )}
         <div>

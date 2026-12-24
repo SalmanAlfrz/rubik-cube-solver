@@ -33,7 +33,7 @@ export default async function SolveHistoryPage() {
           </Button>
         </div>
       ) : (
-        <div className="scroll-x as-cards">
+        <div className="scroll-x as-cards with-picture">
           <table className="data-table">
             <thead>
               <tr>

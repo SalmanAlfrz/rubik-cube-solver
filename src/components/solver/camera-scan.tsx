@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, SwitchCamera } from "lucide-react";
+import { Camera, Grid3x3, SwitchCamera } from "lucide-react";
 import { MiniCube } from "@/components/cube";
 import { Button } from "@/components/ui/button";
 import { saveDraft } from "@/lib/browser-store";
@@ -176,7 +176,10 @@ export function CameraScan() {
           <p>Untuk kubus 3x3. Ukuran lain bisa diisi manual.</p>
         </div>
         <Button asChild variant="outline">
-          <Link href="/isi-warna">Isi manual saja</Link>
+          <Link href="/isi-warna">
+            <Grid3x3 className="icon" aria-hidden />
+            Isi manual saja
+          </Link>
         </Button>
       </div>
 
@@ -223,10 +226,12 @@ export function CameraScan() {
               Gambar diproses di perangkatmu dan tidak disimpan.
             </p>
           </div>
-          <MiniCube
-            state="FUDDUFBRDFRBURBBULLBRBFFLDUBRRFDRRFFDLDLLUUDURLLDBBULF"
-            className="h-[420px] w-full max-[800px]:h-[280px]"
-          />
+          <div className="stage h-[420px] max-[800px]:h-[280px]">
+            <MiniCube
+              state="FUDDUFBRDFRBURBBULLBRBFFLDUBRRFDRRFFDLDLLUUDURLLDBBULF"
+              className="h-full w-full"
+            />
+          </div>
         </section>
       )}
 
@@ -255,7 +260,7 @@ export function CameraScan() {
 
       {stage === "scan" && (
         <section>
-          <div className="scan-sides mb-[22px]" aria-hidden>
+          <div className="scan-sides" aria-hidden>
             {FILL_ORDER.map((f, i) => (
               <span
                 key={f}
@@ -268,12 +273,12 @@ export function CameraScan() {
           </div>
           <div className="workbench">
             <div className="stack">
-              <div aria-live="polite">
+              <div className="holding min-h-0" aria-live="polite">
                 <h2>
                   Sisi {FACE_NAMES[face].toLowerCase()}, pusat{" "}
                   {COLORS[face].name.toLowerCase()}
                 </h2>
-                <p className="mt-1.5">{SHOW[face]}</p>
+                <p>{SHOW[face]}</p>
               </div>
               <div className="camera">
                 <video
@@ -294,6 +299,7 @@ export function CameraScan() {
               <div className="line">
                 <Button
                   size="lg"
+                  className="max-[800px]:w-full"
                   disabled={!ready || cells !== null}
                   onClick={capture}
                 >
@@ -313,9 +319,9 @@ export function CameraScan() {
               </div>
             </div>
             <div className="stack">
-              <div>
+              <div className="holding min-h-0">
                 <h2>Warna yang terbaca</h2>
-                <p className="mt-1.5" aria-live="polite">
+                <p aria-live="polite">
                   {!cells
                     ? "Paskan sisi kubus di dalam kotak, lalu ambil gambarnya."
                     : otherSide
@@ -371,6 +377,7 @@ export function CameraScan() {
               <div className="line">
                 <Button
                   size="lg"
+                  className="max-[800px]:w-full"
                   disabled={!cells || doubtful}
                   onClick={accept}
                 >

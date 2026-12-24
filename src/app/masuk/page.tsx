@@ -19,17 +19,15 @@ export default async function SignInPage({
     <div className="wrap door">
       <div>
         <h1>Masuk</h1>
-        <p className="mt-3">
-          Akun menyimpan riwayat solusi, waktu, dan kemajuan belajarmu.
-        </p>
+        <p>Akun menyimpan riwayat solusi, waktu, dan kemajuan belajarmu.</p>
         <AccountForm mode="sign-in" returnTo={returnTo} />
-        <p className="mt-[22px]">
+        <p>
           Belum punya akun?{" "}
           <Link href={`/daftar?kembali=${encodeURIComponent(returnTo)}`}>
             Buat akun
           </Link>
         </p>
-        <p className="mt-1.5">
+        <p>
           Atau langsung <Link href="/isi-warna">isi warna kubus</Link> tanpa
           akun.
         </p>

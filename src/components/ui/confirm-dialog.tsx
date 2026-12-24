@@ -24,28 +24,30 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={setOpen}>
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <AlertDialog.Content className="dialog stack max-w-[480px]">
-          <AlertDialog.Title>{title}</AlertDialog.Title>
-          <AlertDialog.Description>{description}</AlertDialog.Description>
-          <div className="line">
-            <Button
-              disabled={pending}
-              onClick={async () => {
-                setPending(true);
-                try {
-                  await onConfirm();
-                  setOpen(false);
-                } finally {
-                  setPending(false);
-                }
-              }}
-            >
-              {confirmLabel}
-            </Button>
-            <AlertDialog.Cancel asChild>
-              <Button variant="outline">Batal</Button>
-            </AlertDialog.Cancel>
+        <AlertDialog.Overlay className="dialog-backdrop" />
+        <AlertDialog.Content className="dialog is-small">
+          <div className="dialog-body">
+            <AlertDialog.Title>{title}</AlertDialog.Title>
+            <AlertDialog.Description>{description}</AlertDialog.Description>
+            <div className="line">
+              <Button
+                disabled={pending}
+                onClick={async () => {
+                  setPending(true);
+                  try {
+                    await onConfirm();
+                    setOpen(false);
+                  } finally {
+                    setPending(false);
+                  }
+                }}
+              >
+                {confirmLabel}
+              </Button>
+              <AlertDialog.Cancel asChild>
+                <Button variant="outline">Batal</Button>
+              </AlertDialog.Cancel>
+            </div>
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>

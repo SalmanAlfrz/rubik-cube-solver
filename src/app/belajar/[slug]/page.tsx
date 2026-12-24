@@ -40,7 +40,9 @@ export default async function LessonPage({ params }: Props) {
   const { blocks } = parseLesson(lesson.content);
   return (
     <div className="wrap pt-[18px]">
-      <Link href="/belajar">Semua materi</Link>
+      <Link className="back-link" href="/belajar">
+        Semua materi
+      </Link>
       <LessonView
         key={slug}
         blocks={blocks}
@@ -57,7 +59,7 @@ export default async function LessonPage({ params }: Props) {
         }
       >
         {!next && !isDraft && (
-          <div className="panel stack mt-7 bg-white">
+          <div className="panel stack mt-7">
             <h2>Kamu sudah sampai di ujung jalur pemula</h2>
             <p>
               Acak kubusmu sendiri dan coba dari awal. Kalau tersangkut, isi

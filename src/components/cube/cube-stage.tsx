@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
-import { ALargeSmall, Minus, Plus, RotateCcw } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { MiniCube } from "./mini-cube";
 import type { SceneProps, ViewState } from "./scene";
 import type { CubeSize } from "@/lib/cube";
@@ -231,7 +231,7 @@ export function CubeStage({
             aria-pressed={letters}
             onClick={() => setLetters(!letters)}
           >
-            <ALargeSmall className="icon" aria-hidden />
+            <span aria-hidden>Aa</span>
           </button>
         </div>
       )}

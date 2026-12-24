@@ -28,7 +28,9 @@ export default async function PatternPage({ params }: Props) {
   const others = patterns.filter((p) => p.slug !== slug).slice(0, 4);
   return (
     <div className="wrap pt-[18px]">
-      <Link href="/pola">Semua pola</Link>
+      <Link className="back-link" href="/pola">
+        Semua pola
+      </Link>
       <div className="page-title pt-2.5">
         <div>
           <h1>{pattern.name}</h1>
@@ -39,7 +41,7 @@ export default async function PatternPage({ params }: Props) {
       {others.length > 0 && (
         <section className="section">
           <h2 className="mb-3.5">Pola lain</h2>
-          <ul className="gallery">
+          <ul className="gallery is-four">
             {others.map((other) => (
               <li key={other.slug}>
                 <PatternCard pattern={other} />

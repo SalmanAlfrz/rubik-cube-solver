@@ -255,17 +255,17 @@ export function SolutionView({
                 Kalau kubus di tanganmu belum sama, mundur beberapa langkah dan
                 cocokkan warnanya.
               </p>
-              <div className="line">
+              <div className="line fills">
                 <Button asChild>
                   <Link href={`/isi-warna?ukuran=${size}&baru=1`}>
                     Cari solusi lain
                   </Link>
                 </Button>
                 {action}
-                <Button asChild variant="ghost">
-                  <Link href="/belajar">Belajar caranya sendiri</Link>
-                </Button>
               </div>
+              <p>
+                <Link href="/belajar">Belajar caranya sendiri</Link>
+              </p>
             </div>
           ) : (
             <div
@@ -273,7 +273,7 @@ export function SolutionView({
               aria-live={player.playing ? "off" : "polite"}
             >
               <span
-                className={`tile tile-giant${/[a-z\d]\w/.test(move) ? " is-wide" : ""}`}
+                className={`tile tile-giant${/[a-z]|^\d/.test(move) ? " is-wide" : ""}`}
                 data-color={player.colors[current] ?? "U"}
               >
                 {move.replace("'", "")}

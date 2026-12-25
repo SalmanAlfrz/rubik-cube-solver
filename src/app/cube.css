@@ -222,9 +222,14 @@
     display: flex;
     align-items: center;
     gap: var(--space-1);
+    /* The words line up with the edge of the page, not the invisible button around them */
+    margin-right: -12px;
     font-size: 1rem;
     font-weight: 500;
     white-space: nowrap;
+  }
+  .is-tight .btn {
+    margin-right: -12px;
   }
   .account a,
   .account button {
@@ -277,7 +282,8 @@
     align-items: center;
     justify-content: center;
     gap: 9px;
-    min-height: 46px;
+    /* The same height as fields and segmented choices, which often sit next to it */
+    min-height: 48px;
     padding: 8px 18px 10px;
     font: 600 1rem/1.2 var(--type);
     letter-spacing: -0.005em;
@@ -655,7 +661,11 @@
   }
   .face {
     display: grid;
-    grid-template-columns: repeat(var(--n, 3), 1fr);
+    /* Rows are set too: a sticker with words in it must not make its row taller */
+    grid-template: repeat(var(--n, 3), minmax(0, 1fr)) / repeat(
+        var(--n, 3),
+        minmax(0, 1fr)
+      );
     background: var(--plastic);
     padding: 4%;
     gap: 3%;
@@ -703,6 +713,12 @@
   }
   .tiles + .fine {
     max-width: none;
+  }
+  /* Three characters, such as Uw2, on the same key */
+  .tile.is-long {
+    padding-inline: 2px;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
   }
   .tile {
     min-width: 48px;
@@ -774,7 +790,7 @@
   }
   /* The block face makes an apostrophe as wide as a letter */
   .tile-giant i {
-    margin-left: -0.12em;
+    margin-left: 0.04em;
     font: 800 1em/1 var(--type);
   }
   .tile.tile-giant.is-wide {
@@ -791,6 +807,7 @@
     gap: 0;
   }
   .stage {
+    container: stage / size;
     position: relative;
     border-radius: var(--r-4);
     background: var(--studio);
@@ -853,6 +870,13 @@
       0 0 0 1px var(--hairline),
       0 6px 16px -10px rgb(12 12 12 / 0.5);
   }
+  /* A tall stage has its free space above the cube, not beside it.
+     The same limit is in scene.tsx, which moves the cube away from the buttons. */
+  @container stage (max-aspect-ratio: 21 / 25) {
+    .stage-tools {
+      grid-auto-flow: column;
+    }
+  }
   .stage-tools .stage-tool {
     width: 42px;
     height: 42px;
@@ -872,7 +896,7 @@
   }
   .controls .control {
     width: 50px;
-    height: 50px;
+    height: 48px;
     padding: 0 0 3px;
     border: 0;
     border-radius: 12px;
@@ -1346,6 +1370,7 @@
     flex: 1 0 44px;
   }
   .ribbon .tile {
+    height: 48px;
     width: 100%;
     min-width: 0;
     padding-inline: 2px;
@@ -1439,6 +1464,7 @@
     gap: 22px;
     align-items: center;
     margin-top: var(--space-3);
+    --neighbor: 26px;
   }
   .around {
     display: grid;
@@ -1473,6 +1499,9 @@
     border-radius: var(--r-1);
     box-shadow: inset 0 0 0 1px rgb(12 12 12 / 0.12);
   }
+  .around :is(.side-top, .side-bottom) {
+    height: var(--neighbor);
+  }
   .around .side-top {
     grid-area: a;
   }
@@ -1496,6 +1525,8 @@
     border-radius: 13px !important;
     display: grid;
     place-items: center;
+    place-content: center;
+    gap: 5px;
     padding: 2px;
     overflow: hidden;
     position: relative;
@@ -1542,13 +1573,39 @@
     font-size: 0.75rem;
     border-radius: 8px !important;
   }
+  .face[data-size="5"] .sticker {
+    gap: 2px;
+  }
+  .face:is([data-size="4"], [data-size="5"]) .sticker.is-active {
+    box-shadow:
+      inset 0 0 0 3px #fff,
+      inset 0 0 0 5px var(--ink);
+  }
+  .face[data-size="5"] .sticker .icon {
+    width: 14px;
+    height: 14px;
+  }
+  .sticker .letter {
+    display: none;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
 
+  /* As tall as the face next to it, so both plates line up */
+  .work .palette {
+    container: palette / inline-size;
+    align-self: stretch;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .around + .palette {
+    margin-block: calc(var(--neighbor) + 8px);
+  }
   .palette button {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
     text-align: left;
-    min-height: 52px;
+    min-height: 38px;
     padding: 6px 14px 10px;
     border: 0;
     border-radius: var(--r-2);
@@ -1634,6 +1691,10 @@
     justify-content: space-between;
     gap: var(--space-4);
     margin-top: 22px;
+  }
+  /* Words without a box around them start where the text above starts */
+  :is(.finish, .page-title) .line > .btn-plain:first-child {
+    margin-left: -12px;
   }
   .finish strong {
     font-size: var(--t-l);
@@ -1804,7 +1865,7 @@
     display: grid;
     gap: 18px;
   }
-  .article > p {
+  .article > p:not(.note) {
     max-width: 60ch;
   }
   .article > h1 + .dim {
@@ -2002,6 +2063,7 @@
     transition: background-color var(--medium);
   }
   .arena .stage {
+    grid-area: 1 / 1;
     height: clamp(280px, 44vh, 420px);
   }
   .clock {
@@ -2089,6 +2151,9 @@
   /* Only the clock is left: the whole device goes dark, without a blank screen */
   body.is-running .arena {
     background: var(--ink);
+  }
+  body.is-running .clock {
+    grid-area: 1 / 1 / auto / -1;
   }
   body.is-running :is(.site-header, .site-footer) {
     opacity: 0.12;
@@ -2230,6 +2295,49 @@
   }
 
   /* ========== Medium screens ========== */
+  /* Two columns still fit, but a face with the palette next to it gets too small */
+  @media (max-width: 1200px) {
+    .work {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: stretch;
+    }
+    .around {
+      max-width: 420px;
+      width: 100%;
+      margin-inline: auto;
+    }
+    .palette {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .around + .palette {
+      margin-block: 0;
+    }
+    .palette button {
+      min-height: 52px;
+    }
+    @container palette (max-width: 420px) {
+      .palette button {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+    .scan-face {
+      max-width: 440px;
+      justify-self: center;
+    }
+    /* Buttons that share a narrow line fill it, so a wrapped one is never indented */
+    .fills {
+      width: 100%;
+    }
+    .fills > .btn,
+    .lesson-nav .btn {
+      flex: 1 1 auto;
+    }
+    .fills > .btn:first-child:nth-last-child(3) {
+      flex-basis: 100%;
+    }
+  }
+
   @media (max-width: 1080px) {
     .site-header .wrap {
       gap: 0 var(--space-3);
@@ -2242,6 +2350,9 @@
     }
     .account .who {
       display: none;
+    }
+    .account {
+      margin-right: -10px;
     }
     .account a,
     .account button {
@@ -2260,18 +2371,6 @@
     .ribbon .wrap {
       width: auto;
       margin-inline: var(--edge) 0;
-    }
-    .work {
-      grid-template-columns: minmax(0, 1fr);
-      justify-items: stretch;
-    }
-    .around {
-      max-width: 420px;
-      width: 100%;
-      margin-inline: auto;
-    }
-    .palette {
-      grid-template-columns: repeat(3, 1fr);
     }
     .sides {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2309,7 +2408,6 @@
       justify-content: space-between;
     }
     .account {
-      margin-right: -10px;
       font-size: var(--t-s);
     }
     .site-nav {
@@ -2380,7 +2478,6 @@
       flex: 1 1 7.5em;
     }
     .is-tight .btn {
-      margin-right: -12px;
       white-space: nowrap;
     }
     .hero,
@@ -2466,6 +2563,9 @@
     .finish .btn {
       width: 100%;
     }
+    :is(.finish, .page-title) .line > .btn-plain:first-child {
+      margin-left: 0;
+    }
 
     /* Controls on one line: four keys grow, the speed choice sits on the right */
     .controls {
@@ -2524,7 +2624,23 @@
     }
     .solution-page > .page-title > .line {
       order: 1;
+      width: 100%;
       margin-top: 28px;
+    }
+    .solution-page > .page-title > .line > .btn {
+      flex: 1 1 auto;
+    }
+    /* Too small for names: the same letters as on the 3D cube */
+    .around > .face:is([data-size="4"], [data-size="5"]) .name {
+      display: none;
+    }
+    .around > .face:is([data-size="4"], [data-size="5"]) .letter {
+      display: block;
+    }
+    .sticker.is-active {
+      box-shadow:
+        inset 0 0 0 3px #fff,
+        inset 0 0 0 5px var(--ink);
     }
     .solution .controls,
     .pattern .controls {
@@ -2630,9 +2746,6 @@
     .notation {
       grid-template-columns: repeat(3, 54px) 1fr;
     }
-    .lesson-nav .btn {
-      flex: 1 1 auto;
-    }
 
     .camera {
       aspect-ratio: 1;
@@ -2659,6 +2772,12 @@
     }
     .clock {
       padding: 38px 16px 14px;
+    }
+    /* Stays in its own row, so the page keeps its height, but moves to the middle */
+    body.is-running .clock {
+      grid-area: 2 / 1;
+      translate: 0 -82px;
+      box-shadow: none;
     }
     .clock::before,
     .clock::after {
@@ -2795,6 +2914,9 @@
       gap: 18px var(--space-3);
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     }
+    .columns > .field:nth-child(3):last-child {
+      grid-column: 1 / -1;
+    }
 
     /* Time cards: attempt, time, and date on the first line; the difference below */
     .with-time tr {
@@ -2872,10 +2994,6 @@
     .segmented a {
       padding-inline: 11px;
     }
-    .palette button {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
   }
   @media (max-width: 380px) {
     .site-footer .wrap {
@@ -2915,6 +3033,7 @@
     }
     .account {
       gap: 0;
+      margin-right: -8px;
     }
     .account a,
     .account button {

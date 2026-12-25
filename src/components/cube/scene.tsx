@@ -452,8 +452,13 @@ function Net({
   );
 }
 
-function arrowShape(tail: number, shaft: number, head: number, grow: number) {
-  const neck = 0.34;
+function arrowShape(
+  tail: number,
+  neck: number,
+  shaft: number,
+  head: number,
+  grow: number,
+) {
   const s = new THREE.Shape();
   s.moveTo(tail - grow, -shaft - grow);
   s.lineTo(neck - grow, -shaft - grow);
@@ -477,8 +482,12 @@ function Arrows({ size: n, text }: { size: number; text: string }) {
     const head = Math.min(0.24, depth * 0.72);
     const height = 1 - (move.from + move.to + 1) / n;
     const direction = move.turns === 3 ? 1 : -1;
+    // A half turn shows two short arrows behind each other. Together they fit on
+    // the side without touching.
+    const double = move.turns === 2;
+    const [tail, neck] = double ? [-0.4, -0.02] : [-0.72, 0.34];
     const make = (grow: number) =>
-      new THREE.ShapeGeometry(arrowShape(-0.72, shaft, head, grow));
+      new THREE.ShapeGeometry(arrowShape(tail, neck, shaft, head, grow));
     const places = FACES.map((face) => new THREE.Vector3(...NORMALS[face]))
       .filter((normal) => normal.dot(v) === 0)
       .map((normal) => {
@@ -497,7 +506,7 @@ function Arrows({ size: n, text }: { size: number; text: string }) {
     return {
       outline: make(0.035),
       fill: make(0),
-      double: move.turns === 2,
+      double,
       places,
     };
   }, [text, n]);
@@ -509,11 +518,11 @@ function Arrows({ size: n, text }: { size: number; text: string }) {
     [arrows],
   );
   if (!arrows) return null;
-  const shifts = arrows.double ? [-0.36, 0.36] : [0];
+  const shifts = arrows.double ? [-0.41, 0.45] : [0];
   return arrows.places.map((place, i) => (
     <group key={i} position={place.position} quaternion={place.quaternion}>
       {shifts.map((x) => (
-        <group key={x} position-x={x} scale-x={arrows.double ? 0.62 : 1}>
+        <group key={x} position-x={x}>
           <mesh geometry={arrows.outline}>
             <meshBasicMaterial color="#000" />
           </mesh>
@@ -528,12 +537,12 @@ function Arrows({ size: n, text }: { size: number; text: string }) {
 
 export function CubeScene({
   viewRef,
-  flatInset = 0,
+  inset = 0,
   ...props
 }: SceneProps & {
   viewRef: React.RefObject<ViewState>;
-  /** Pixels kept free on the right for buttons while the net is open. */
-  flatInset?: number;
+  /** Pixels kept free on the right, where the stage has its buttons. */
+  inset?: number;
 }) {
   const { size: n, state, turn, arrow, unfolded = false } = props;
   const parts = useParts(n);
@@ -588,14 +597,18 @@ export function CubeScene({
     h.D?.rotation.set(angle, 0, 0);
 
     const solidScale = Math.min(size.width, size.height * 1.02) / 3.95;
-    const flatScale = Math.min(
-      (size.width - flatInset) / 8.3,
-      size.height / 6.5,
-    );
+    // In a tall stage the buttons sit above the cube (see .stage-tools).
+    const side = size.width > size.height * 0.84 ? inset : 0;
+    const flatScale = Math.min((size.width - side) / 8.7, size.height / 6.5);
+    // The closed cube only moves aside as far as it needs to.
+    const margin = (size.width - 3.4 * solidScale) / 2;
+    const aside = Math.min(side / 2, Math.max(0, side + 8 - margin));
     const zoom = 1 + (v.zoom - 1) * closed;
     const scale = (solidScale * closed + flatScale * open) * zoom;
     body.current?.rotation.set(v.pitch * closed, v.yaw * closed, 0);
-    body.current?.position.set((-flatInset / 2 / scale) * open, 0, 0);
+    const left = (aside * closed + (side / 2) * open) / scale;
+    body.current?.position.setX(-left);
+    shadow.current?.position.setX(-left);
     middle.current?.position.set(-open, 0, -open);
     if (shadow.current) shadow.current.visible = open < 0.5;
 

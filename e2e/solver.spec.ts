@@ -3,6 +3,7 @@ import {
   COLORS,
   FACE_NAMES,
   FILL_ORDER,
+  SIZES,
   faceStart,
   scramble,
   stateAfter,
@@ -161,6 +162,43 @@ test("an address with an impossible cube leads back to the colors", async ({
   await expect(
     page.getByRole("heading", { name: "Kubus ini sudah selesai" }),
   ).toBeVisible();
+});
+
+test("every sticker on the board has the same size", async ({ page }) => {
+  // The center holds a name and a lock, which once made its row taller.
+  const measure = () =>
+    page.locator(".around > .face").evaluate((face) => {
+      const boxes = [...face.children].map((el) => el.getBoundingClientRect());
+      const widths = boxes.map((b) => b.width);
+      const heights = boxes.map((b) => b.height);
+      const all = [...widths, ...heights];
+      return {
+        count: boxes.length,
+        difference: Math.max(...all) - Math.min(...all),
+        clipped: [...face.children].filter(
+          (el) =>
+            el.scrollWidth > el.clientWidth ||
+            el.scrollHeight > el.clientHeight,
+        ).length,
+      };
+    });
+  for (const width of [1440, 1201, 1100, 820, 390, 330]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const size of SIZES) {
+      await page.goto(`/isi-warna?ukuran=${size}&baru=1`);
+      for (const filled of [false, true]) {
+        if (filled) {
+          await button(page, "Isi dengan kubus acak").click();
+          await expect(page.getByText("6 dari 6 sisi selesai")).toBeVisible();
+        }
+        const board = await measure();
+        const label = `${size}x${size}, ${width}px, ${filled ? "filled" : "empty"}`;
+        expect(board.count, label).toBe(size * size);
+        expect(board.difference, label).toBeLessThan(0.6);
+        expect(board.clipped, label).toBe(0);
+      }
+    }
+  }
 });
 
 test("the camera reads all six sides, with room for corrections", async ({

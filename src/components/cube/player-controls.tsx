@@ -123,7 +123,7 @@ export function MoveTiles({
           <li key={i}>
             <button
               type="button"
-              className={`tile${state}`}
+              className={`tile${move.length > 2 ? " is-long" : ""}${state}`}
               data-color={player.colors[i] ?? "U"}
               title={sentence}
               aria-label={`Langkah ${i + 1}, ${move}. ${sentence}`}

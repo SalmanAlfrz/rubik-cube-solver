@@ -26,6 +26,7 @@ import {
   faceOf,
   faceStart,
   isCenter,
+  isFace,
   scramble,
   stateAfter,
   type CubeIssue,
@@ -435,7 +436,10 @@ function Workbench({
                         !fixed && dispatch({ type: "pick", sticker: i })
                       }
                     >
-                      <span>{name}</span>
+                      <span className="name">{name}</span>
+                      {isFace(color) && (
+                        <span className="letter">{COLORS[color].letter}</span>
+                      )}
                       {fixed && <Lock className="icon" aria-hidden />}
                     </button>
                   );
@@ -466,7 +470,7 @@ function Workbench({
               ))}
             </div>
           </div>
-          <div className="line mt-3.5">
+          <div className="line fills mt-3.5">
             <Button
               variant={complete(side) && done < 6 ? "default" : "outline"}
               onClick={() => dispatch({ type: "side", side: nextSide })}

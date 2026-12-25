@@ -30,7 +30,7 @@ export default function CubeCanvas({
 }: SceneProps & {
   viewRef: RefObject<ViewState>;
   redrawRef: RefObject<() => void>;
-  flatInset?: number;
+  inset?: number;
 }) {
   return (
     <Canvas

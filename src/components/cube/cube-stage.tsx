@@ -187,7 +187,7 @@ export function CubeStage({
             letters={letters}
             viewRef={view}
             redrawRef={redraw}
-            flatInset={tools ? 56 : 0}
+            inset={tools ? 60 : 0}
           />
         </StillWhenBroken>
       </div>

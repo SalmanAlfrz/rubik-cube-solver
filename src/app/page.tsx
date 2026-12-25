@@ -36,7 +36,7 @@ export default async function Home() {
             Isi warna keenam sisinya, lalu ikuti langkah putarannya satu per
             satu di kubus 3D.
           </p>
-          <div className="line">
+          <div className="line fills">
             <Button asChild size="lg">
               <Link href="/isi-warna">
                 <Grid3x3 className="icon" aria-hidden />

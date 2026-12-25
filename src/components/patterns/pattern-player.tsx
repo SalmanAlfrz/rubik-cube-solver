@@ -91,7 +91,7 @@ export function PatternPlayer({ pattern }: { pattern: Pattern }) {
                 )}
           </p>
         </div>
-        <div className="line">
+        <div className="line fills">
           <Button size="lg" onClick={() => start("make")}>
             <Play className="icon icon-solid" aria-hidden />
             Peragakan

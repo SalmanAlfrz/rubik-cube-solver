@@ -296,7 +296,7 @@ export function CameraScan() {
                 </div>
                 {cells && <span key={step} className="flash" />}
               </div>
-              <div className="line">
+              <div className="line fills">
                 <Button
                   size="lg"
                   className="max-[800px]:w-full"
@@ -374,7 +374,7 @@ export function CameraScan() {
                   ))}
                 </div>
               </div>
-              <div className="line">
+              <div className="line fills">
                 <Button
                   size="lg"
                   className="max-[800px]:w-full"

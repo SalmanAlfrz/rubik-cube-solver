@@ -4,13 +4,14 @@ import { checkCube, sizeOf, type CubeIssue, type CubeSize } from "@/lib/cube";
 import type { Solution } from "@/solver";
 import type { SolverReply, SolverRequest } from "@/solver/worker";
 
-const MAX_WAITING = 30;
+/** The longest one cube may take before its thread is stopped. */
 const TIMEOUT_MS = 30_000;
 
 /** Too many cubes are waiting for the solver. */
 export class SolverBusyError extends Error {}
 
-type Waiting = {
+type Job = {
+  cubeState: string;
   resolve: (solution: Solution) => void;
   reject: (error: Error) => void;
 };
@@ -18,15 +19,18 @@ type Engine = {
   worker: Worker;
   /** Resolves once the tables are built. */
   ready: Promise<void>;
-  waiting: Map<number, Waiting>;
-  next: number;
+  /** The cube being solved now, and those after it. */
+  current: Job | null;
+  waiting: Job[];
+  timer?: NodeJS.Timeout;
 };
 
 // Big cubes take longer, so they have their own thread and never hold up a 3x3.
-const THREADS = { small: [3, 2], big: [4, 5] } satisfies Record<
-  string,
-  CubeSize[]
->;
+// `queue` is how many may wait; it keeps the longest wait around 15 seconds.
+const THREADS = {
+  small: { sizes: [3, 2], queue: 30 },
+  big: { sizes: [4, 5], queue: 10 },
+} satisfies Record<string, { sizes: CubeSize[]; queue: number }>;
 type Thread = keyof typeof THREADS;
 
 // One set of threads per process, also after hot reloads during development.
@@ -40,27 +44,34 @@ function startThread(name: Thread): Engine {
   const running = engines[name];
   if (running) return running;
   const worker = new Worker(new URL("../solver/worker.ts", import.meta.url), {
-    workerData: { sizes: THREADS[name] },
+    workerData: { sizes: THREADS[name].sizes },
   });
   let markReady = () => {};
   const engine: Engine = {
     worker,
     ready: new Promise((resolve) => (markReady = resolve)),
-    waiting: new Map(),
-    next: 1,
+    current: null,
+    waiting: [],
   };
+  // Only the cube that was being solved is lost; the others get a new thread.
   const stop = (error: Error) => {
-    if (engines[name] === engine) delete engines[name];
-    for (const { reject } of engine.waiting.values()) reject(error);
-    engine.waiting.clear();
+    if (engines[name] !== engine) return;
+    delete engines[name];
+    clearTimeout(engine.timer);
+    engine.current?.reject(error);
+    if (!engine.waiting.length) return;
+    const fresh = startThread(name);
+    fresh.waiting = engine.waiting;
+    solveNext(fresh);
   };
   worker.on("message", (reply: SolverReply) => {
     if (reply === "ready") return markReady();
-    const { id, solution } = reply;
-    const waiting = engine.waiting.get(id);
-    engine.waiting.delete(id);
-    if (solution) waiting?.resolve(solution);
-    else waiting?.reject(new Error("The solver could not solve this cube."));
+    const job = engine.current;
+    engine.current = null;
+    clearTimeout(engine.timer);
+    if (reply.solution) job?.resolve(reply.solution);
+    else job?.reject(new Error("The solver could not solve this cube."));
+    solveNext(engine);
   });
   worker.on("error", stop);
   worker.on("exit", () => stop(new Error("The solver thread stopped.")));
@@ -74,29 +85,30 @@ export function startSolver() {
   for (const name of Object.keys(THREADS) as Thread[]) startThread(name);
 }
 
+/** Hands the thread its next cube. Time spent in line never counts. */
+function solveNext(engine: Engine) {
+  const job = engine.current ? undefined : engine.waiting.shift();
+  if (!job) return;
+  engine.current = job;
+  engine.worker.postMessage(job.cubeState satisfies SolverRequest);
+  // Building the tables can take long on a slow computer. Stopping the thread
+  // then would only start that over, so the limit counts from there.
+  engine.ready.then(() => {
+    if (engine.current === job)
+      engine.timer = setTimeout(
+        () => void engine.worker.terminate(),
+        TIMEOUT_MS,
+      );
+  });
+}
+
 function ask(cubeState: string): Promise<Solution> {
-  const engine = startThread((sizeOf(cubeState) ?? 3) > 3 ? "big" : "small");
-  if (engine.waiting.size >= MAX_WAITING) throw new SolverBusyError();
-  const id = engine.next++;
+  const name = (sizeOf(cubeState) ?? 3) > 3 ? "big" : "small";
+  const engine = startThread(name);
+  if (engine.waiting.length >= THREADS[name].queue) throw new SolverBusyError();
   return new Promise<Solution>((resolve, reject) => {
-    let timer: NodeJS.Timeout | undefined;
-    // Building the tables can take long on a slow computer. Stopping the thread
-    // then would only start that over, so the limit counts from there.
-    engine.ready.then(() => {
-      if (engine.waiting.has(id))
-        timer = setTimeout(() => void engine.worker.terminate(), TIMEOUT_MS);
-    });
-    engine.waiting.set(id, {
-      resolve: (solution) => {
-        clearTimeout(timer);
-        resolve(solution);
-      },
-      reject: (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    });
-    engine.worker.postMessage({ id, cubeState } satisfies SolverRequest);
+    engine.waiting.push({ cubeState, resolve, reject });
+    solveNext(engine);
   });
 }
 

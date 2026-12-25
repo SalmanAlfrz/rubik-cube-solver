@@ -64,7 +64,7 @@ type State = {
   colors: string;
   side: Face;
   active: number;
-  undo: { colors: string; side: Face; active: number }[];
+  undo: Pick<State, "size" | "colors" | "side" | "active" | "mode">[];
   issues: CubeIssue[];
   wrong: ReadonlySet<number>;
   look: [number, number];
@@ -76,7 +76,8 @@ type Action =
   | { type: "pick"; sticker: number }
   | { type: "paint"; color: Face }
   | { type: "clear-side" }
-  | { type: "undo" }
+  /** `to` goes back to that entry of the undo list, the last one if left out. */
+  | { type: "undo"; to?: number }
   | { type: "issues"; issues: CubeIssue[] };
 
 function openSide(s: State, side: Face, sticker?: number): State {
@@ -108,17 +109,24 @@ function start({ size, state, mode }: Draft): State {
   );
 }
 
+const UNDO_STEPS = 200;
 function remember(s: State) {
   return [
-    ...s.undo.slice(-199),
-    { colors: s.colors, side: s.side, active: s.active },
+    ...s.undo.slice(1 - UNDO_STEPS),
+    {
+      size: s.size,
+      colors: s.colors,
+      side: s.side,
+      active: s.active,
+      mode: s.mode,
+    },
   ];
 }
 
 function reduce(s: State, action: Action): State {
   switch (action.type) {
     case "load":
-      return start(action.draft);
+      return { ...start(action.draft), undo: remember(s) };
     case "side":
       return openSide(s, action.side, action.sticker);
     case "pick":
@@ -160,8 +168,16 @@ function reduce(s: State, action: Action): State {
       return openSide({ ...s, undo: remember(s), colors }, s.side);
     }
     case "undo": {
-      const last = s.undo.at(-1);
-      return last ? { ...s, ...last, undo: s.undo.slice(0, -1) } : s;
+      const to = action.to ?? s.undo.length - 1;
+      const last = s.undo[to];
+      if (!last) return s;
+      return {
+        ...s,
+        ...last,
+        undo: s.undo.slice(0, to),
+        // Warnings point at stickers of the size they were found on.
+        ...(last.size !== s.size && { issues: [], wrong: new Set<number>() }),
+      };
     }
     case "issues": {
       const next = {
@@ -212,6 +228,8 @@ function Workbench({
   const [solving, setSolving] = useState(false);
   const [unfolded, setUnfolded] = useState(false);
   const problems = useRef<HTMLDivElement>(null);
+  /** The message that can bring back the previous cube. Only one at a time. */
+  const replaced = useRef<string | number>("");
   const heading = useRef<HTMLHeadingElement>(null);
   const { size, colors, side, active } = s;
   const area = size * size;
@@ -233,8 +251,19 @@ function Workbench({
     return () => document.removeEventListener("keydown", listener);
   }, []);
 
-  const load = (next: CubeSize, state = blank(next)) =>
+  /** Starts another cube. Colors that were already filled in can come back. */
+  function load(message: string, next: CubeSize, state = blank(next)) {
+    const to = Math.min(s.undo.length, UNDO_STEPS - 1);
+    toast.dismiss(replaced.current);
     dispatch({ type: "load", draft: { size: next, state, mode: "manual" } });
+    if (colors !== blank(size))
+      replaced.current = toast(message, {
+        action: {
+          label: "Urungkan",
+          onClick: () => dispatch({ type: "undo", to }),
+        },
+      });
+  }
 
   function report(issues: CubeIssue[]) {
     dispatch({ type: "issues", issues });
@@ -317,7 +346,9 @@ function Workbench({
                 key={n}
                 type="button"
                 aria-pressed={size === n}
-                onClick={() => load(n)}
+                onClick={() => {
+                  if (n !== size) load(`Ukuran diganti ke ${n}x${n}`, n);
+                }}
               >
                 {n}x{n}
               </button>
@@ -445,7 +476,10 @@ function Workbench({
             <Button
               variant="ghost"
               disabled={!s.undo.length}
-              onClick={() => dispatch({ type: "undo" })}
+              onClick={() => {
+                toast.dismiss(replaced.current);
+                dispatch({ type: "undo" });
+              }}
             >
               <RotateCcw className="icon" aria-hidden />
               Urungkan
@@ -506,16 +540,18 @@ function Workbench({
         </div>
         <div className="line">
           {colors !== blank(size) && (
-            <Button variant="ghost" onClick={() => load(size)}>
+            <Button
+              variant="ghost"
+              onClick={() => load("Semua stiker dikosongkan", size)}
+            >
               Kosongkan semua
             </Button>
           )}
           <Button
             variant="ghost"
-            onClick={() => {
-              load(size, stateAfter(size, scramble(size)));
-              toast("Kubus acak terisi");
-            }}
+            onClick={() =>
+              load("Kubus acak terisi", size, stateAfter(size, scramble(size)))
+            }
           >
             Isi dengan kubus acak
           </Button>

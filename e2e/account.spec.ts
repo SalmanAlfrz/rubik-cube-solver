@@ -26,6 +26,12 @@ test("a solution is saved, opened again, and deleted", async ({ page }) => {
   await expect(
     main(page).getByRole("button", { name: "Tersimpan di riwayat" }),
   ).toBeDisabled();
+  // After the last step the button is in the closing panel, still saved.
+  await expect(
+    main(page)
+      .getByRole("status")
+      .getByRole("button", { name: "Tersimpan di riwayat" }),
+  ).toBeDisabled({ timeout: 15_000 });
   await page
     .getByRole("navigation", { name: "Utama" })
     .getByRole("link", { name: "Riwayat" })
@@ -70,7 +76,9 @@ test("lessons remember how far someone is", async ({ page }) => {
 
 test("the timer keeps times for the history", async ({ page }) => {
   await signUp(page.request, "Pembalap");
-  await page.goto("/timer");
+  // The clicked link keeps the focus; space has to reach the timer anyway.
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("link", { name: "Timer" }).click();
   await expect(
     main(page).getByRole("button", { name: "Acakan lain" }),
   ).toBeVisible();

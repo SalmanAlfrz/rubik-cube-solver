@@ -28,6 +28,8 @@ type CubeProps = {
 export function SolutionLoader(props: CubeProps) {
   const { cubeState } = props;
   const [attempt, setAttempt] = useState(0);
+  // Kept here because the button moves to another place after the last step.
+  const [saving, setSaving] = useState<SaveStatus>("idle");
   const [result, setResult] = useState<
     { solution: Solution } | { error: string } | null
   >(null);
@@ -96,19 +98,33 @@ export function SolutionLoader(props: CubeProps) {
     <SolutionView
       {...props}
       moves={result.solution.moves}
-      action={<SaveButton {...props} solution={result.solution} />}
+      action={
+        <SaveButton
+          {...props}
+          solution={result.solution}
+          status={saving}
+          setStatus={setSaving}
+        />
+      }
     />
   );
 }
+
+type SaveStatus = "idle" | "saving" | "saved";
 
 function SaveButton({
   cubeState,
   mode,
   signedIn,
   solution,
-}: CubeProps & { solution: Solution }) {
+  status,
+  setStatus,
+}: CubeProps & {
+  solution: Solution;
+  status: SaveStatus;
+  setStatus: (status: SaveStatus) => void;
+}) {
   const router = useRouter();
-  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   if (!solution.moves.length) return null;
   if (!signedIn)
     return (
@@ -207,14 +223,16 @@ export function SolutionView({
             Jangan ganti posisi pegang sampai langkah terakhir.
           </p>
         </div>
-        <div className="line">
-          <Button asChild variant="ghost">
-            <Link href={`/isi-warna?ukuran=${size}&baru=1`}>
-              Cari solusi lain
-            </Link>
-          </Button>
-          {action}
-        </div>
+        {!finished && (
+          <div className="line">
+            <Button asChild variant="ghost">
+              <Link href={`/isi-warna?ukuran=${size}&baru=1`}>
+                Cari solusi lain
+              </Link>
+            </Button>
+            {action}
+          </div>
+        )}
       </div>
       <div className="solution">
         <div className="device">
@@ -243,7 +261,8 @@ export function SolutionView({
                     Cari solusi lain
                   </Link>
                 </Button>
-                <Button asChild variant="outline">
+                {action}
+                <Button asChild variant="ghost">
                   <Link href="/belajar">Belajar caranya sendiri</Link>
                 </Button>
               </div>

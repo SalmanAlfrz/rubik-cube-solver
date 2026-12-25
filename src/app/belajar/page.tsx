@@ -24,6 +24,26 @@ export default async function LessonsPage() {
   const session = await getSession();
   const signedIn = Boolean(session);
   const lessons = await listLessons(session?.user.id ?? null);
+  if (!lessons.length)
+    return (
+      <div className="wrap">
+        <div className="page-title">
+          <div>
+            <h1>Belajar dari nol</h1>
+          </div>
+        </div>
+        <div className="empty">
+          <h2>Belum ada materi</h2>
+          <p>
+            Materi yang ditayangkan admin akan muncul di sini. Sementara itu,
+            solver tetap bisa kamu pakai.
+          </p>
+          <Button asChild>
+            <Link href="/isi-warna">Isi warna kubus</Link>
+          </Button>
+        </div>
+      </div>
+    );
   const next = lessons.find((lesson) => lesson.status !== "selesai");
   const done = lessons.filter((lesson) => lesson.status === "selesai").length;
   return (
@@ -36,24 +56,22 @@ export default async function LessonsPage() {
             kubus sendiri. Kerjakan berurutan.
           </p>
         </div>
-        {lessons.length > 0 && (
-          <div className="next-up">
-            <Button asChild>
-              <Link href={`/belajar/${(next ?? lessons[0]).slug}`}>
-                {!next
-                  ? "Ulangi dari awal"
-                  : done > 0 || next.status === "sedang"
-                    ? `Lanjutkan materi ${lessons.indexOf(next) + 1}`
-                    : "Mulai belajar"}
-              </Link>
-            </Button>
-            {signedIn && (
-              <span className="dim">
-                {done} dari {lessons.length} materi selesai
-              </span>
-            )}
-          </div>
-        )}
+        <div className="next-up">
+          <Button asChild>
+            <Link href={`/belajar/${(next ?? lessons[0]).slug}`}>
+              {!next
+                ? "Ulangi dari awal"
+                : done > 0 || next.status === "sedang"
+                  ? `Lanjutkan materi ${lessons.indexOf(next) + 1}`
+                  : "Mulai belajar"}
+            </Link>
+          </Button>
+          {signedIn && (
+            <span className="dim">
+              {done} dari {lessons.length} materi selesai
+            </span>
+          )}
+        </div>
       </div>
       {!signedIn && (
         <p className="note mb-5">

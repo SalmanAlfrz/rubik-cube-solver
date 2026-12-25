@@ -40,7 +40,7 @@ Authenticate every entrypoint before calling a service. `withApiSession` perform
 
 `POST` and `PATCH` accept `Content-Type: application/json`. Every mutation, including DELETE and the public `/api/solve`, requires an `Origin` header matching `BETTER_AUTH_URL`; browsers send it for same-origin fetches, command-line clients must set it. Results come in `data`. IDs are UUIDs and timestamps are ISO strings.
 
-Errors use `{ "error": { "code": "...", "message": "..." } }`, with field `details` for validation errors and impossible cubes. Statuses are 400 for malformed JSON, 401 for missing sessions, 403 for rejected origins or roles, 404 for missing or unowned records, 409 for a used slug, 415 for unsupported content types, 422 for invalid input, 503 when more than 30 cubes are waiting for the same solver thread, and 500 for unexpected failures. Missing and unowned records have identical responses. Database exceptions and private values are not returned. Responses use `Cache-Control: private, no-store`.
+Errors use `{ "error": { "code": "...", "message": "..." } }`, with field `details` for validation errors and impossible cubes. Statuses are 400 for malformed JSON, 401 for missing sessions, 403 for rejected origins or roles, 404 for missing or unowned records, 409 for a used slug, 415 for unsupported content types, 422 for invalid input, 503 when too many cubes are already waiting for the same solver thread, and 500 for unexpected failures. Missing and unowned records have identical responses. Database exceptions and private values are not returned. Responses use `Cache-Control: private, no-store`.
 
 ## Role-based access
 

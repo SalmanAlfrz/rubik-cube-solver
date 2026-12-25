@@ -145,8 +145,10 @@ export function SpeedTimer({
       return stop();
     }
     const target = e.target as HTMLElement;
-    const free = target === document.body || target.closest(".arena");
-    if (e.key !== " " || !free || target.closest(".stage-tools")) return;
+    // Space belongs to a focused button or field, but not to a link: the menu
+    // link that opened this page still has the focus.
+    const taken = target.closest("button, input, select, textarea, summary");
+    if (e.key !== " " || (taken && !taken.closest(".clock"))) return;
     e.preventDefault();
     if (!e.repeat) press();
   });
@@ -190,7 +192,15 @@ export function SpeedTimer({
       <div className="when-idle stack mb-5 gap-2.5">
         <div className="line apart is-tight">
           <h2 className="h-small">Acak kubusmu dengan urutan ini</h2>
-          <Button variant="ghost" onClick={() => setMoves(scramble(3))}>
+          <Button
+            variant="ghost"
+            onClick={(e) => {
+              setMoves(scramble(3));
+              // After a mouse click, space starts the timer instead of
+              // replacing the scramble someone is following.
+              if (e.detail) e.currentTarget.blur();
+            }}
+          >
             <RotateCcw className="icon" aria-hidden />
             Acakan lain
           </Button>

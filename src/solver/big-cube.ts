@@ -8,7 +8,7 @@ import {
 import { centerTables, solveCenters } from "./centers.ts";
 import { readCubies } from "./cubies.ts";
 import { edgeTables, pairEdges, simplify } from "./edges.ts";
-import { solveTwoPhase } from "./two-phase.ts";
+import { solveTwoPhase, twoPhaseTables } from "./two-phase.ts";
 
 /** Swaps two edge pairs of a 4x4 that cannot be swapped on a 3x3. */
 const SWAP_EDGES = ["2R2", "U2", "2R2", "Uw2", "2R2", "Uw2"];
@@ -16,6 +16,8 @@ const SWAP_EDGES = ["2R2", "U2", "2R2", "Uw2", "2R2", "Uw2"];
 export function prepareBigCube(n: number) {
   centerTables();
   edgeTables(n);
+  // The last part is solved like a 3x3.
+  twoPhaseTables();
 }
 
 /** The 3x3 that a cube with finished centers and edges behaves like. */

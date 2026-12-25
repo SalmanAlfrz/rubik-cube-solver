@@ -20,6 +20,13 @@ export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
       (!category || p.category === category) &&
       (!difficulty || p.difficulty === difficulty),
   );
+  if (!patterns.length)
+    return (
+      <div className="empty">
+        <h2>Belum ada pola</h2>
+        <p>Pola yang ditambahkan admin akan muncul di sini.</p>
+      </div>
+    );
   return (
     <>
       <div className="line mb-7 gap-x-5">
@@ -66,7 +73,7 @@ export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
             </li>
           ))}
         </ul>
-      ) : patterns.length > 0 ? (
+      ) : (
         <div className="empty">
           <h2>Belum ada pola yang cocok</h2>
           <p>Coba tingkat kesulitan lain untuk kategori ini.</p>
@@ -78,11 +85,6 @@ export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
           >
             Tampilkan semua pola
           </Button>
-        </div>
-      ) : (
-        <div className="empty">
-          <h2>Belum ada pola</h2>
-          <p>Pola yang ditambahkan admin akan muncul di sini.</p>
         </div>
       )}
     </>

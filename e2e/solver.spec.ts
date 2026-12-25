@@ -99,6 +99,50 @@ test("a wrong sticker is explained instead of solved", async ({ page }) => {
   await expect(page).toHaveURL(/\/solusi/, SOLVING);
 });
 
+test("filled-in colors survive another size or an accidental reset", async ({
+  page,
+}) => {
+  const draft = () =>
+    page.evaluate(() => JSON.parse(sessionStorage.getItem("rubik:draft")!));
+  await page.goto("/isi-warna");
+  await button(page, "Isi dengan kubus acak").click();
+  await expect(page.getByText("6 dari 6 sisi selesai")).toBeVisible();
+  const { state } = await draft();
+  for (const name of ["2x2", "Kosongkan semua", "Isi dengan kubus acak"]) {
+    await button(page, name).click();
+    await expect.poll(async () => (await draft()).state).not.toBe(state);
+    await button(page, "Urungkan").click();
+    await expect.poll(draft).toMatchObject({ size: 3, state });
+  }
+  // The message brings back the cube, also after painting on.
+  await button(page, "4x4").click();
+  await page.keyboard.press(COLORS.R.letter);
+  await page
+    .getByRole("region", { name: /Pemberitahuan/ })
+    .getByRole("listitem")
+    .filter({ hasText: "Ukuran diganti ke 4x4" })
+    .getByRole("button", { name: "Urungkan" })
+    .click();
+  await expect.poll(draft).toMatchObject({ size: 3, state });
+});
+
+test("the cube comes back after the phone took 3D away", async ({ page }) => {
+  await page.goto("/isi-warna");
+  const canvas = page.locator(".mirror canvas");
+  await expect(canvas).toBeVisible();
+  // An empty canvas makes a much smaller picture than a cube.
+  const shot = async () => (await canvas.screenshot()).length;
+  await expect.poll(shot).toBeGreaterThan(8000);
+  const before = await shot();
+  await canvas.evaluate((el: HTMLCanvasElement) => {
+    const lose = el.getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
+    lose.loseContext();
+    setTimeout(() => lose.restoreContext(), 1500);
+  });
+  await expect.poll(shot).toBeLessThan(before * 0.6);
+  await expect.poll(shot).toBeGreaterThan(before * 0.9);
+});
+
 for (const size of [2, 4, 5])
   test(`a ${size}x${size} cube is solved too`, async ({ page }) => {
     await page.goto("/isi-warna");

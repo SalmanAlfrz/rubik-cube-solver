@@ -6,18 +6,19 @@ import { prepareSolver, solveCube, type Solution } from "./index.ts";
 // a hard cube. `workerData.sizes` lists the
 // sizes this thread is for. It must be an object: the bundler adds to it.
 
-export type SolverRequest = { id: number; cubeState: string };
+/** A cube state. The next one is sent after the reply to this one. */
+export type SolverRequest = string;
 /** "ready" comes once, when all tables are built. */
-export type SolverReply = "ready" | { id: number; solution?: Solution };
+export type SolverReply = "ready" | { solution?: Solution };
 
-parentPort?.on("message", ({ id, cubeState }: SolverRequest) => {
+parentPort?.on("message", (cubeState: SolverRequest) => {
   let solution: Solution | undefined;
   try {
     solution = solveCube(cubeState);
   } catch (error) {
     console.error("Solver failure:", error);
   }
-  parentPort?.postMessage({ id, solution } satisfies SolverReply);
+  parentPort?.postMessage({ solution } satisfies SolverReply);
 });
 
 // Between sizes, waiting questions get their turn.

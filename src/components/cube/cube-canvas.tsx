@@ -7,13 +7,19 @@ import { CubeScene, type SceneProps, type ViewState } from "./scene";
 /** Lets the buttons and drags outside the canvas ask for a new frame. */
 function ShareRedraw({ redrawRef }: { redrawRef: RefObject<() => void> }) {
   const invalidate = useThree((s) => s.invalidate);
+  const canvas = useThree((s) => s.gl.domElement);
   useEffect(() => {
-    redrawRef.current = () => invalidate();
-    invalidate();
+    const redraw = () => invalidate();
+    redrawRef.current = redraw;
+    redraw();
+    // Phones take 3D away from apps in the background. The cube has to come
+    // back by itself when they return it.
+    canvas.addEventListener("webglcontextrestored", redraw);
     return () => {
       redrawRef.current = () => {};
+      canvas.removeEventListener("webglcontextrestored", redraw);
     };
-  }, [redrawRef, invalidate]);
+  }, [redrawRef, invalidate, canvas]);
   return null;
 }
 

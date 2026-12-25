@@ -82,6 +82,9 @@ test("the timer keeps times for the history", async ({ page }) => {
   await expect(
     main(page).getByRole("button", { name: "Acakan lain" }),
   ).toBeVisible();
+  const clock = main(page).getByRole("timer");
+  const seconds = async () => Number(await clock.innerText());
+  let previous = 0;
   for (let i = 1; i <= 2; i++) {
     const saved = page.waitForResponse(
       (r) => r.url().endsWith("/api/times") && r.status() === 201,
@@ -96,9 +99,13 @@ test("the timer keeps times for the history", async ({ page }) => {
     }).toPass();
     await page.keyboard.up("Space");
     await expect(main(page)).toContainText("Tekan apa saja untuk berhenti");
-    await page.waitForTimeout(300 * i);
+    // The second try has to be slower than the first, also on a computer that
+    // was still busy during the first.
+    await expect.poll(seconds).toBeGreaterThan(previous);
     await page.keyboard.press("Enter");
     await saved;
+    previous = await seconds();
+    expect(previous).toBeGreaterThan(0);
   }
   await main(page).getByRole("link", { name: "Riwayat waktu" }).click();
   await expect(page).toHaveURL("/riwayat/waktu");

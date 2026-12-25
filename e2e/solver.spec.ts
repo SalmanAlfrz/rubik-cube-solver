@@ -135,12 +135,13 @@ test("the cube comes back after the phone took 3D away", async ({ page }) => {
   const shot = async () => (await canvas.screenshot()).length;
   await expect.poll(shot).toBeGreaterThan(8000);
   const before = await shot();
-  await canvas.evaluate((el: HTMLCanvasElement) => {
-    const lose = el.getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
-    lose.loseContext();
-    setTimeout(() => lose.restoreContext(), 1500);
-  });
+  // Given back only after the empty canvas was seen, however slow the computer.
+  const lose = await canvas.evaluateHandle((el: HTMLCanvasElement) =>
+    el.getContext("webgl2")!.getExtension("WEBGL_lose_context")!,
+  );
+  await lose.evaluate((extension) => extension.loseContext());
   await expect.poll(shot).toBeLessThan(before * 0.6);
+  await lose.evaluate((extension) => extension.restoreContext());
   await expect.poll(shot).toBeGreaterThan(before * 0.9);
 });
 
@@ -247,14 +248,23 @@ test("the camera reads all six sides, with room for corrections", async ({
       const [r, g, b] = [1, 3, 5].map((i) =>
         parseInt(COLORS[c as Face].hex.slice(i, i + 2), 16),
       );
-      return `rgb(${r * 0.92} ${g * 0.88} ${b * 0.78})`;
+      return [r * 0.92, g * 0.88, b * 0.78];
     });
     await page.evaluate(
       (next) =>
         (window as unknown as { showSide(c: string[]): void }).showSide(next),
-      seen,
+      seen.map((rgb) => `rgb(${rgb.join(" ")})`),
     );
-    await page.waitForTimeout(250);
+    // The picture takes a moment to reach the video on the page.
+    await page.waitForFunction((center) => {
+      const video = document.querySelector("video");
+      if (!video?.videoWidth) return false;
+      const context = new OffscreenCanvas(1, 1).getContext("2d")!;
+      const { videoWidth: w, videoHeight: h } = video;
+      context.drawImage(video, w / 2, h / 2, 1, 1, 0, 0, 1, 1);
+      const { data } = context.getImageData(0, 0, 1, 1);
+      return center.every((value, i) => Math.abs(value - data[i]) < 20);
+    }, seen[4]);
     await button(page, "Ambil gambar sisi ini").click();
     const grid = page.locator(".scan-face");
     // Fix whatever the scan was unsure about, or got wrong.

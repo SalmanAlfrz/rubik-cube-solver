@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { origin, password, postAuth } from "./helpers";
+import { origin, password, postAuth, submitAuth } from "./helpers";
 
 test("sign up, stay signed in, sign out, and sign in again", async ({
   page,
@@ -22,7 +22,7 @@ test("sign up, stay signed in, sign out, and sign in again", async ({
     "minimal 8",
   );
   await page.getByLabel("Kata sandi").fill(password);
-  await page.getByRole("button", { name: "Buat akun" }).click();
+  await submitAuth(page, "Buat akun");
   await expect(page).toHaveURL("/riwayat");
   await page.reload();
   await expect(
@@ -41,12 +41,12 @@ test("sign up, stay signed in, sign out, and sign in again", async ({
   await page.goto("/masuk?kembali=/timer");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Kata sandi").fill("kata-sandi-salah");
-  await page.getByRole("button", { name: "Masuk" }).click();
+  await submitAuth(page, "Masuk");
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "tidak cocok",
   );
   await page.getByLabel("Kata sandi").fill(password);
-  await page.getByRole("button", { name: "Masuk" }).click();
+  await submitAuth(page, "Masuk");
   await expect(page).toHaveURL("/timer");
   expect(errors).toEqual([]);
 });

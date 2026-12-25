@@ -16,7 +16,10 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  reporter: "list",
+  // Room for the longest tests, and for waiting out the sign-in limit.
+  timeout: 60_000,
+  // On GitHub, failures also show up on the page of the run.
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: { baseURL: origin, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

@@ -1,11 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { Pool } from "pg";
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 export const origin = `http://localhost:${process.env.TEST_PORT || 3101}`;
 export const headers = { Origin: origin };
 export const password = "Kata-sandi-uji-123!";
+
+/** Waits as long as the auth server asks after too many rapid attempts. */
+async function waitForLimit(headers: Record<string, string>) {
+  const seconds = Number(headers["x-retry-after"] || 10);
+  expect(seconds).toBeLessThanOrEqual(10);
+  await delay((seconds + 0.1) * 1000);
+}
 
 /** Posts to the auth server, which limits rapid attempts: waits once if asked. */
 export async function postAuth(
@@ -15,10 +22,29 @@ export async function postAuth(
 ) {
   const response = await client.post(url, options);
   if (response.status() !== 429) return response;
-  const seconds = Number(response.headers()["retry-after"] || 10);
-  expect(seconds).toBeLessThanOrEqual(10);
-  await delay((seconds + 0.1) * 1000);
+  await waitForLimit(response.headers());
   return client.post(url, options);
+}
+
+/**
+ * The same for the form on the page. All tests share one address, so how many
+ * attempts are left depends on how fast the tests before this one were.
+ */
+export async function submitAuth(page: Page, name: "Masuk" | "Buat akun") {
+  const press = async () => {
+    const answer = page.waitForResponse((response) =>
+      /\/api\/auth\/sign-(in|up)\/email$/.test(response.url()),
+    );
+    await page.getByRole("main").getByRole("button", { name }).click();
+    return answer;
+  };
+  const response = await press();
+  if (response.status() !== 429) return;
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Terlalu banyak percobaan",
+  );
+  await waitForLimit(response.headers());
+  expect((await press()).status()).not.toBe(429);
 }
 
 /** Creates an account in this browser context and returns its email. */

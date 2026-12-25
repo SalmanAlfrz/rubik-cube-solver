@@ -2,13 +2,13 @@
 // in the database yet and never overwrites edits made in the app.
 export const lessonSeed = [
   {
-    slug: "bagian-kubus",
-    title: "Mengenal bagian kubus",
+    slug: "bagian-rubik",
+    title: "Mengenal bagian rubik",
     level: "dasar",
     summary:
       "Pusat, tepi, dan sudut: tiga jenis keping yang perlu kamu bedakan.",
     estimatedMinutes: 4,
-    content: `Kubus 3x3 terlihat seperti 54 stiker, padahal sebenarnya hanya ada 26 keping yang bisa kamu lihat. Kepingnya cuma tiga jenis. Tekan tombol di bawah untuk menyorotnya di kubus 3D.
+    content: `Rubik 3x3 terlihat seperti 54 stiker, padahal sebenarnya hanya ada 26 keping yang bisa kamu lihat. Kepingnya cuma tiga jenis. Tekan tombol di bawah untuk menyorotnya di rubik 3D.
 
 :::peraga
 judul: Pusat, satu stiker
@@ -28,7 +28,7 @@ Ada 12, masing-masing di antara dua sudut. Tepi hanya bisa menempati tempat tepi
 judul: Sudut, tiga stiker
 sorot: sudut
 tombol: Sorot sudut
-Ada 8, di setiap pojok kubus. Satu keping sudut selalu punya tiga warna yang berbeda.
+Ada 8, di setiap pojok rubik. Satu keping sudut selalu punya tiga warna yang berbeda.
 :::
 
 Warna yang berseberangan juga tetap: putih dengan kuning, hijau dengan biru, merah dengan oranye. Karena itu tidak ada keping yang punya putih dan kuning sekaligus.`,
@@ -37,7 +37,7 @@ Warna yang berseberangan juga tetap: putih dengan kuning, hijau dengan biru, mer
     slug: "notasi",
     title: "Membaca notasi",
     level: "dasar",
-    summary: "Arti R, U', dan F2, langsung dicoba di kubus 3D.",
+    summary: "Arti R, U', dan F2, langsung dicoba di rubik 3D.",
     estimatedMinutes: 6,
     content: `Setiap gerakan ditulis dengan satu huruf dari nama sisi dalam bahasa Inggris. Huruf saja berarti seperempat putaran **searah jarum jam**, seolah kamu melihat sisi itu dari depan.
 
@@ -48,7 +48,7 @@ Tanda petik (') berarti **berlawanan arah**. Angka 2 berarti **setengah putaran*
 
 ## Latihan pertama
 
-Rangkaian ini akan sering kamu pakai. Kalau diulang enam kali pada kubus yang selesai, kubusnya kembali selesai. Coba buktikan.
+Rangkaian ini akan sering kamu pakai. Kalau diulang enam kali pada rubik yang selesai, rubiknya kembali selesai. Coba buktikan.
 
 :::peraga
 gerakan: R U R' U'
@@ -60,9 +60,9 @@ tombol: Peragakan enam kali
     slug: "tiga-lapis",
     title: "Tiga lapis, satu urutan",
     level: "dasar",
-    summary: "Kenapa kubus diselesaikan per lapis, bukan per sisi.",
+    summary: "Kenapa rubik diselesaikan per lapis, bukan per sisi.",
     estimatedMinutes: 3,
-    content: `Pemula sering menyelesaikan satu sisi penuh, lalu bingung karena sisi lain ikut rusak. Cara yang lebih mudah: bayangkan kubus sebagai tiga lapis yang ditumpuk, lalu selesaikan dari bawah ke atas.
+    content: `Pemula sering menyelesaikan satu sisi penuh, lalu bingung karena sisi lain ikut rusak. Cara yang lebih mudah: bayangkan rubik sebagai tiga lapis yang ditumpuk, lalu selesaikan dari bawah ke atas.
 
 :::peraga
 judul: Lapis pertama, putih
@@ -88,7 +88,7 @@ tombol: Sorot lapis ketiga
 Lapis paling hati-hati. Setiap rumusnya mengacak lapis bawah sebentar, lalu mengembalikannya.
 :::
 
-Mulai materi berikutnya, pegang kubus dengan **putih di bawah dan kuning di atas**. Kubus 3D di halaman ini sudah mengikuti posisi itu.`,
+Mulai materi berikutnya, pegang rubik dengan **putih di bawah dan kuning di atas**. Rubik 3D di halaman ini sudah mengikuti posisi itu.`,
   },
   {
     slug: "palang-putih",
@@ -114,7 +114,7 @@ tombol: Peragakan
 U mencocokkan kelopak dengan pusat hijau, F2 menurunkannya ke sisi putih.
 :::
 
-Ulangi untuk tiga kelopak lain. Balikkan kubus: palang putih sudah jadi, dan tiap lengannya cocok dengan pusat di sampingnya.`,
+Ulangi untuk tiga kelopak lain. Balikkan rubik: palang putih sudah jadi, dan tiap lengannya cocok dengan pusat di sampingnya.`,
   },
   {
     slug: "sudut-putih",
@@ -232,7 +232,7 @@ Lakukan rumusnya sekali dari posisi mana pun. Titik berubah menjadi bentuk L, la
     estimatedMinutes: 12,
     content: `## Cocokkan tepinya
 
-Putar lapis atas sampai **dua** tepi cocok dengan pusat sisinya. Pegang kubus supaya yang sudah cocok ada di belakang dan di kanan, lalu:
+Putar lapis atas sampai **dua** tepi cocok dengan pusat sisinya. Pegang rubik supaya yang sudah cocok ada di belakang dan di kanan, lalu:
 
 :::peraga
 pegang: z2
@@ -260,7 +260,7 @@ Tidak ada satu pun sudut yang sesuai? Lakukan rumus ini sekali, lalu pasti muncu
     slug: "sudut-terakhir",
     title: "Memutar sudut terakhir",
     level: "lanjut",
-    summary: "Langkah penutup. Kubus terlihat rusak sebentar, lalu selesai.",
+    summary: "Langkah penutup. Rubik terlihat rusak sebentar, lalu selesai.",
     estimatedMinutes: 8,
     content: `Semua keping sudah di tempatnya, tinggal memutar sudut yang kuningnya belum di atas. Taruh satu sudut yang salah di kanan depan atas, lalu ulangi rangkaian ini sampai kuning menghadap ke atas (dua atau empat kali).
 
@@ -270,14 +270,14 @@ gerakan: R' D' R D
 
 ## Bagian yang sering membuat panik
 
-Lapis bawah akan terlihat rusak. Itu wajar. Jangan memutar seluruh kubus. Putar **hanya lapis atas** untuk membawa sudut berikutnya ke kanan depan atas, lalu ulangi lagi. Setelah sudut terakhir beres, lapis bawah ikut pulih.
+Lapis bawah akan terlihat rusak. Itu wajar. Jangan memutar seluruh rubik. Putar **hanya lapis atas** untuk membawa sudut berikutnya ke kanan depan atas, lalu ulangi lagi. Setelah sudut terakhir beres, lapis bawah ikut pulih.
 
 :::peraga
 pegang: z2
 gerakan: R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'
 ubin: tidak
 tombol: Peragakan sampai selesai
-Peragaan lengkap: dua sudut terpuntir, sampai kubus selesai.
+Peragaan lengkap: dua sudut terpuntir, sampai rubik selesai.
 :::`,
   },
 ] as const;

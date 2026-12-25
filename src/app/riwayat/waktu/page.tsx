@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Timer } from "lucide-react";
 import { GuestHistory, HistoryShell } from "@/components/history/history-shell";
@@ -6,17 +5,22 @@ import { TimeChart } from "@/components/history/time-chart";
 import { TimeTable } from "@/components/history/time-table";
 import { TimeStats } from "@/components/timer/time-stats";
 import { Button } from "@/components/ui/button";
+import { getText, pageTitle } from "@/i18n/server";
 import { getSession } from "@/lib/session";
 import { getTimeSummary } from "@/services/times.service";
 
-export const metadata: Metadata = { title: "Riwayat waktu" };
+export const generateMetadata = pageTitle((m) => m.history.timesTitle);
 
 export default async function TimeHistoryPage() {
-  const session = await getSession();
+  const [session, { m, count: plural }] = await Promise.all([
+    getSession(),
+    getText(),
+  ]);
+  const text = m.history;
   if (!session)
     return (
       <HistoryShell path="/riwayat/waktu">
-        <GuestHistory path="/riwayat/waktu" what="waktu dari timer" />
+        <GuestHistory path="/riwayat/waktu" text={text.guestTimes} />
       </HistoryShell>
     );
   const summary = await getTimeSummary(session.user.id);
@@ -25,12 +29,10 @@ export default async function TimeHistoryPage() {
     return (
       <HistoryShell path="/riwayat/waktu">
         <div className="empty">
-          <h2>Belum ada waktu tersimpan</h2>
-          <p>
-            Acak kubusmu, nyalakan timer, dan waktunya langsung masuk ke sini.
-          </p>
+          <h2>{text.timesEmpty}</h2>
+          <p>{text.timesEmptyText}</p>
           <Button asChild>
-            <Link href="/timer">Buka timer</Link>
+            <Link href="/timer">{text.openTimer}</Link>
           </Button>
         </div>
       </HistoryShell>
@@ -42,14 +44,8 @@ export default async function TimeHistoryPage() {
         {recent.length > 1 && (
           <figure className="chart">
             <figcaption>
-              <strong>
-                Waktu{" "}
-                {recent.length < count
-                  ? `${recent.length} percobaan terakhir`
-                  : "tiap percobaan"}
-                , dalam detik
-              </strong>
-              <span className="dim fine">Makin rendah makin cepat.</span>
+              <strong>{text.chart}</strong>
+              <span className="dim fine">{text.chartHelp}</span>
             </figcaption>
             <TimeChart times={recent} firstNumber={count - recent.length + 1} />
           </figure>
@@ -58,13 +54,13 @@ export default async function TimeHistoryPage() {
           <div className="line apart">
             <h2>
               {recent.length < count
-                ? `${recent.length} percobaan terakhir`
-                : "Semua percobaan"}
+                ? plural(text.latest, recent.length)
+                : text.all}
             </h2>
             <Button asChild>
               <Link href="/timer">
                 <Timer className="icon" aria-hidden />
-                Buka timer
+                {text.openTimer}
               </Link>
             </Button>
           </div>

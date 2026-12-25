@@ -9,8 +9,7 @@ export function GET(request: Request, context: Context) {
   return withApi(request, async (session) => {
     const slug = slugSchema.parse((await context.params).slug);
     const lesson = await getLesson(slug, session?.user.id ?? null);
-    if (!lesson)
-      throw new ApiError(404, "NOT_FOUND", "Materi tidak ditemukan.");
+    if (!lesson) throw new ApiError(404, "NOT_FOUND");
     return Response.json({ data: lesson });
   });
 }

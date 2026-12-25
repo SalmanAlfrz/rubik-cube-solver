@@ -15,6 +15,7 @@ src/
     cube/                       3D cube (React Three Fiber), 2D cube, move tiles
     ui/                         shadcn/ui source, owned by this project
     solver, lessons, patterns, timer, history, manage, account/
+  i18n/                         languages: messages/ for the pages, content/ for the lessons
   lib/
     cube/                       cube states, moves, scrambles, validity check
     lesson-content.ts           reads lesson text with its demo blocks
@@ -48,6 +49,14 @@ A cube state is a string of colors: the sides U, R, F, D, L, B, each from top le
 | 5x5  | The same, with one more kind of center piece                            | about 85 to 100 |
 
 The tables take a few seconds to build. `src/instrumentation.ts` starts two threads with the server: one for 2x2 and 3x3, and one for the bigger cubes, so a slow 5x5 never holds up a 3x3. To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
+
+## Languages
+
+`src/i18n/messages/id.ts` holds every text of the pages and is the source for the other languages; TypeScript reports a missing or extra text. `src/i18n/content/` translates the starting lessons and patterns, in the order of `sourceTexts()`. A text an admin wrote or changed has no translation and appears as written. Server code reads texts with `getText()`, client components with `useText()`.
+
+The menu stores the choice in the `bahasa` cookie. Without it the app follows the browser, and Indonesian wins as soon as the browser lists it. Addresses are the same in every language. Arabic turns the page around (`dir="rtl"`), so use logical CSS such as `margin-inline-start`; the cube, the moves and the player stay left to right.
+
+To add a language: add it to `LOCALES` in `locales.ts`, write `messages/<code>.ts` and `content/<code>.ts`, and list both in the `index.ts` next to them. `tests/i18n.test.mjs` checks values, plural forms and color letters. When you change an Indonesian text, change the other languages with it.
 
 ## Request flow
 

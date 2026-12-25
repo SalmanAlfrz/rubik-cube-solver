@@ -1,7 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { MiniCube } from "@/components/cube";
+import { useText } from "@/i18n/client";
 import { splitMoves } from "@/lib/cube";
-import { capitalize } from "@/lib/format";
 import type { Pattern } from "@/lib/types";
 
 export function PatternCard({
@@ -11,14 +13,15 @@ export function PatternCard({
   pattern: Pattern;
   showDifficulty?: boolean;
 }) {
-  const count = splitMoves(pattern.algorithm).length;
+  const { m, count } = useText();
+  const moves = splitMoves(pattern.algorithm).length;
   return (
     <Link href={`/pola/${pattern.slug}`}>
       <MiniCube size={pattern.cubeSize} algorithm={pattern.algorithm} />
       <h3>{pattern.name}</h3>
       <span className="dim">
-        {showDifficulty && `${capitalize(pattern.difficulty)}, `}
-        {count} gerakan
+        {showDifficulty && `${m.patterns.difficulties[pattern.difficulty]}, `}
+        {count(m.common.moves, moves)}
       </span>
     </Link>
   );

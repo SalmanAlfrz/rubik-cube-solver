@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { SpeedTimer } from "@/components/timer/speed-timer";
+import { pageTitle } from "@/i18n/server";
 import { scramble } from "@/lib/cube";
 import { getSession } from "@/lib/session";
 import { getTimeSummary } from "@/services/times.service";
 
-export const metadata: Metadata = { title: "Timer" };
+export const generateMetadata = pageTitle((m) => m.timer.title);
 
 export default async function TimerPage() {
   const session = await getSession();

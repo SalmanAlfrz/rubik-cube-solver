@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import { ColorEntry } from "@/components/solver/color-entry";
+import { pageTitle } from "@/i18n/server";
 import { isCubeSize } from "@/lib/cube";
 
-export const metadata: Metadata = { title: "Isi warna kubus" };
+export const generateMetadata = pageTitle((m) => m.home.fill);
 
 export default async function ColorEntryPage({
   searchParams,

@@ -15,12 +15,7 @@ export function POST(request: Request) {
   return withApiPermission(request, manage, async () => {
     const input = createLessonSchema.parse(await readJson(request));
     const lesson = await createLesson(input);
-    if (!lesson)
-      throw new ApiError(
-        409,
-        "SLUG_TAKEN",
-        "Alamat halaman ini sudah dipakai materi lain.",
-      );
+    if (!lesson) throw new ApiError(409, "SLUG_TAKEN");
     return Response.json({ data: lesson }, { status: 201 });
   });
 }

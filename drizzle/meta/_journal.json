@@ -36,6 +36,13 @@
       "when": 1798136194093,
       "tag": "0004_cube",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798177206361,
+      "tag": "0005_say_rubik",
+      "breakpoints": true
     }
   ]
 }

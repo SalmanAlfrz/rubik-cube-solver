@@ -4,8 +4,7 @@ import { idSchema } from "@/validators/common";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "Solusi ini tidak ada di riwayatmu.");
+const missing = () => new ApiError(404, "NOT_FOUND");
 
 export function GET(request: Request, context: Context) {
   return withApiSession(request, async (session) => {

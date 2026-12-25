@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountForm } from "@/components/account/account-form";
 import { MiniCube } from "@/components/cube";
+import { LinkText } from "@/components/link-text";
+import { getText, pageTitle } from "@/i18n/server";
 import { returnPath } from "@/lib/return-path";
 import { getSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Masuk" };
+export const generateMetadata = pageTitle((m) => m.account.signIn);
 
 export default async function SignInPage({
   searchParams,
@@ -15,21 +15,21 @@ export default async function SignInPage({
 }) {
   const returnTo = returnPath((await searchParams).kembali);
   if (await getSession()) redirect(returnTo);
+  const text = (await getText()).m.account;
   return (
     <div className="wrap door">
       <div>
-        <h1>Masuk</h1>
-        <p>Akun menyimpan riwayat solusi, waktu, dan kemajuan belajarmu.</p>
+        <h1>{text.signIn}</h1>
+        <p>{text.signInText}</p>
         <AccountForm mode="sign-in" returnTo={returnTo} />
         <p>
-          Belum punya akun?{" "}
-          <Link href={`/daftar?kembali=${encodeURIComponent(returnTo)}`}>
-            Buat akun
-          </Link>
+          <LinkText
+            text={text.noAccount}
+            href={`/daftar?kembali=${encodeURIComponent(returnTo)}`}
+          />
         </p>
         <p>
-          Atau langsung <Link href="/isi-warna">isi warna kubus</Link> tanpa
-          akun.
+          <LinkText text={text.justFill} href="/isi-warna" />
         </p>
       </div>
       <div className="stage" aria-hidden>

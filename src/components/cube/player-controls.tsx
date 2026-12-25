@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, SkipBack } from "lucide-react";
-import { describeMove } from "@/lib/cube";
+import { useText } from "@/i18n/client";
+import { moveText } from "@/i18n/cube-text";
+import { fill } from "@/i18n/text";
 import { SPEEDS, type Player } from "./use-player";
 
 export function PlayButton({
@@ -12,11 +14,12 @@ export function PlayButton({
   player: Player;
   className: string;
 }) {
+  const text = useText().m.cube;
   const label = player.playing
-    ? "Jeda"
+    ? text.pause
     : player.finished
-      ? "Putar ulang"
-      : "Mainkan";
+      ? text.replay
+      : text.play;
   return (
     <button
       type="button"
@@ -35,14 +38,15 @@ export function PlayButton({
 }
 
 export function PlayerControls({ player }: { player: Player }) {
+  const text = useText().m.cube;
   const atStart = player.index === 0 && !player.turn;
   return (
     <div className="controls">
       <button
         type="button"
         className="control"
-        title="Kembali ke awal"
-        aria-label="Kembali ke awal"
+        title={text.toStart}
+        aria-label={text.toStart}
         disabled={atStart}
         onClick={player.restart}
       >
@@ -51,8 +55,8 @@ export function PlayerControls({ player }: { player: Player }) {
       <button
         type="button"
         className="control"
-        title="Mundur satu langkah"
-        aria-label="Mundur satu langkah"
+        title={text.back}
+        aria-label={text.back}
         disabled={atStart}
         onClick={player.back}
       >
@@ -62,22 +66,22 @@ export function PlayerControls({ player }: { player: Player }) {
       <button
         type="button"
         className="control"
-        title="Maju satu langkah"
-        aria-label="Maju satu langkah"
+        title={text.forward}
+        aria-label={text.forward}
         disabled={player.finished}
         onClick={player.next}
       >
         <ChevronRight className="icon" aria-hidden />
       </button>
-      <div className="segmented" role="group" aria-label="Kecepatan">
-        {SPEEDS.map(({ value, label }) => (
+      <div className="segmented" role="group" aria-label={text.speed}>
+        {SPEEDS.map(({ value, name }) => (
           <button
             key={value}
             type="button"
             aria-pressed={player.speed === value}
             onClick={() => player.setSpeed(value)}
           >
-            {label}
+            {text[name]}
           </button>
         ))}
       </div>
@@ -88,11 +92,12 @@ export function PlayerControls({ player }: { player: Player }) {
 /** Move tiles. A tile has the color of the center of the side it turns. */
 export function MoveTiles({
   player,
-  label = "Semua langkah",
+  label,
 }: {
   player: Player;
   label?: string;
 }) {
+  const { m } = useText();
   const list = useRef<HTMLOListElement>(null);
   const { current, finished } = player;
 
@@ -109,9 +114,9 @@ export function MoveTiles({
   }, [current]);
 
   return (
-    <ol className="tiles" aria-label={label} ref={list}>
+    <ol className="tiles" aria-label={label ?? m.cube.allMoves} ref={list}>
       {player.moves.map((move, i) => {
-        const sentence = describeMove(move, player.size, player.colors[i]);
+        const sentence = moveText(m, move, player.size, player.colors[i]);
         const state = finished
           ? ""
           : i < current
@@ -126,7 +131,7 @@ export function MoveTiles({
               className={`tile${move.length > 2 ? " is-long" : ""}${state}`}
               data-color={player.colors[i] ?? "U"}
               title={sentence}
-              aria-label={`Langkah ${i + 1}, ${move}. ${sentence}`}
+              aria-label={fill(m.cube.step, { n: i + 1, move, sentence })}
               aria-current={!finished && i === current ? "step" : undefined}
               onClick={() => player.jump(i)}
             >

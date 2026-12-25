@@ -1,25 +1,45 @@
 import {
-  COLORS,
   EMPTY,
   FACES,
-  FACE_NAMES,
   faceOf,
   faceStart,
   isCenter,
-  isFace,
   sizeOf,
   stickerPosition,
   type Face,
 } from "./faces.ts";
-import { joinWords } from "./describe.ts";
 import { movePermutation, parseMove } from "./moves.ts";
 
-/** A reason the cube cannot be solved, and where to look on the real cube. */
+/**
+ * A reason the cube cannot be solved, and where to look on the real cube. The
+ * words for it are in src/i18n, one set per language.
+ */
 export type CubeIssue = {
-  title: string;
-  advice: string;
+  kind:
+    | "size"
+    | "empty"
+    | "count"
+    | "middle"
+    | "centers"
+    | "sameColor"
+    | "opposite"
+    | "mirrored"
+    | "twice"
+    | "sameWay"
+    | "flipped"
+    | "twisted"
+    | "swapped"
+    | "stickers";
   stickers: number[];
   faces: Face[];
+  /** Colors of the piece or stickers this is about. */
+  colors?: Face[];
+  /** Colors that appear too often or not often enough, with how often. */
+  counts?: Partial<Record<Face, number>>;
+  /** How often each color should appear, or how many stickers are empty. */
+  each?: number;
+  /** The marked sticker has the first color but should have the second. */
+  fix?: [Face, Face];
 };
 
 // Pieces of a 3x3, clockwise per corner, starting at the U/D (or F/B) sticker.
@@ -148,9 +168,6 @@ export function parity(list: number[]) {
   return odd;
 }
 
-const colorName = (color: string) =>
-  isFace(color) ? COLORS[color].name.toLowerCase() : "kosong";
-const sideName = (face: Face) => FACE_NAMES[face].toLowerCase();
 const unique = <T>(list: T[]) => [...new Set(list)];
 const facesOf = (n: number, stickers: number[]) =>
   unique(stickers.map((i) => faceOf(n, i)));
@@ -158,15 +175,7 @@ const facesOf = (n: number, stickers: number[]) =>
 /** Checks a full cube. An empty list means it can be solved. */
 export function checkCube(state: string): CubeIssue[] {
   const n = sizeOf(state);
-  if (!n)
-    return [
-      {
-        title: "Ukuran kubus tidak dikenal",
-        advice: "Pilih ukuran 2x2, 3x3, 4x4, atau 5x5, lalu isi lagi.",
-        stickers: [],
-        faces: [],
-      },
-    ];
+  if (!n) return [{ kind: "size", stickers: [], faces: [] }];
   const issues = findIssues(state, n);
   if (n > 3 || !issues.length || state.includes(EMPTY)) return issues;
   return guessMistake(state, n, issues) ?? issues;
@@ -210,51 +219,30 @@ function guessMistake(
   }
   if (found.length !== 1) return null;
   const stickers = found[0];
-  const faces = facesOf(n, stickers);
-  if (stickers.length === 1)
-    return [
-      {
-        title: issues[0].title,
-        advice: `Stiker ${colorName(state[stickers[0]])} yang ditandai di sisi ${sideName(faces[0])} kemungkinan besar seharusnya ${colorName(under[0])}. Cocokkan dengan kubus aslimu.`,
-        stickers,
-        faces,
-      },
-    ];
-  return [
-    {
-      title: `Stiker ${colorName(state[stickers[0]])} dan ${colorName(state[stickers[1]])} sepertinya tertukar`,
-      advice: `Dengan warna sekarang kubus ini mustahil diselesaikan. Periksa dua stiker yang ditandai di sisi ${joinWords(faces.map(sideName))}, lalu cocokkan dengan kubus aslimu.`,
-      stickers,
-      faces,
-    },
+  const colors = stickers.map((i) => state[i] as Face);
+  const marked = { stickers, faces: facesOf(n, stickers) };
+  return stickers.length === 1
+    ? [{ ...issues[0], ...marked, fix: [colors[0], under[0]] }]
+    : [{ kind: "stickers", colors, ...marked }];
+}
+
+/** Only the colors that do not appear `each` times, the frequent ones first. */
+function wrongCounts(counts: Record<string, number>, each: number) {
+  const wrong = [
+    ...FACES.filter((face) => counts[face] > each),
+    ...FACES.filter((face) => counts[face] < each),
   ];
+  return Object.fromEntries(wrong.map((face) => [face, counts[face]]));
 }
 
 function countIssue(state: string, n: number): CubeIssue | null {
-  const counts = countColors(state);
-  if (counts[EMPTY])
-    return {
-      title: `Masih ada ${counts[EMPTY]} stiker kosong`,
-      advice: "Isi semua stiker dulu.",
-      stickers: [],
-      faces: [],
-    };
-  const size = n * n;
-  const over = FACES.filter((face) => counts[face] > size);
-  const under = FACES.filter((face) => counts[face] < size);
-  if (!over.length) return null;
-  const upper = joinWords(
-    over.map((face) => `${COLORS[face].name} ada ${counts[face]}`),
-  );
-  const lower = joinWords(
-    under.map((face) => `${colorName(face)} baru ${counts[face]}`),
-  );
-  return {
-    title: `${upper}, ${lower}`,
-    advice: `Tiap warna harus muncul tepat ${size} kali. Cari stiker ${joinWords(over.map(colorName))} yang seharusnya ${joinWords(under.map(colorName))}.`,
-    stickers: [],
-    faces: [],
-  };
+  const all = countColors(state);
+  if (all[EMPTY])
+    return { kind: "empty", each: all[EMPTY], stickers: [], faces: [] };
+  const each = n * n;
+  const counts = wrongCounts(all, each);
+  if (!Object.keys(counts).length) return null;
+  return { kind: "count", counts, each, stickers: [], faces: [] };
 }
 
 type PieceCheck = { places: number[]; turns: number[]; issues: CubeIssue[] };
@@ -266,7 +254,6 @@ function matchPieces(
   kind: "corner" | "edge",
 ): PieceCheck {
   const list = pieces(n, kind);
-  const word = kind === "corner" ? "sudut" : "tepi";
   const home = list.map((piece) => piece.map((i) => faceOf(n, i)));
   const keyOf = (colors: string[]) => [...colors].sort().join("");
   const homeKeys = home.map(keyOf);
@@ -275,45 +262,27 @@ function matchPieces(
   const turns: number[] = [];
   const first = new Map<number, number>();
   list.forEach((stickers, slot) => {
-    const colors = stickers.map((i) => state[i]);
-    const faces = facesOf(n, stickers);
-    const names = joinWords(colors.map(colorName));
-    const advice = `Cocokkan lagi stiker yang ditandai di sisi ${joinWords(faces.map(sideName))} dengan kubus aslimu.`;
-    const report = (title: string, extra = "", more: number[] = []) =>
-      issues.push({
-        title,
-        advice: extra + advice,
-        stickers: [...stickers, ...more],
-        faces: facesOf(n, [...stickers, ...more]),
-      });
-    if (unique(colors).length < colors.length)
-      return report(
-        `Satu keping ${word} punya warna ${names}`,
-        "Satu keping tidak pernah punya dua stiker sewarna. ",
-      );
-    const clash = colors.find((c) => colors.includes(OPPOSITE[c as Face]));
-    if (clash)
-      return report(
-        `${COLORS[clash as Face].name} dan ${colorName(OPPOSITE[clash as Face])} bertemu di satu keping ${word}`,
-        "Di kubus asli dua warna itu selalu berseberangan. ",
-      );
+    const colors = stickers.map((i) => state[i] as Face);
+    const report = (kind: CubeIssue["kind"], more: number[] = []) => {
+      const all = [...stickers, ...more];
+      issues.push({ kind, colors, stickers: all, faces: facesOf(n, all) });
+    };
+    if (unique(colors).length < colors.length) return report("sameColor");
+    if (colors.some((c) => colors.includes(OPPOSITE[c])))
+      return report("opposite");
     const piece = homeKeys.indexOf(keyOf(colors));
     const turn = colors.indexOf(home[piece][0]);
     const length = stickers.length;
     if (!home[piece].every((c, i) => colors[(i + turn) % length] === c))
-      return report(`Urutan warna keping sudut ${names} terbalik`);
+      return report("mirrored");
     const twin = first.get(piece);
-    if (twin !== undefined)
-      return report(`Keping ${names} muncul dua kali`, "", list[twin]);
+    if (twin !== undefined) return report("twice", list[twin]);
     first.set(piece, slot);
     places.push(piece);
     turns.push(turn);
   });
   return { places, turns, issues };
 }
-
-const REBUILT =
-  " Kalau semua sudah cocok, kemungkinan kubusmu pernah dibongkar dan dipasang tidak pada tempatnya.";
 
 function findIssues(state: string, n: number): CubeIssue[] {
   const count = countIssue(state, n);
@@ -325,9 +294,7 @@ function findIssues(state: string, n: number): CubeIssue[] {
     if (wrong.length)
       return [
         {
-          title: "Warna pusat tidak sesuai",
-          advice:
-            "Pegang kubus dengan pusat putih di atas dan pusat hijau di depan, lalu isi ulang sisi yang ditandai.",
+          kind: "centers",
           stickers: wrong.map((f) => faceStart(n, f) + (n * n - 1) / 2),
           faces: wrong,
         },
@@ -343,37 +310,28 @@ function findIssues(state: string, n: number): CubeIssue[] {
   if (issues.length) return issues;
 
   const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
-  const point = (kind: "corner" | "edge", slot: number) => {
-    const stickers = pieces(n, kind)[Math.max(0, slot)];
-    const faces = facesOf(n, stickers);
-    return {
-      stickers,
-      faces,
-      advice: `Mulai periksa dari keping yang ditandai di sisi ${joinWords(faces.map(sideName))}.${REBUILT}`,
-    };
+  const report = (
+    kind: CubeIssue["kind"],
+    piece: "corner" | "edge",
+    slot: number,
+  ) => {
+    const stickers = pieces(n, piece)[Math.max(0, slot)];
+    issues.push({ kind, stickers, faces: facesOf(n, stickers) });
   };
   if (edges && sum(edges.turns) % 2)
-    issues.push({
-      title: "Ada satu keping tepi yang terbalik",
-      ...point("edge", edges.turns.findIndex(Boolean)),
-    });
+    report("flipped", "edge", edges.turns.findIndex(Boolean));
   if (sum(corners.turns) % 3)
-    issues.push({
-      title: "Ada satu keping sudut yang terpuntir",
-      ...point("corner", corners.turns.findIndex(Boolean)),
-    });
+    report("twisted", "corner", corners.turns.findIndex(Boolean));
   if (
     !issues.length &&
     edges &&
     parity(corners.places) !== parity(edges.places)
   )
-    issues.push({
-      title: "Ada dua keping yang tertukar tempat",
-      ...point(
-        "edge",
-        edges.places.findIndex((piece, slot) => piece !== slot),
-      ),
-    });
+    report(
+      "swapped",
+      "edge",
+      edges.places.findIndex((piece, slot) => piece !== slot),
+    );
   return issues;
 }
 
@@ -382,32 +340,15 @@ function wingIssues(state: string, n: number): CubeIssue[] {
   const first = new Map<string, number[]>();
   for (const stickers of wings(n)) {
     const colors = stickers.map((i) => state[i]) as Face[];
-    const faces = facesOf(n, stickers);
-    const names = joinWords(colors.map(colorName));
-    const advice = `Cocokkan lagi stiker yang ditandai di sisi ${joinWords(faces.map(sideName))} dengan kubus aslimu.`;
-    if (colors[0] === colors[1])
-      issues.push({
-        title: `Satu keping tepi punya warna ${names}`,
-        advice: `Satu keping tidak pernah punya dua stiker sewarna. ${advice}`,
-        stickers: [...stickers],
-        faces,
-      });
-    else if (OPPOSITE[colors[0]] === colors[1])
-      issues.push({
-        title: `${COLORS[colors[0]].name} dan ${colorName(colors[1])} bertemu di satu keping tepi`,
-        advice: `Di kubus asli dua warna itu selalu berseberangan. ${advice}`,
-        stickers: [...stickers],
-        faces,
-      });
+    const report = (kind: CubeIssue["kind"], more: number[] = []) => {
+      const all = [...more, ...stickers];
+      issues.push({ kind, colors, stickers: all, faces: facesOf(n, all) });
+    };
+    if (colors[0] === colors[1]) report("sameColor");
+    else if (OPPOSITE[colors[0]] === colors[1]) report("opposite");
     else {
       const twin = first.get(colors.join(""));
-      if (twin)
-        issues.push({
-          title: `Dua keping tepi ${names} arahnya sama`,
-          advice: `Dua keping tepi sewarna selalu saling bercermin. ${advice}`,
-          stickers: [...twin, ...stickers],
-          faces: facesOf(n, [...twin, ...stickers]),
-        });
+      if (twin) report("sameWay", twin);
       else first.set(colors.join(""), [...stickers]);
     }
   }
@@ -428,15 +369,15 @@ export function centerOrbits(n: number): number[][] {
 
 function centerIssues(state: string, n: number): CubeIssue[] {
   for (const stickers of centerOrbits(n)) {
-    const counts = countColors(stickers.map((i) => state[i]));
-    const over = FACES.filter((face) => counts[face] > 4);
+    const all = countColors(stickers.map((i) => state[i]));
+    const over = FACES.filter((face) => all[face] > 4);
     if (!over.length) continue;
-    const under = FACES.filter((face) => counts[face] < 4);
     const suspects = stickers.filter((i) => over.includes(state[i] as Face));
     return [
       {
-        title: `Bagian tengah: ${joinWords(over.map((f) => `${colorName(f)} ada ${counts[f]}`))}, ${joinWords(under.map((f) => `${colorName(f)} baru ${counts[f]}`))}`,
-        advice: `Di bagian tengah, stiker yang ditandai harus berjumlah 4 untuk tiap warna. Cari yang seharusnya ${joinWords(under.map(colorName))}.`,
+        kind: "middle",
+        counts: wrongCounts(all, 4),
+        each: 4,
         stickers: suspects,
         faces: facesOf(n, suspects),
       },

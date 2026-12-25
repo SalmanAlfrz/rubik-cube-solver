@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PatternCard } from "@/components/pattern-card";
 import { Button } from "@/components/ui/button";
-import { capitalize } from "@/lib/format";
+import { useText } from "@/i18n/client";
 import {
   CATEGORIES,
   DIFFICULTIES,
@@ -13,6 +13,8 @@ import {
 } from "@/lib/types";
 
 export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
+  const { m, count } = useText();
+  const text = m.patterns;
   const [category, setCategory] = useState<Category | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
   const shown = patterns.filter(
@@ -23,20 +25,20 @@ export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
   if (!patterns.length)
     return (
       <div className="empty">
-        <h2>Belum ada pola</h2>
-        <p>Pola yang ditambahkan admin akan muncul di sini.</p>
+        <h2>{text.empty}</h2>
+        <p>{text.emptyText}</p>
       </div>
     );
   return (
     <>
       <div className="line mb-7 gap-x-5">
-        <div className="segmented" role="group" aria-label="Kategori">
+        <div className="segmented" role="group" aria-label={text.category}>
           <button
             type="button"
             aria-pressed={!category}
             onClick={() => setCategory(null)}
           >
-            Semua
+            {text.all}
           </button>
           {CATEGORIES.map((c) => (
             <button
@@ -45,11 +47,11 @@ export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
               aria-pressed={category === c}
               onClick={() => setCategory(c)}
             >
-              {capitalize(c)}
+              {text.categories[c]}
             </button>
           ))}
         </div>
-        <div className="segmented" role="group" aria-label="Tingkat kesulitan">
+        <div className="segmented" role="group" aria-label={text.difficulty}>
           {DIFFICULTIES.map((d) => (
             <button
               key={d}
@@ -57,12 +59,12 @@ export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
               aria-pressed={difficulty === d}
               onClick={() => setDifficulty(difficulty === d ? null : d)}
             >
-              {capitalize(d)}
+              {text.difficulties[d]}
             </button>
           ))}
         </div>
         <span className="dim" aria-live="polite">
-          {shown.length} pola
+          {count(text.count, shown.length)}
         </span>
       </div>
       {shown.length > 0 ? (
@@ -75,15 +77,15 @@ export function PatternGallery({ patterns }: { patterns: Pattern[] }) {
         </ul>
       ) : (
         <div className="empty">
-          <h2>Belum ada pola yang cocok</h2>
-          <p>Coba tingkat kesulitan lain untuk kategori ini.</p>
+          <h2>{text.noMatch}</h2>
+          <p>{text.noMatchText}</p>
           <Button
             onClick={() => {
               setCategory(null);
               setDifficulty(null);
             }}
           >
-            Tampilkan semua pola
+            {text.showAll}
           </Button>
         </div>
       )}

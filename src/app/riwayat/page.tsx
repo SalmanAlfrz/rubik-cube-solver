@@ -1,21 +1,25 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MiniCube } from "@/components/cube";
 import { GuestHistory, HistoryShell } from "@/components/history/history-shell";
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
-import { formatDateTime } from "@/lib/format";
+import { getText, pageTitle } from "@/i18n/server";
+import { fill } from "@/i18n/text";
 import { getSession } from "@/lib/session";
 import { listSolves } from "@/services/solves.service";
 
-export const metadata: Metadata = { title: "Riwayat solusi" };
+export const generateMetadata = pageTitle((m) => m.history.solvesTitle);
 
 export default async function SolveHistoryPage() {
-  const session = await getSession();
+  const [session, { m, dateTime }] = await Promise.all([
+    getSession(),
+    getText(),
+  ]);
+  const text = m.history;
   if (!session)
     return (
       <HistoryShell path="/riwayat">
-        <GuestHistory path="/riwayat" what="solusi yang pernah kamu cari" />
+        <GuestHistory path="/riwayat" text={text.guestSolves} />
       </HistoryShell>
     );
   const solves = await listSolves(session.user.id);
@@ -23,13 +27,10 @@ export default async function SolveHistoryPage() {
     <HistoryShell path="/riwayat">
       {solves.length === 0 ? (
         <div className="empty">
-          <h2>Belum ada solusi tersimpan</h2>
-          <p>
-            Setelah solusi muncul, tekan Simpan ke riwayat supaya bisa kamu buka
-            lagi di sini.
-          </p>
+          <h2>{text.solvesEmpty}</h2>
+          <p>{text.solvesEmptyText}</p>
           <Button asChild>
-            <Link href="/isi-warna">Isi warna kubus</Link>
+            <Link href="/isi-warna">{m.home.fill}</Link>
           </Button>
         </div>
       ) : (
@@ -37,45 +38,47 @@ export default async function SolveHistoryPage() {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Kondisi awal</th>
-                <th>Dicari pada</th>
-                <th>Ukuran</th>
-                <th>Cara isi</th>
-                <th>Langkah</th>
+                <th>{text.start}</th>
+                <th>{text.searched}</th>
+                <th>{m.common.size}</th>
+                <th>{text.input}</th>
+                <th>{text.steps}</th>
                 <th>
-                  <span className="sr-only">Tindakan</span>
+                  <span className="sr-only">{m.common.actions}</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {solves.map((solve) => {
-                const date = formatDateTime(solve.createdAt);
+                const date = dateTime(solve.createdAt);
+                const size = `${solve.cubeSize}x${solve.cubeSize}`;
                 return (
                   <tr key={solve.id}>
                     <td>
                       <MiniCube size={solve.cubeSize} state={solve.cubeState} />
                     </td>
-                    <td data-label="Dicari pada">{date}</td>
-                    <td data-label="Ukuran">
-                      {solve.cubeSize}x{solve.cubeSize}
+                    <td data-label={text.searched}>{date}</td>
+                    <td data-label={m.common.size}>{size}</td>
+                    <td data-label={text.input}>
+                      {solve.inputMode === "camera" ? text.camera : text.manual}
                     </td>
-                    <td data-label="Cara isi">
-                      {solve.inputMode === "camera" ? "Kamera" : "Manual"}
-                    </td>
-                    <td className="num" data-label="Langkah">
+                    <td className="num" data-label={text.steps}>
                       {solve.moves.length}
                     </td>
                     <td>
                       <div className="line">
                         <Button asChild variant="outline">
-                          <Link href={`/riwayat/${solve.id}`}>Buka lagi</Link>
+                          <Link href={`/riwayat/${solve.id}`}>{text.open}</Link>
                         </Button>
                         <DeleteButton
                           url={`/api/solves/${solve.id}`}
-                          label={`Hapus solusi ${date}`}
-                          title="Hapus solusi ini dari riwayat?"
-                          description={`Solusi ${solve.cubeSize}x${solve.cubeSize} dari ${date} tidak bisa dikembalikan.`}
-                          done="Solusi dihapus"
+                          label={fill(text.removeSolve, { date })}
+                          title={text.removeSolveTitle}
+                          description={fill(text.removeSolveText, {
+                            size,
+                            date,
+                          })}
+                          done={text.solveRemoved}
                         />
                       </div>
                     </td>

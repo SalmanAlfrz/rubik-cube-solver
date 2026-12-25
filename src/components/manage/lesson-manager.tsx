@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { Switch } from "@/components/ui/switch";
 import { MASKS } from "@/lib/cube";
-import { capitalize } from "@/lib/format";
+import { useText } from "@/i18n/client";
+import { lessonProblemText } from "@/i18n/cube-text";
+import { fill } from "@/i18n/text";
 import { parseLesson } from "@/lib/lesson-content";
 import { sendJson } from "@/lib/send";
 import { slugify } from "@/lib/slug";
@@ -18,39 +20,41 @@ import { FormDialog } from "./form-dialog";
 import { ManageShell } from "./manage-shell";
 
 export function LessonManager({ lessons }: { lessons: ManagedLesson[] }) {
+  const { m, count } = useText();
+  const { manage: text, field } = m;
   return (
     <ManageShell
-      title="Kelola materi"
+      title={text.lessonsTitle}
       path="/kelola/materi"
       action={<LessonForm nextOrder={(lessons.at(-1)?.orderIndex ?? 0) + 1} />}
     >
       {lessons.length === 0 ? (
         <div className="empty">
-          <h2>Belum ada materi</h2>
-          <p>Tekan Tambah materi untuk menulis yang pertama.</p>
+          <h2>{m.lessons.empty}</h2>
+          <p>{text.lessonsEmpty}</p>
         </div>
       ) : (
         <div className="scroll-x as-cards with-number">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Urutan</th>
-                <th>Judul</th>
-                <th>Tingkat</th>
-                <th>Waktu baca</th>
-                <th>Tayang</th>
+                <th>{field.orderIndex}</th>
+                <th>{field.title}</th>
+                <th>{field.level}</th>
+                <th>{text.readingTime}</th>
+                <th>{text.published}</th>
                 <th>
-                  <span className="sr-only">Tindakan</span>
+                  <span className="sr-only">{m.common.actions}</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {lessons.map((lesson) => (
                 <tr key={lesson.id}>
-                  <td className="num" data-label="Urutan">
+                  <td className="num" data-label={field.orderIndex}>
                     {lesson.orderIndex}
                   </td>
-                  <td data-label="Judul">
+                  <td data-label={field.title}>
                     <Link
                       href={`/belajar/${lesson.slug}`}
                       className="font-semibold"
@@ -59,11 +63,13 @@ export function LessonManager({ lessons }: { lessons: ManagedLesson[] }) {
                     </Link>
                     <div className="dim fine">{lesson.summary}</div>
                   </td>
-                  <td data-label="Tingkat">{capitalize(lesson.level)}</td>
-                  <td data-label="Waktu baca">
-                    {lesson.estimatedMinutes} menit
+                  <td data-label={field.level}>
+                    {m.lessons.level[lesson.level]}
                   </td>
-                  <td data-label="Tayang">
+                  <td data-label={text.readingTime}>
+                    {count(m.common.minutes, lesson.estimatedMinutes)}
+                  </td>
+                  <td data-label={text.published}>
                     <PublishSwitch lesson={lesson} />
                   </td>
                   <td>
@@ -71,10 +77,12 @@ export function LessonManager({ lessons }: { lessons: ManagedLesson[] }) {
                       <LessonForm lesson={lesson} />
                       <DeleteButton
                         url={`/api/admin/lessons/${lesson.id}`}
-                        label={`Hapus ${lesson.title}`}
-                        title={`Hapus materi "${lesson.title}"?`}
-                        description="Kemajuan pengguna untuk materi ini ikut terhapus. Kalau hanya ingin menyembunyikannya, matikan Tayang."
-                        done="Materi dihapus"
+                        label={fill(text.remove, { title: lesson.title })}
+                        title={fill(text.removeLessonTitle, {
+                          title: lesson.title,
+                        })}
+                        description={text.removeLessonText}
+                        done={text.lessonRemoved}
                       />
                     </div>
                   </td>
@@ -90,10 +98,12 @@ export function LessonManager({ lessons }: { lessons: ManagedLesson[] }) {
 
 function PublishSwitch({ lesson }: { lesson: ManagedLesson }) {
   const router = useRouter();
+  const { m } = useText();
+  const text = m.manage;
   const [pending, setPending] = useState(false);
   return (
     <Switch
-      aria-label={`Tayangkan ${lesson.title}`}
+      aria-label={fill(text.publish, { title: lesson.title })}
       checked={lesson.isPublished}
       disabled={pending}
       onCheckedChange={async (isPublished) => {
@@ -106,8 +116,10 @@ function PublishSwitch({ lesson }: { lesson: ManagedLesson }) {
         setPending(false);
         toast(
           !sent.ok
-            ? sent.message
-            : `${lesson.title} ${isPublished ? "ditayangkan" : "disembunyikan"}`,
+            ? (sent.message ?? m.common.offline)
+            : fill(isPublished ? text.shown : text.hidden, {
+                title: lesson.title,
+              }),
         );
         if (sent.ok) router.refresh();
       }}
@@ -122,6 +134,8 @@ function LessonForm({
   lesson?: ManagedLesson;
   nextOrder?: number;
 }) {
+  const { m } = useText();
+  const { manage: text, field } = m;
   const [slug, setSlug] = useState(lesson?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(lesson));
   const [content, setContent] = useState(lesson?.content ?? "");
@@ -132,18 +146,18 @@ function LessonForm({
         lesson ? (
           <Button variant="ghost">
             <Pencil className="icon" aria-hidden />
-            Ubah
+            {text.edit}
           </Button>
         ) : (
           <Button>
             <Plus className="icon" aria-hidden />
-            Tambah materi
+            {text.addLesson}
           </Button>
         )
       }
-      title={lesson ? "Ubah materi" : "Tambah materi"}
-      submitLabel="Simpan materi"
-      saved="Materi disimpan"
+      title={lesson ? text.editLesson : text.addLesson}
+      submitLabel={text.saveLesson}
+      saved={text.lessonSaved}
       url={lesson ? `/api/admin/lessons/${lesson.id}` : "/api/admin/lessons"}
       method={lesson ? "PATCH" : "POST"}
       canSave={problems.length === 0}
@@ -165,7 +179,7 @@ function LessonForm({
     >
       <div className="columns">
         <label className="field">
-          Judul
+          {field.title}
           <input
             name="title"
             required
@@ -177,35 +191,35 @@ function LessonForm({
           />
         </label>
         <label className="field">
-          Alamat halaman
+          {field.slug}
           <input
             name="slug"
             required
             maxLength={80}
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
-            title="Huruf kecil, angka, dan tanda hubung"
+            title={text.slugHelp}
             value={slug}
             onChange={(e) => {
               setSlugTouched(true);
               setSlug(e.target.value);
             }}
           />
-          <small>/belajar/{slug || "judul-materi"}</small>
+          <small>/belajar/{slug || text.slugExample}</small>
         </label>
       </div>
       <div className="columns">
         <label className="field">
-          Tingkat
+          {field.level}
           <select name="level" defaultValue={lesson?.level ?? "dasar"}>
             {LEVELS.map((level) => (
               <option key={level} value={level}>
-                {capitalize(level)}
+                {m.lessons.level[level]}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          Urutan
+          {field.orderIndex}
           <input
             name="orderIndex"
             type="number"
@@ -216,7 +230,7 @@ function LessonForm({
           />
         </label>
         <label className="field">
-          Waktu baca (menit)
+          {field.estimatedMinutes}
           <input
             name="estimatedMinutes"
             type="number"
@@ -228,7 +242,7 @@ function LessonForm({
         </label>
       </div>
       <label className="field">
-        Ringkasan
+        {field.summary}
         <input
           name="summary"
           required
@@ -238,7 +252,7 @@ function LessonForm({
       </label>
       <div className="stack gap-2">
         <label className="field">
-          Isi materi
+          {field.content}
           <textarea
             name="content"
             required
@@ -251,19 +265,18 @@ function LessonForm({
         </label>
         <div aria-live="polite">
           {problems.slice(0, 3).map((problem) => (
-            <p key={`${problem.line}-${problem.message}`} className="fine">
-              Baris {problem.line}: {problem.message}
+            <p key={`${problem.line}-${problem.key}`} className="fine">
+              {fill(text.line, {
+                line: problem.line,
+                problem: lessonProblemText(m, problem),
+              })}
             </p>
           ))}
         </div>
         <details className="fine">
-          <summary>Cara menulis judul bagian dan peragaan kubus</summary>
-          <p className="mt-2">
-            Awali baris dengan ## untuk judul bagian dan - untuk daftar. Apit
-            kata dengan **dua bintang** supaya tebal. Blok ini membuat kartu
-            dengan tombol yang memperagakan gerakan di kubus 3D:
-          </p>
-          <pre className="note mt-2 overflow-x-auto">
+          <summary>{text.syntax}</summary>
+          <p className="mt-2">{text.syntaxText}</p>
+          <pre dir="ltr" className="note mt-2 overflow-x-auto">
             {`:::peraga
 judul: Garis
 pegang: z2
@@ -275,14 +288,13 @@ Penjelasan singkat di bawah judul.
 :::`}
           </pre>
           <p className="mt-2">
-            Baris pengaturan yang tidak perlu boleh dihapus. Pilihan sorot:{" "}
-            {MASKS.join(", ")}.
+            {fill(text.syntaxMasks, { masks: MASKS.join(", ") })}
           </p>
         </details>
       </div>
       <label className="line font-medium">
         <Switch name="isPublished" defaultChecked={lesson?.isPublished} />
-        Tayangkan ke pengguna
+        {text.publishNow}
       </label>
     </FormDialog>
   );

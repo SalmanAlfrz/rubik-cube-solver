@@ -1,3 +1,5 @@
+import { issueText } from "@/i18n/cube-text";
+import { getText } from "@/i18n/server";
 import { ApiError, readJson, withApi } from "@/lib/api";
 import { SolverBusyError, solve } from "@/services/solver.service";
 import { solveSchema } from "@/validators/solves";
@@ -9,22 +11,19 @@ export function POST(request: Request) {
     const { cubeState } = solveSchema.parse(await readJson(request));
     const result = await solve(cubeState).catch((error: unknown) => {
       if (!(error instanceof SolverBusyError)) throw error;
-      throw new ApiError(
-        503,
-        "SOLVER_BUSY",
-        "Sedang banyak kubus yang dihitung. Coba lagi sebentar lagi.",
-      );
+      throw new ApiError(503, "SOLVER_BUSY");
     });
-    if ("issues" in result)
+    if ("issues" in result) {
+      const text = await getText();
       throw new ApiError(
         422,
         "UNSOLVABLE_CUBE",
-        "Kubus ini tidak bisa diselesaikan.",
-        result.issues.map(({ title, advice }) => ({
-          field: "cubeState",
-          message: `${title}. ${advice}`,
-        })),
+        result.issues.map((issue) => {
+          const { title, advice } = issueText(text, issue);
+          return { field: "cubeState", message: `${title}. ${advice}` };
+        }),
       );
+    }
     return Response.json({ data: result.solution });
   });
 }

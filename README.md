@@ -1,13 +1,14 @@
 # Rubik Cube Solver
 
-Aplikasi web untuk menyelesaikan kubus Rubik, belajar caranya, dan mencoba pola.
+Aplikasi web untuk menyelesaikan rubik, belajar caranya, dan mencoba pola.
 
-- **Solver** untuk 2x2, 3x3, 4x4, dan 5x5. Isi warna dengan mengetuk stiker atau lewat kamera, lalu ikuti langkahnya di kubus 3D.
+- **Solver** untuk 2x2, 3x3, 4x4, dan 5x5. Isi warna dengan mengetuk stiker atau lewat kamera, lalu ikuti langkahnya di rubik 3D.
 - **Belajar**: materi bertahap dengan peraga 3D. Progres tersimpan untuk pengguna yang masuk.
 - **Pola**: galeri pola beserta cara membuatnya.
 - **Timer**: latihan kecepatan dengan acakan otomatis, grafik, dan rekor.
 - **Riwayat**: solusi dan waktu yang disimpan di akun.
 - **Kelola**: admin menambah dan mengubah materi serta pola.
+- **21 bahasa**: bahasa Indonesia dan 20 bahasa lain, dipilih lewat ikon bola dunia di kanan atas.
 
 Semua fitur bisa dipakai tanpa akun. Akun hanya untuk menyimpan.
 
@@ -63,7 +64,7 @@ Tes memakai server PostgreSQL sementara, bukan database aplikasi. Tes browser pe
 
 ## Isi proyek
 
-Mulai dari [docs/architecture.md](docs/architecture.md) untuk susunan kode dan cara kerja solver, dan [docs/backend.md](docs/backend.md) untuk daftar endpoint. Aplikasi ini dibangun di atas starter ngodingpakeai; lihat [LICENSE](LICENSE) dan [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Mulai dari [docs/architecture.md](docs/architecture.md) untuk susunan kode, cara kerja solver, dan cara menambah bahasa, dan [docs/backend.md](docs/backend.md) untuk daftar endpoint. Aplikasi ini dibangun di atas starter ngodingpakeai; lihat [LICENSE](LICENSE) dan [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Kalau ada masalah
 

@@ -9,19 +9,17 @@ import {
   usePlayer,
 } from "@/components/cube";
 import { Button } from "@/components/ui/button";
-import {
-  describeMove,
-  invertMoves,
-  solvedState,
-  splitMoves,
-  stateAfter,
-} from "@/lib/cube";
-import { capitalize } from "@/lib/format";
+import { invertMoves, solvedState, splitMoves, stateAfter } from "@/lib/cube";
+import { useText } from "@/i18n/client";
+import { moveText } from "@/i18n/cube-text";
+import { fill } from "@/i18n/text";
 import type { Pattern } from "@/lib/types";
 
 type Mode = "show" | "make" | "undo";
 
 export function PatternPlayer({ pattern }: { pattern: Pattern }) {
+  const { m } = useText();
+  const text = m.patterns;
   const { cubeSize: size, algorithm } = pattern;
   const [{ mode, id }, setRun] = useState<{ mode: Mode; id: number }>({
     mode: "show",
@@ -57,34 +55,41 @@ export function PatternPlayer({ pattern }: { pattern: Pattern }) {
           onTurnEnd={player.settle}
           arrow={finished ? null : player.moves[current]}
           tools
-          label={`Pola ${pattern.name} di kubus 3D. Geser untuk memutar.`}
+          label={fill(text.stage, { name: pattern.name })}
         />
         <PlayerControls player={player} />
       </div>
       <div className="stack gap-6">
         <dl className="facts">
-          <dt>Kategori</dt>
-          <dd>{capitalize(pattern.category)}</dd>
-          <dt>Kesulitan</dt>
-          <dd>{capitalize(pattern.difficulty)}</dd>
-          <dt>Ukuran</dt>
-          <dd>
-            {size}x{size}
-          </dd>
-          <dt>Gerakan</dt>
-          <dd>{moves.length}</dd>
+          <div>
+            <dt>{text.category}</dt>
+            <dd>{text.categories[pattern.category]}</dd>
+          </div>
+          <div>
+            <dt>{text.difficulty}</dt>
+            <dd>{text.difficulties[pattern.difficulty]}</dd>
+          </div>
+          <div>
+            <dt>{m.common.size}</dt>
+            <dd>
+              {size}x{size}
+            </dd>
+          </div>
+          <div>
+            <dt>{text.movesLabel}</dt>
+            <dd>{moves.length}</dd>
+          </div>
         </dl>
         <div className="stack gap-2.5">
-          <h2 className="h-small">
-            {undo ? "Langkah mengembalikannya" : "Langkah membuatnya"}
-          </h2>
+          <h2 className="h-small">{undo ? text.undoSteps : text.makeSteps}</h2>
           <MoveTiles player={player} />
           <p aria-live="polite" className="move-note">
             {finished
               ? undo
-                ? "Kubus kembali selesai."
-                : "Pola selesai."
-              : describeMove(
+                ? text.undone
+                : text.made
+              : moveText(
+                  m,
                   player.moves[current],
                   size,
                   player.colors[current],
@@ -94,16 +99,13 @@ export function PatternPlayer({ pattern }: { pattern: Pattern }) {
         <div className="line fills">
           <Button size="lg" onClick={() => start("make")}>
             <Play className="icon icon-solid" aria-hidden />
-            Peragakan
+            {text.show}
           </Button>
           <Button size="lg" variant="outline" onClick={() => start("undo")}>
-            Kembalikan ke kubus selesai
+            {text.undo}
           </Button>
         </div>
-        <p className="note">
-          Pegang kubus selesai dengan hijau di depan dan putih di atas sebelum
-          mulai.
-        </p>
+        <p className="note">{text.hold}</p>
       </div>
     </div>
   );

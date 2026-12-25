@@ -106,6 +106,34 @@
   --tab-bar: 0px;
 }
 
+/* Rubik covers Latin, Cyrillic and Arabic. The letters it does not have come from
+   the device. Vietnamese skips Rubik, or half of its accented letters would come
+   from another typeface in the middle of a word. */
+:lang(vi) {
+  --type:
+    "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", system-ui, sans-serif;
+}
+:lang(hi) {
+  --type:
+    var(--font-rubik), "Nirmala UI", "Kohinoor Devanagari",
+    "Noto Sans Devanagari", system-ui, sans-serif;
+}
+:lang(ja) {
+  --type:
+    var(--font-rubik), "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP",
+    "Noto Sans CJK JP", Meiryo, system-ui, sans-serif;
+}
+:lang(ko) {
+  --type:
+    var(--font-rubik), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
+    "Noto Sans CJK KR", system-ui, sans-serif;
+}
+:lang(zh) {
+  --type:
+    var(--font-rubik), "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+
 /* Phones: slightly smaller type and corners, and room for the tab bar */
 @media (max-width: 800px) {
   :root {

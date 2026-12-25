@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { AccountMenu } from "@/components/account-menu";
+import { LanguageMenu } from "@/components/language-menu";
 import { SiteNav } from "@/components/site-nav";
 import { siteConfig } from "@/config/site";
+import { getText } from "@/i18n/server";
 import { getSession, hasPermission } from "@/lib/session";
 
 export async function SiteHeader() {
-  const session = await getSession();
+  const [session, { m }] = await Promise.all([getSession(), getText()]);
   const canManage = session
     ? await hasPermission(session.user.id, { lessons: ["manage"] })
     : false;
@@ -32,11 +34,12 @@ export async function SiteHeader() {
         </Link>
         <SiteNav />
         <div className="account">
-          {canManage && <Link href="/kelola/materi">Kelola</Link>}
+          <LanguageMenu />
+          {canManage && <Link href="/kelola/materi">{m.nav.manage}</Link>}
           {session ? (
             <AccountMenu name={session.user.name} />
           ) : (
-            <Link href="/masuk">Masuk</Link>
+            <Link href="/masuk">{m.account.signIn}</Link>
           )}
         </div>
       </div>

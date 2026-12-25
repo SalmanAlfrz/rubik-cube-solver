@@ -1,18 +1,70 @@
 import "server-only";
-import { ZodError } from "zod";
+import { ZodError, type core } from "zod";
+import { lessonProblemText } from "@/i18n/cube-text";
+import { getText } from "@/i18n/server";
+import { fill, type Messages } from "@/i18n/text";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
+import type { LessonProblem } from "@/lib/lesson-content";
 import type { Permissions } from "@/lib/permissions";
 
+type Detail = { field: string; message: string };
+
+/** The message for each code is in `error` in src/i18n/messages. */
 export class ApiError extends Error {
   constructor(
     public status: number,
-    public code: string,
-    message: string,
-    public details?: { field: string; message: string }[],
+    public code: keyof Messages["error"],
+    public details?: Detail[],
   ) {
-    super(message);
+    super(code);
   }
+}
+
+/** Why a value was refused, in the reader's language. */
+function explain(m: Messages, issue: core.$ZodIssue): string {
+  const reasons: Record<string, string> = m.invalid;
+  const fields: Record<string, string> = m.field;
+  const field = String(issue.path[0] ?? "");
+  const { move, problem } = ("params" in issue ? (issue.params ?? {}) : {}) as {
+    move?: string;
+    problem?: LessonProblem;
+  };
+  return fill(reasons[issue.message] ?? m.invalid.data, {
+    field: fields[field] ?? field,
+    n: String(
+      ("maximum" in issue && issue.maximum) ||
+        ("minimum" in issue && issue.minimum) ||
+        "",
+    ),
+    ...(move && { move }),
+    ...(problem && {
+      line: problem.line,
+      problem: lessonProblemText(m, problem),
+    }),
+  });
+}
+
+/** The answer for a request that failed. */
+async function failure(error: ApiError | ZodError | null) {
+  const { m } = await getText();
+  const code =
+    error instanceof ApiError
+      ? error.code
+      : error
+        ? "VALIDATION_ERROR"
+        : "INTERNAL_ERROR";
+  const details =
+    error instanceof ZodError
+      ? error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: explain(m, issue),
+        }))
+      : error?.details;
+  return Response.json(
+    { error: { code, message: m.error[code], details } },
+    { status: error instanceof ApiError ? error.status : error ? 422 : 500 },
+  );
 }
 
 type Session = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
@@ -35,55 +87,18 @@ export async function withApi(
         request.headers.get("origin") !== new URL(env.BETTER_AUTH_URL).origin ||
         request.headers.get("sec-fetch-site") === "cross-site"
       )
-        throw new ApiError(
-          403,
-          "FORBIDDEN_ORIGIN",
-          "Permintaan ini harus dikirim dari alamat aplikasinya.",
-        );
+        throw new ApiError(403, "FORBIDDEN_ORIGIN");
     }
     response = await handler(session);
   } catch (error) {
-    if (error instanceof ApiError) {
-      response = Response.json(
-        {
-          error: {
-            code: error.code,
-            message: error.message,
-            details: error.details,
-          },
-        },
-        { status: error.status },
-      );
-    } else if (error instanceof ZodError) {
-      response = Response.json(
-        {
-          error: {
-            code: "VALIDATION_ERROR",
-            message: "Periksa lagi isiannya.",
-            details: error.issues.map((issue) => ({
-              field: issue.path.join("."),
-              message: issue.message,
-            })),
-          },
-        },
-        { status: 422 },
-      );
-    } else {
-      // Do not return database errors, connection strings, or private values to clients.
+    const expected = error instanceof ApiError || error instanceof ZodError;
+    // Do not return database errors, connection strings, or private values to clients.
+    if (!expected)
       console.error(
         "Unexpected API failure:",
         error instanceof Error ? error.name : "UnknownError",
       );
-      response = Response.json(
-        {
-          error: {
-            code: "INTERNAL_ERROR",
-            message: "Ada yang salah di server. Coba lagi sebentar lagi.",
-          },
-        },
-        { status: 500 },
-      );
-    }
+    response = await failure(expected ? error : null);
   }
   response.headers.set("Cache-Control", "private, no-store");
   return response;
@@ -95,8 +110,7 @@ export function withApiSession(
   handler: (session: Session) => Promise<Response>,
 ) {
   return withApi(request, (session) => {
-    if (!session)
-      throw new ApiError(401, "UNAUTHORIZED", "Masuk dulu untuk melanjutkan.");
+    if (!session) throw new ApiError(401, "UNAUTHORIZED");
     return handler(session);
   });
 }
@@ -112,12 +126,7 @@ export function withApiPermission(
     const { success } = await auth.api.userHasPermission({
       body: { userId: session.user.id, permissions },
     });
-    if (!success)
-      throw new ApiError(
-        403,
-        "FORBIDDEN",
-        "Akunmu tidak punya izin untuk ini.",
-      );
+    if (!success) throw new ApiError(403, "FORBIDDEN");
     return handler(session);
   });
 }
@@ -129,18 +138,10 @@ export async function readJson(request: Request): Promise<unknown> {
     .trim()
     .toLowerCase();
   if (contentType !== "application/json")
-    throw new ApiError(
-      415,
-      "UNSUPPORTED_MEDIA_TYPE",
-      "Kirim isi permintaan sebagai application/json.",
-    );
+    throw new ApiError(415, "INVALID_JSON");
   try {
     return await request.json();
   } catch {
-    throw new ApiError(
-      400,
-      "INVALID_JSON",
-      "Isi permintaan bukan JSON yang benar.",
-    );
+    throw new ApiError(400, "INVALID_JSON");
   }
 }

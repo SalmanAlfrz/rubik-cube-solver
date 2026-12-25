@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useText } from "@/i18n/client";
 import { sendJson } from "@/lib/send";
 
 /** A dialog with one form that saves through the API. */
@@ -43,6 +44,7 @@ export function FormDialog({
   const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState("");
   const router = useRouter();
+  const { m } = useText();
   return (
     <Dialog
       open={open}
@@ -64,7 +66,7 @@ export function FormDialog({
             setPending(true);
             const sent = await sendJson(url, method, body);
             setPending(false);
-            if (!sent.ok) return setProblem(sent.message);
+            if (!sent.ok) return setProblem(sent.message ?? m.common.offline);
             setOpen(false);
             toast(saved);
             router.refresh();
@@ -74,7 +76,7 @@ export function FormDialog({
             <DialogTitle asChild>
               <h2>{title}</h2>
             </DialogTitle>
-            <DialogClose className="stage-tool" aria-label="Tutup">
+            <DialogClose className="stage-tool" aria-label={m.common.close}>
               <X className="icon" aria-hidden />
             </DialogClose>
           </div>
@@ -88,11 +90,11 @@ export function FormDialog({
           )}
           <div className="line">
             <Button type="submit" disabled={pending || !canSave}>
-              {pending ? "Menyimpan…" : submitLabel}
+              {pending ? m.manage.saving : submitLabel}
             </Button>
             <DialogClose asChild>
               <Button type="button" variant="ghost">
-                Batal
+                {m.common.cancel}
               </Button>
             </DialogClose>
           </div>

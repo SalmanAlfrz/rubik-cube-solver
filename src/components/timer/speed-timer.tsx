@@ -5,14 +5,12 @@ import Link from "next/link";
 import { History, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { CubeStage } from "@/components/cube";
+import { LinkText } from "@/components/link-text";
 import { Button } from "@/components/ui/button";
-import {
-  describeMove,
-  scramble,
-  solvedState,
-  stateAfter,
-  type Face,
-} from "@/lib/cube";
+import { useText } from "@/i18n/client";
+import { moveText } from "@/i18n/cube-text";
+import { fill } from "@/i18n/text";
+import { scramble, solvedState, stateAfter, type Face } from "@/lib/cube";
 import { formatTime } from "@/lib/format";
 import { sendJson } from "@/lib/send";
 import type { SolveTime, TimeSummary } from "@/lib/types";
@@ -20,8 +18,8 @@ import { TimeStats } from "./time-stats";
 
 type Status = "idle" | "holding" | "ready" | "running" | "done";
 const HOLD_MS = 400;
-const START_HINT =
-  "Tahan spasi atau tekan lama di sini, lalu lepas untuk mulai.";
+type Hint =
+  "start" | "holdOn" | "longer" | "release" | "running" | "record" | "next";
 
 /** The block typeface draws dots as wide as digits, so CSS swaps those. */
 function Digits({ ms }: { ms: number }) {
@@ -51,10 +49,12 @@ export function SpeedTimer({
   initial: TimeSummary;
   signedIn: boolean;
 }) {
+  const { m } = useText();
+  const text = m.timer;
   const [moves, setMoves] = useState(firstScramble);
   const [summary, setSummary] = useState(initial);
   const [status, setStatus] = useState<Status>("idle");
-  const [hint, setHint] = useState(START_HINT);
+  const [hint, setHint] = useState<Hint>("start");
   const [startedAt, setStartedAt] = useState(0);
   const [shownMs, setShownMs] = useState(0);
   const running = status === "running";
@@ -64,7 +64,7 @@ export function SpeedTimer({
     if (status !== "holding") return;
     const timer = setTimeout(() => {
       setStatus("ready");
-      setHint("Lepas untuk mulai");
+      setHint("release");
     }, HOLD_MS);
     return () => clearTimeout(timer);
   }, [status]);
@@ -78,17 +78,17 @@ export function SpeedTimer({
     if (status !== "idle" && status !== "done") return;
     setStatus("holding");
     setShownMs(0);
-    setHint("Tahan sebentar…");
+    setHint("holdOn");
   }
 
   function release() {
     if (status === "holding") {
       setStatus("idle");
-      setHint("Tahan sedikit lebih lama, lalu lepas.");
+      setHint("longer");
     } else if (status === "ready") {
       setStartedAt(performance.now());
       setStatus("running");
-      setHint("Tekan apa saja untuk berhenti");
+      setHint("running");
     }
   }
 
@@ -99,11 +99,14 @@ export function SpeedTimer({
     });
     if (!sent.ok)
       toast(
-        `Waktu ${formatTime(durationMs)} belum tersimpan. ${sent.message}`,
+        fill(text.unsaved, {
+          time: formatTime(durationMs),
+          reason: sent.message ?? m.common.offline,
+        }),
         {
           duration: 15000,
           action: {
-            label: "Simpan lagi",
+            label: text.saveAgain,
             onClick: () => save(durationMs, usedScramble),
           },
         },
@@ -116,11 +119,7 @@ export function SpeedTimer({
     const record = summary.bestMs !== null && durationMs < summary.bestMs;
     setShownMs(durationMs);
     setStatus("done");
-    setHint(
-      record
-        ? "Waktu terbaikmu sejauh ini. Tahan lagi untuk percobaan berikutnya."
-        : "Tahan lagi untuk percobaan berikutnya.",
-    );
+    setHint(record ? "record" : "next");
     setSummary({
       count: summary.count + 1,
       bestMs: Math.min(durationMs, summary.bestMs ?? Infinity),
@@ -180,18 +179,18 @@ export function SpeedTimer({
     <div className="wrap">
       <div className="page-title when-idle">
         <div>
-          <h1>Timer</h1>
+          <h1>{text.title}</h1>
         </div>
         <Button asChild variant="outline">
           <Link href="/riwayat/waktu">
             <History className="icon" aria-hidden />
-            Riwayat waktu
+            {m.history.timesTitle}
           </Link>
         </Button>
       </div>
       <div className="when-idle stack mb-5 gap-2.5">
         <div className="line apart is-tight">
-          <h2 className="h-small">Acak kubusmu dengan urutan ini</h2>
+          <h2 className="h-small">{text.scramble}</h2>
           <Button
             variant="ghost"
             onClick={(e) => {
@@ -202,7 +201,7 @@ export function SpeedTimer({
             }}
           >
             <RotateCcw className="icon" aria-hidden />
-            Acakan lain
+            {text.newScramble}
           </Button>
         </div>
         <ol className="tiles">
@@ -211,23 +210,20 @@ export function SpeedTimer({
               <span
                 className="tile"
                 data-color={move[0]}
-                title={describeMove(move, 3, move[0] as Face)}
+                title={moveText(m, move, 3, move[0] as Face)}
               >
                 {move}
               </span>
             </li>
           ))}
         </ol>
-        <p className="fine dim">
-          Mulai dari kubus selesai, hijau di depan dan putih di atas. Kubus 3D
-          menunjukkan hasil acakan yang benar.
-        </p>
+        <p className="fine dim">{text.scrambleHelp}</p>
       </div>
       <div className="arena">
         <CubeStage
           size={3}
           state={running ? solvedState(3) : scrambled}
-          label="Kubus 3D hasil acakan. Geser untuk memutar."
+          label={text.stage}
           className={running ? "when-idle" : undefined}
         />
         <button
@@ -250,16 +246,14 @@ export function SpeedTimer({
               <Digits ms={shownMs} />
             )}
           </b>
-          <span aria-live="polite">{hint}</span>
+          <span aria-live="polite">{text[hint]}</span>
         </button>
       </div>
       <div className="when-idle mt-7">
         <TimeStats summary={summary} showLast />
         {!signedIn && (
           <p className="note mt-3.5">
-            Waktumu hilang saat halaman ditutup.{" "}
-            <Link href="/masuk?kembali=/timer">Masuk</Link> supaya tersimpan di
-            riwayat.
+            <LinkText text={text.guest} href="/masuk?kembali=/timer" />
           </p>
         )}
       </div>

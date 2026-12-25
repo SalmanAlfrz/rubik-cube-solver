@@ -53,7 +53,8 @@ export type SceneProps = {
   /** Move whose direction is drawn on the cube while nothing turns. */
   arrow?: string | null;
   unfolded?: boolean;
-  letters?: boolean;
+  /** The letter for each color; left out while letters are off. */
+  letters?: Record<Face, string>;
   active?: number;
   wrong?: ReadonlySet<number>;
   onPick?: (sticker: number) => void;
@@ -135,7 +136,7 @@ function drawTexture(
 }
 
 /** Letter, hatch, and shadow pictures. Letters wait for the page font. */
-function useTextures() {
+function useTextures(written?: Record<Face, string>) {
   const [fontReady, setFontReady] = useState(false);
   useEffect(() => {
     let mounted = true;
@@ -144,14 +145,15 @@ function useTextures() {
       mounted = false;
     };
   }, []);
-  const textures = useMemo(() => {
+  const letters = useMemo(() => {
+    if (!written) return null;
     const family =
       (fontReady &&
         getComputedStyle(document.documentElement).getPropertyValue(
           "--font-rubik",
         )) ||
       "system-ui, sans-serif";
-    const letters = Object.fromEntries(
+    return Object.fromEntries(
       FACES.map((face) => [
         face,
         drawTexture((c, size) => {
@@ -159,10 +161,12 @@ function useTextures() {
           c.textAlign = "center";
           c.textBaseline = "middle";
           c.fillStyle = COLORS[face].ink;
-          c.fillText(COLORS[face].letter, size / 2, size * 0.54);
+          c.fillText(written[face], size / 2, size * 0.54);
         }),
       ]),
     ) as Record<Face, THREE.CanvasTexture>;
+  }, [fontReady, written]);
+  const pictures = useMemo(() => {
     const hatch = drawTexture((c, size) => {
       c.beginPath();
       c.roundRect(0, 0, size, size, size * 0.14);
@@ -191,25 +195,23 @@ function useTextures() {
       c.fillStyle = fill;
       c.fillRect(0, 0, size, size);
     });
-    return { letters, hatch, shadow };
-  }, [fontReady]);
+    return { hatch, shadow };
+  }, []);
   useEffect(
-    () => () => {
-      [
-        ...Object.values(textures.letters),
-        textures.hatch,
-        textures.shadow,
-      ].forEach((texture) => texture.dispose());
-    },
-    [textures],
+    () => () => Object.values(letters ?? {}).forEach((t) => t.dispose()),
+    [letters],
   );
-  return textures;
+  useEffect(
+    () => () => Object.values(pictures).forEach((t) => t.dispose()),
+    [pictures],
+  );
+  return { ...pictures, letters };
 }
 
 type Shared = {
   parts: ReturnType<typeof useParts>;
   textures: ReturnType<typeof useTextures>;
-} & Pick<SceneProps, "state" | "letters" | "active" | "wrong" | "onPick">;
+} & Pick<SceneProps, "state" | "active" | "wrong" | "onPick">;
 
 function Sticker({
   index,
@@ -222,7 +224,7 @@ function Sticker({
   quaternion?: THREE.Quaternion;
   shared: Shared;
 }) {
-  const { parts, textures, state, letters, active, wrong, onPick } = shared;
+  const { parts, textures, state, active, wrong, onPick } = shared;
   const color = state[index];
   const known = isFace(color);
   const isWrong = wrong?.has(index) ?? false;
@@ -255,7 +257,7 @@ function Sticker({
           />
         </mesh>
       )}
-      {letters && known && (
+      {textures.letters && known && (
         <mesh geometry={parts.plane} position-z={0.003}>
           <meshBasicMaterial
             map={textures.letters[color]}
@@ -546,7 +548,7 @@ export function CubeScene({
 }) {
   const { size: n, state, turn, arrow, unfolded = false } = props;
   const parts = useParts(n);
-  const textures = useTextures();
+  const textures = useTextures(props.letters);
   const invalidate = useThree((s) => s.invalidate);
   const body = useRef<THREE.Group>(null);
   const middle = useRef<THREE.Group>(null);
@@ -624,7 +626,6 @@ export function CubeScene({
     parts,
     textures,
     state,
-    letters: props.letters,
     active: props.active,
     wrong: props.wrong,
     onPick: props.onPick,

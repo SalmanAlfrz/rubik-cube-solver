@@ -10,7 +10,7 @@ export function PUT(request: Request, context: Context) {
     const slug = slugSchema.parse((await context.params).slug);
     const { status } = progressSchema.parse(await readJson(request));
     if (!(await setProgress(session.user.id, slug, status)))
-      throw new ApiError(404, "NOT_FOUND", "Materi tidak ditemukan.");
+      throw new ApiError(404, "NOT_FOUND");
     return Response.json({ data: { slug, status } });
   });
 }

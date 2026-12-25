@@ -105,7 +105,7 @@ test("copying mistakes are caught and pointed at", () => {
           return color !== undefined && color === other(j, side);
         });
       assert.equal(issues.length === 0, possible, `${n}x${n} ${i} ${j}`);
-      if (/tertukar$/.test(issues[0]?.title ?? "")) {
+      if (issues[0]?.kind === "stickers") {
         const [a, b] = issues[0].stickers;
         const fixed = swap(swapped, a, b);
         if (checkCube(fixed).length) wrongPlace++;
@@ -119,9 +119,7 @@ test("copying mistakes are caught and pointed at", () => {
 });
 
 test("empty stickers and unknown sizes are explained", () => {
-  assert.match(
-    checkCube(EMPTY + solvedState(3).slice(1))[0].title,
-    /1 stiker kosong/,
-  );
-  assert.match(checkCube("UUU")[0].title, /Ukuran/);
+  const [empty] = checkCube(EMPTY + solvedState(3).slice(1));
+  assert.deepEqual([empty.kind, empty.each], ["empty", 1]);
+  assert.equal(checkCube("UUU")[0].kind, "size");
 });

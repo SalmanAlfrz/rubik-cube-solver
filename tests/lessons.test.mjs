@@ -36,8 +36,14 @@ test("a broken lesson says which line is wrong", () => {
     "Halo\n\n:::peraga\nsorot: hidung\ngerakan: R Q\n:::\n\n:::gambar\n:::\n\n:::peraga\nulang: 99",
   );
   assert.deepEqual(
-    problems.map((p) => p.line),
-    [4, 5, 8, 11, 12],
+    problems.map(({ line, key, value }) => [line, key, value]),
+    [
+      [4, "mask", "hidung"],
+      [5, "move", "Q"],
+      [8, "block", "gambar"],
+      [11, "unclosed", "peraga"],
+      [12, "repeat", undefined],
+    ],
   );
 });
 

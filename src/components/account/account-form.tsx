@@ -3,23 +3,27 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useText } from "@/i18n/client";
+import { fill } from "@/i18n/text";
 import { authClient } from "@/lib/auth-client";
 
 const MIN_PASSWORD = 8;
 
-const MESSAGES: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "Email atau kata sandinya tidak cocok.",
-  INVALID_EMAIL: "Alamat emailnya belum benar. Periksa lagi ejaannya.",
-  USER_ALREADY_EXISTS: "Email ini sudah punya akun. Masuk saja.",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-    "Email ini sudah punya akun. Masuk saja, atau pakai email lain.",
-  PASSWORD_TOO_SHORT: `Kata sandi minimal ${MIN_PASSWORD} karakter.`,
-  PASSWORD_TOO_LONG: "Kata sandi paling panjang 128 karakter.",
-};
-const FALLBACK =
-  "Server belum bisa dihubungi. Periksa koneksimu, lalu coba lagi.";
+const MAX_PASSWORD = 128;
 
-type Problem = { message: string; fields: string[] };
+/** The text for each answer of the sign-in service that people can act on. */
+const REASONS = {
+  INVALID_EMAIL_OR_PASSWORD: "wrong",
+  INVALID_EMAIL: "badEmail",
+  USER_ALREADY_EXISTS: "exists",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "exists",
+  PASSWORD_TOO_SHORT: "short",
+  PASSWORD_TOO_LONG: "long",
+} as const;
+type Reason =
+  (typeof REASONS)[keyof typeof REASONS] | "incomplete" | "tooMany" | "offline";
+
+type Problem = { reason: Reason; fields: string[] };
 
 function check(form: HTMLFormElement, creating: boolean): Problem | null {
   const inputs = [...form.elements].filter(
@@ -28,18 +32,15 @@ function check(form: HTMLFormElement, creating: boolean): Problem | null {
   const empty = inputs.filter((input) => !input.value.trim());
   if (empty.length)
     return {
-      message: "Masih ada isian yang kosong.",
+      reason: "incomplete",
       fields: empty.map((input) => input.name),
     };
   const email = inputs.find((input) => input.name === "email");
   if (email && !email.validity.valid)
-    return { message: MESSAGES.INVALID_EMAIL, fields: ["email"] };
+    return { reason: "badEmail", fields: ["email"] };
   const password = inputs.find((input) => input.name === "password");
   if (creating && password && password.value.length < MIN_PASSWORD)
-    return {
-      message: `Kata sandi baru ${password.value.length} karakter, minimal ${MIN_PASSWORD}.`,
-      fields: ["password"],
-    };
+    return { reason: "short", fields: ["password"] };
   return null;
 }
 
@@ -52,6 +53,8 @@ export function AccountForm({
 }) {
   const creating = mode === "sign-up";
   const router = useRouter();
+  const { m } = useText();
+  const text = m.account;
   const [problem, setProblem] = useState<Problem | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -81,10 +84,10 @@ export function AccountForm({
       if (error) {
         setPending(false);
         setProblem({
-          message:
+          reason:
             error.status === 429
-              ? "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi."
-              : (MESSAGES[error.code ?? ""] ?? FALLBACK),
+              ? "tooMany"
+              : (REASONS[error.code as keyof typeof REASONS] ?? "offline"),
           fields: [],
         });
         return;
@@ -93,7 +96,7 @@ export function AccountForm({
       router.refresh();
     } catch {
       setPending(false);
-      setProblem({ message: FALLBACK, fields: [] });
+      setProblem({ reason: "offline", fields: [] });
     }
   }
 
@@ -103,7 +106,7 @@ export function AccountForm({
     <form method="post" noValidate onSubmit={submit}>
       {creating && (
         <label className="field">
-          Nama
+          {text.name}
           <input
             name="name"
             autoComplete="name"
@@ -113,7 +116,7 @@ export function AccountForm({
         </label>
       )}
       <label className="field">
-        Email
+        {text.email}
         <input
           type="email"
           name="email"
@@ -122,31 +125,39 @@ export function AccountForm({
         />
       </label>
       <label className="field">
-        Kata sandi
+        {text.password}
         <input
           type="password"
           name="password"
           autoComplete={creating ? "new-password" : "current-password"}
-          maxLength={128}
+          maxLength={MAX_PASSWORD}
           aria-invalid={invalid("password")}
         />
-        {creating && <small>Minimal {MIN_PASSWORD} karakter</small>}
+        {creating && (
+          <small>{fill(text.passwordHelp, { n: MIN_PASSWORD })}</small>
+        )}
       </label>
       {problem && (
         <div className="warning" role="alert">
           <div>
-            <strong>{problem.message}</strong>
+            <strong>
+              {problem.reason === "offline"
+                ? m.common.offline
+                : fill(text[problem.reason], {
+                    n: problem.reason === "long" ? MAX_PASSWORD : MIN_PASSWORD,
+                  })}
+            </strong>
           </div>
         </div>
       )}
       <Button size="lg" type="submit" disabled={pending}>
         {creating
           ? pending
-            ? "Membuat akun…"
-            : "Buat akun"
+            ? text.creating
+            : text.signUp
           : pending
-            ? "Memeriksa…"
-            : "Masuk"}
+            ? text.checking
+            : text.signIn}
       </Button>
     </form>
   );

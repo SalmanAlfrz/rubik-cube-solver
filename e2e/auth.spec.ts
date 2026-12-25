@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { origin, password, postAuth, submitAuth } from "./helpers";
+import {
+  open,
+  origin,
+  password,
+  postAuth,
+  reload,
+  submitAuth,
+} from "./helpers";
 
 test("sign up, stay signed in, sign out, and sign in again", async ({
   page,
@@ -11,7 +18,7 @@ test("sign up, stay signed in, sign out, and sign in again", async ({
   const email = `uji-${randomUUID()}@example.com`;
 
   // The history page explains what an account is for and leads there and back.
-  await page.goto("/riwayat");
+  await open(page, "/riwayat");
   await page.getByRole("main").getByRole("link", { name: "Buat akun" }).click();
   await expect(page).toHaveURL(/\/daftar\?kembali=/);
   await page.getByLabel("Nama").fill("Ada Pemula");
@@ -24,7 +31,7 @@ test("sign up, stay signed in, sign out, and sign in again", async ({
   await page.getByLabel("Kata sandi").fill(password);
   await submitAuth(page, "Buat akun");
   await expect(page).toHaveURL("/riwayat");
-  await page.reload();
+  await reload(page);
   await expect(
     page.getByRole("heading", { name: "Riwayat", exact: true }),
   ).toBeVisible();
@@ -38,7 +45,7 @@ test("sign up, stay signed in, sign out, and sign in again", async ({
   await page.getByRole("button", { name: "Keluar" }).click();
   await expect(page.getByRole("link", { name: "Masuk" }).first()).toBeVisible();
 
-  await page.goto("/masuk?kembali=/timer");
+  await open(page, "/masuk?kembali=/timer");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Kata sandi").fill("kata-sandi-salah");
   await submitAuth(page, "Masuk");
@@ -52,7 +59,7 @@ test("sign up, stay signed in, sign out, and sign in again", async ({
 });
 
 test("sign-in never leads to another site", async ({ page }) => {
-  await page.goto("/masuk?kembali=//untrusted.example");
+  await open(page, "/masuk?kembali=//untrusted.example");
   await expect(
     page.getByRole("main").getByRole("link", { name: /buat akun/i }),
   ).not.toHaveAttribute("href", /untrusted/);

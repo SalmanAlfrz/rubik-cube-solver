@@ -14,12 +14,7 @@ export function POST(request: Request) {
   return withApiSession(request, async (session) => {
     const input = createSolveSchema.parse(await readJson(request));
     const solve = await createSolve(session.user.id, input);
-    if (!solve)
-      throw new ApiError(
-        422,
-        "WRONG_SOLUTION",
-        "Langkah ini tidak menyelesaikan kubusnya, jadi tidak disimpan.",
-      );
+    if (!solve) throw new ApiError(422, "WRONG_SOLUTION");
     return Response.json({ data: solve }, { status: 201 });
   });
 }

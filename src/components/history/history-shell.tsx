@@ -1,33 +1,35 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { getText } from "@/i18n/server";
 
 const TABS = [
-  { href: "/riwayat", label: "Solusi" },
-  { href: "/riwayat/waktu", label: "Waktu" },
-];
+  { href: "/riwayat", name: "solves" },
+  { href: "/riwayat/waktu", name: "times" },
+] as const;
 
-export function HistoryShell({
+export async function HistoryShell({
   path,
   children,
 }: {
   path: (typeof TABS)[number]["href"];
   children: ReactNode;
 }) {
+  const text = (await getText()).m.history;
   return (
     <div className="wrap">
       <div className="page-title">
         <div>
-          <h1>Riwayat</h1>
+          <h1>{text.title}</h1>
         </div>
-        <nav className="segmented" aria-label="Jenis riwayat">
+        <nav className="segmented" aria-label={text.kinds}>
           {TABS.map((tab) => (
             <Link
               key={tab.href}
               href={tab.href}
               aria-current={tab.href === path ? "page" : undefined}
             >
-              {tab.label}
+              {text[tab.name]}
             </Link>
           ))}
         </nav>
@@ -37,20 +39,24 @@ export function HistoryShell({
   );
 }
 
-export function GuestHistory({ path, what }: { path: string; what: string }) {
+export async function GuestHistory({
+  path,
+  text,
+}: {
+  path: string;
+  text: string;
+}) {
+  const { m } = await getText();
   return (
     <div className="empty">
-      <h2>Riwayat tersimpan di akunmu</h2>
-      <p>
-        Masuk untuk menyimpan {what} dan membukanya lagi kapan saja. Tanpa akun
-        pun semua fitur lain tetap bisa dipakai.
-      </p>
+      <h2>{m.history.guest}</h2>
+      <p>{text}</p>
       <div className="line">
         <Button asChild>
-          <Link href={`/masuk?kembali=${path}`}>Masuk</Link>
+          <Link href={`/masuk?kembali=${path}`}>{m.account.signIn}</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href={`/daftar?kembali=${path}`}>Buat akun</Link>
+          <Link href={`/daftar?kembali=${path}`}>{m.account.signUp}</Link>
         </Button>
       </div>
     </div>

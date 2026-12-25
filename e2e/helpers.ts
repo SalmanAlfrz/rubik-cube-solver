@@ -7,6 +7,27 @@ export const origin = `http://localhost:${process.env.TEST_PORT || 3101}`;
 export const headers = { Origin: origin };
 export const password = "Kata-sandi-uji-123!";
 
+/** Opens a page and waits until its buttons work, however slow the machine is. */
+export async function open(page: Page, address: string) {
+  await page.goto(address);
+  await untilReady(page);
+}
+export async function reload(page: Page) {
+  await page.reload();
+  await untilReady(page);
+}
+const untilReady = (page: Page) =>
+  // React marks an element once it listens to it.
+  page.waitForFunction(() => {
+    const buttons = [...document.querySelectorAll("button")];
+    return (
+      buttons.length > 0 &&
+      buttons.every((button) =>
+        Object.keys(button).some((key) => key.startsWith("__reactProps")),
+      )
+    );
+  });
+
 /** Waits as long as the auth server asks after too many rapid attempts. */
 async function waitForLimit(headers: Record<string, string>) {
   const seconds = Number(headers["x-retry-after"] || 10);

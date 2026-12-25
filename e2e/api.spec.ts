@@ -62,10 +62,10 @@ test.describe("guests", () => {
     [list[19], list[37]] = [list[37], list[19]];
     for (const [cubeState, expected] of [
       [list.join(""), /tertukar/],
-      [`R${solved.slice(1)}`, /Merah ada 10/],
-      ["U".repeat(54), /pusat|Putih ada 54/i],
-      [solved.slice(1), /Ukuran kubus/],
-      ["", /Ukuran kubus/],
+      [`R${solved.slice(1)}`, /merah 10/],
+      ["U".repeat(54), /putih 54/],
+      [solved.slice(1), /Ukuran rubik/],
+      ["", /Ukuran rubik/],
     ] as const) {
       const response = await request.post("/api/solve", {
         headers,
@@ -86,7 +86,7 @@ test.describe("guests", () => {
   }) => {
     const lessons = (await (await request.get("/api/lessons")).json()).data;
     expect(lessons.length).toBeGreaterThanOrEqual(9);
-    expect(lessons[0]).toMatchObject({ slug: "bagian-kubus", status: null });
+    expect(lessons[0]).toMatchObject({ slug: "bagian-rubik", status: null });
     const patterns = (await (await request.get("/api/patterns")).json()).data;
     expect(patterns.length).toBeGreaterThanOrEqual(11);
     expect(patterns[0]).toMatchObject({ slug: "papan-catur", cubeSize: 3 });

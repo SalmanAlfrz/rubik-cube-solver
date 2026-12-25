@@ -1,3 +1,7 @@
+"use client";
+
+import { useText } from "@/i18n/client";
+import { fill } from "@/i18n/text";
 import { formatTime, trimmedAverage } from "@/lib/format";
 import type { TimeSummary } from "@/lib/types";
 
@@ -10,22 +14,23 @@ export function TimeStats({
   summary: TimeSummary;
   showLast?: boolean;
 }) {
+  const text = useText().m.timer;
   const times = summary.recent.map((time) => time.durationMs);
   const items: [string, string | number][] = [
     ...(showLast
-      ? [["Terakhir", show(times.at(-1) ?? null)] as [string, string]]
+      ? [[text.last, show(times.at(-1) ?? null)] as [string, string]]
       : []),
-    ["Terbaik", show(summary.bestMs)],
-    ["Rata-rata 5 terakhir", show(trimmedAverage(times, 5))],
-    ["Rata-rata 12 terakhir", show(trimmedAverage(times, 12))],
-    ["Jumlah percobaan", summary.count],
+    [text.best, show(summary.bestMs)],
+    [fill(text.average, { n: 5 }), show(trimmedAverage(times, 5))],
+    [fill(text.average, { n: 12 }), show(trimmedAverage(times, 12))],
+    [text.attempts, summary.count],
   ];
   return (
     <dl className="stats">
       {items.map(([label, value]) => (
         <div
           key={label}
-          className={label === "Terbaik" && !showLast ? "is-best" : undefined}
+          className={label === text.best && !showLast ? "is-best" : undefined}
         >
           <dt>{label}</dt>
           <dd>{value}</dd>

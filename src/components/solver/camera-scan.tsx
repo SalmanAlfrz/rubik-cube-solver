@@ -6,16 +6,10 @@ import { useRouter } from "next/navigation";
 import { Camera, Grid3x3, SwitchCamera } from "lucide-react";
 import { MiniCube } from "@/components/cube";
 import { Button } from "@/components/ui/button";
+import { useText } from "@/i18n/client";
+import { fill } from "@/i18n/text";
 import { saveDraft } from "@/lib/browser-store";
-import {
-  COLORS,
-  EMPTY,
-  FACES,
-  FACE_NAMES,
-  FILL_ORDER,
-  PALETTE,
-  type Face,
-} from "@/lib/cube";
+import { EMPTY, FACES, FILL_ORDER, PALETTE, type Face } from "@/lib/cube";
 import {
   readColor,
   sampleGrid,
@@ -23,37 +17,30 @@ import {
   type References,
   type Rgb,
 } from "@/lib/scan";
-import { colorLabel, gridSize } from "./face-grid";
+import { gridSize } from "./face-grid";
+import { StickerName } from "./sticker-name";
 
 const AIM = 0.7;
-const SHOW: Record<Face, string> = {
-  F: "Hadapkan pusat hijau ke kamera, dengan pusat putih di atas.",
-  R: "Hadapkan pusat merah ke kamera. Putih tetap di atas.",
-  B: "Hadapkan pusat biru ke kamera. Putih tetap di atas.",
-  L: "Hadapkan pusat oranye ke kamera. Putih tetap di atas.",
-  U: "Hadapkan pusat putih ke kamera, dengan pusat hijau di bawah.",
-  D: "Hadapkan pusat kuning ke kamera, dengan pusat hijau di atas.",
-};
-
 type Stage = "guide" | "blocked" | "scan";
 type Cell = { color: Face; sure: boolean; rgb: Rgb };
 
-function cameraProblem(error: unknown): string {
+/** Why the camera did not open; the texts are in `scan`. */
+function cameraProblem(error: unknown) {
   const name = error instanceof DOMException ? error.name : "";
-  if (name === "NotAllowedError" || name === "SecurityError")
-    return "Browser belum mengizinkan situs ini memakai kamera. Buka pengaturan izin di sebelah alamat situs, izinkan kamera, lalu coba lagi.";
+  if (name === "NotAllowedError" || name === "SecurityError") return "denied";
   if (name === "NotFoundError" || name === "OverconstrainedError")
-    return "Tidak ada kamera yang ditemukan di perangkat ini. Sambungkan kamera, lalu coba lagi.";
-  if (name === "NotReadableError")
-    return "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu coba lagi.";
-  return "Browser ini tidak bisa membuka kamera. Kamera hanya bekerja di alamat https atau localhost.";
+    return "missing";
+  return name === "NotReadableError" ? "busy" : "unsupported";
 }
 
 export function CameraScan() {
   const router = useRouter();
+  const { m, capitalize, sentences } = useText();
+  const text = m.scan;
   const video = useRef<HTMLVideoElement>(null);
   const [stage, setStage] = useState<Stage>("guide");
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] =
+    useState<ReturnType<typeof cameraProblem>>("unsupported");
   const [opening, setOpening] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [cameras, setCameras] = useState<string[]>([]);
@@ -172,13 +159,13 @@ export function CameraScan() {
     <div className="wrap">
       <div className="page-title">
         <div>
-          <h1>Scan dengan kamera</h1>
-          <p>Untuk kubus 3x3. Ukuran lain bisa diisi manual.</p>
+          <h1>{m.home.scan}</h1>
+          <p>{text.intro}</p>
         </div>
         <Button asChild variant="outline">
           <Link href="/isi-warna">
             <Grid3x3 className="icon" aria-hidden />
-            Isi manual saja
+            {text.manual}
           </Link>
         </Button>
       </div>
@@ -186,45 +173,34 @@ export function CameraScan() {
       {stage === "guide" && (
         <section className="two-up">
           <div className="stack gap-6">
-            <h2>Siapkan kubusmu</h2>
+            <h2>{text.prepare}</h2>
             <ol className="numbered mt-0">
               <li>
                 <div>
-                  <h3>Cari cahaya yang rata</h3>
-                  <p>
-                    Dekat jendela atau di bawah lampu putih. Lampu kuning
-                    membuat putih, kuning, dan oranye sulit dibedakan.
-                  </p>
+                  <h3>{text.light}</h3>
+                  <p>{text.lightText}</p>
                 </div>
               </li>
               <li>
                 <div>
-                  <h3>Pegang di pinggirnya</h3>
-                  <p>
-                    Jari jangan menutup stiker, dan miringkan sedikit kalau ada
-                    pantulan.
-                  </p>
+                  <h3>{text.grip}</h3>
+                  <p>{text.gripText}</p>
                 </div>
               </li>
               <li>
                 <div>
-                  <h3>Mulai dari sisi hijau</h3>
-                  <p>
-                    Pusat hijau menghadap kamera, putih di atas. Kami memandu
-                    urutan sisi berikutnya.
-                  </p>
+                  <h3>{text.begin}</h3>
+                  <p>{text.beginText}</p>
                 </div>
               </li>
             </ol>
             <div className="line">
               <Button size="lg" disabled={opening} onClick={() => open()}>
                 <Camera className="icon" aria-hidden />
-                {opening ? "Membuka kamera…" : "Nyalakan kamera"}
+                {opening ? text.opening : text.open}
               </Button>
             </div>
-            <p className="fine dim">
-              Gambar diproses di perangkatmu dan tidak disimpan.
-            </p>
+            <p className="fine dim">{text.privacy}</p>
           </div>
           <div className="stage h-[420px] max-[800px]:h-[280px]">
             <MiniCube
@@ -238,20 +214,18 @@ export function CameraScan() {
       {stage === "blocked" && (
         <div className="warning" role="alert">
           <div>
-            <strong>Kamera tidak bisa dibuka</strong>
-            <p>
-              {problem} Mengisi warna secara manual selalu bisa tanpa kamera.
-            </p>
+            <strong>{text.blocked}</strong>
+            <p>{sentences(text[problem], text.withoutCamera)}</p>
             <div className="line">
               <Button asChild>
-                <Link href="/isi-warna">Isi warna manual</Link>
+                <Link href="/isi-warna">{text.fillManually}</Link>
               </Button>
               <Button
                 variant="outline"
                 disabled={opening}
                 onClick={() => open()}
               >
-                Coba lagi
+                {m.common.retry}
               </Button>
             </div>
           </div>
@@ -267,7 +241,7 @@ export function CameraScan() {
                 data-color={f}
                 className={i < step ? "is-done" : i === step ? "is-now" : ""}
               >
-                {FACE_NAMES[f]}
+                {capitalize(m.side[f])}
               </span>
             ))}
           </div>
@@ -275,10 +249,12 @@ export function CameraScan() {
             <div className="stack">
               <div className="holding min-h-0" aria-live="polite">
                 <h2>
-                  Sisi {FACE_NAMES[face].toLowerCase()}, pusat{" "}
-                  {COLORS[face].name.toLowerCase()}
+                  {fill(m.fill.sideCenter, {
+                    side: m.side[face],
+                    color: m.color[face],
+                  })}
                 </h2>
-                <p>{SHOW[face]}</p>
+                <p>{text.show[face]}</p>
               </div>
               <div className="camera">
                 <video
@@ -286,7 +262,7 @@ export function CameraScan() {
                   autoPlay
                   muted
                   playsInline
-                  aria-label="Gambar dari kameramu"
+                  aria-label={text.video}
                   onLoadedData={() => setReady(true)}
                 />
                 <div className="aim" aria-hidden>
@@ -304,7 +280,7 @@ export function CameraScan() {
                   onClick={capture}
                 >
                   <Camera className="icon" aria-hidden />
-                  Ambil gambar sisi ini
+                  {text.capture}
                 </Button>
                 {cameras.length > 1 && (
                   <Button
@@ -313,31 +289,34 @@ export function CameraScan() {
                     onClick={switchCamera}
                   >
                     <SwitchCamera className="icon" aria-hidden />
-                    Ganti kamera
+                    {text.switch}
                   </Button>
                 )}
               </div>
             </div>
             <div className="stack">
               <div className="holding min-h-0">
-                <h2>Warna yang terbaca</h2>
+                <h2>{text.read}</h2>
                 <p aria-live="polite">
                   {!cells
-                    ? "Paskan sisi kubus di dalam kotak, lalu ambil gambarnya."
+                    ? text.aim
                     : otherSide
-                      ? `Pusat yang terlihat sepertinya ${COLORS[otherSide].name.toLowerCase()}, bukan ${COLORS[face].name.toLowerCase()}. Pastikan sisinya benar, atau ambil ulang.`
+                      ? fill(text.otherSide, {
+                          seen: m.color[otherSide],
+                          wanted: m.color[face],
+                        })
                       : doubtful
-                        ? "Stiker bergaris kurang yakin. Pilih warna yang benar untuk stiker yang disorot."
+                        ? text.doubt
                         : active !== null
-                          ? "Pilih warna yang benar untuk stiker yang disorot."
-                          : "Cocokkan dengan kubusmu. Tekan stiker mana pun yang salah untuk mengganti warnanya."}
+                          ? text.pick
+                          : text.compare}
                 </p>
               </div>
               <div className="work mt-0">
                 <div className="face scan-face" style={gridSize(3)}>
                   {Array.from({ length: 9 }, (_, i) => {
                     const cell = cells?.[i];
-                    const name = cell ? colorLabel(cell.color) : "";
+                    const name = cell ? m.color[cell.color] : "";
                     return (
                       <button
                         key={i}
@@ -345,13 +324,16 @@ export function CameraScan() {
                         className={`sticker${active === i ? " is-active" : ""}${cell && !cell.sure ? " is-wrong" : ""}`}
                         data-color={cell?.color ?? EMPTY}
                         disabled={!cell || i === 4}
-                        aria-label={`Baris ${Math.floor(i / 3) + 1} kolom ${(i % 3) + 1}, ${name || "kosong"}${cell && !cell.sure ? ", kurang yakin" : ""}`}
+                        aria-label={`${fill(m.fill.sticker, {
+                          row: Math.floor(i / 3) + 1,
+                          column: (i % 3) + 1,
+                          color: name || m.fill.empty,
+                        })}${cell && !cell.sure ? `, ${m.fill.unsure}` : ""}`}
                         onClick={() => setActive(i)}
                       >
-                        <span>
-                          {name}
-                          {cell && !cell.sure && "?"}
-                        </span>
+                        {cell && (
+                          <StickerName color={cell.color} unsure={!cell.sure} />
+                        )}
                       </button>
                     );
                   })}
@@ -359,7 +341,7 @@ export function CameraScan() {
                 <div
                   className="frame palette"
                   role="group"
-                  aria-label="Ganti warna stiker yang dipilih"
+                  aria-label={text.palette}
                 >
                   {PALETTE.map((f) => (
                     <button
@@ -369,7 +351,7 @@ export function CameraScan() {
                       disabled={active === null}
                       onClick={() => correct(f)}
                     >
-                      <span>{COLORS[f].name}</span>
+                      <span>{capitalize(m.color[f])}</span>
                     </button>
                   ))}
                 </div>
@@ -381,9 +363,7 @@ export function CameraScan() {
                   disabled={!cells || doubtful}
                   onClick={accept}
                 >
-                  {step < 5
-                    ? "Warnanya benar, lanjut"
-                    : "Warnanya benar, selesai"}
+                  {step < 5 ? text.accept : text.finish}
                 </Button>
                 {cells && (
                   <Button
@@ -394,7 +374,7 @@ export function CameraScan() {
                       setOtherSide(null);
                     }}
                   >
-                    Ambil ulang
+                    {text.again}
                   </Button>
                 )}
               </div>

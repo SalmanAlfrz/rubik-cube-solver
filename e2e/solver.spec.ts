@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { id as text } from "../src/i18n/messages/id.ts";
 import {
   COLORS,
-  FACE_NAMES,
   FILL_ORDER,
   SIZES,
   faceStart,
@@ -9,6 +9,7 @@ import {
   stateAfter,
   type Face,
 } from "../src/lib/cube/index.ts";
+import { open, reload } from "./helpers.ts";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("main").getByRole("button", { name });
@@ -32,7 +33,7 @@ async function playToEnd(page: Page) {
     .click();
   await button(page, "Maju satu langkah").click();
   await expect(
-    page.getByRole("heading", { name: "Kubusmu selesai" }),
+    page.getByRole("heading", { name: "Rubikmu selesai" }),
   ).toBeVisible();
 }
 
@@ -42,34 +43,32 @@ test("a guest copies a cube by hand and follows the steps", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const state = stateAfter(3, scramble(3));
-  await page.goto("/");
+  await open(page, "/");
   await page
     .getByRole("main")
-    .getByRole("link", { name: "Isi warna kubus" })
+    .getByRole("link", { name: "Isi warna rubik" })
     .click();
   await expect(page).toHaveURL(/\/isi-warna/);
 
   for (const [i, face] of FILL_ORDER.entries()) {
-    await expect(page.locator("#side-name")).toContainText(
-      FACE_NAMES[face].toLowerCase(),
-    );
+    await expect(page.locator("#side-name")).toContainText(text.side[face]);
     const colors = [...side(state, face)].filter((_, j) => j !== 4) as Face[];
     for (const color of colors)
       // The first side by clicking, the others with the letter keys.
       if (i === 0)
         await palette(page)
-          .getByRole("button", { name: COLORS[color].name })
+          .getByRole("button", { name: text.color[color] })
           .click();
-      else await page.keyboard.press(COLORS[color].letter);
+      else await page.keyboard.press(text.letter[color]);
     if (i < 5) await button(page, /^Lanjut ke sisi/).click();
   }
   await expect(page.getByText("6 dari 6 sisi selesai")).toBeVisible();
 
   // A refresh keeps the work.
-  await page.reload();
+  await reload(page);
   await expect(page.getByText("6 dari 6 sisi selesai")).toBeVisible();
   await button(page, "Selesaikan").click();
-  await expect(page).toHaveURL(`/solusi?kubus=${state}`, SOLVING);
+  await expect(page).toHaveURL(`/solusi?rubik=${state}`, SOLVING);
   await playToEnd(page);
   await expect(
     page.getByRole("link", { name: "Masuk untuk menyimpan" }),
@@ -78,21 +77,21 @@ test("a guest copies a cube by hand and follows the steps", async ({
 });
 
 test("a wrong sticker is explained instead of solved", async ({ page }) => {
-  await page.goto("/isi-warna");
+  await open(page, "/isi-warna");
   await button(page, "Selesaikan").click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "belum lengkap",
   );
-  await button(page, "Isi dengan kubus acak").click();
+  await button(page, "Isi dengan rubik acak").click();
   await expect(page.getByText("6 dari 6 sisi selesai")).toBeVisible();
   const sticker = button(page, /^Baris 1 kolom 1,/);
   const name = await sticker.getAttribute("aria-label");
   await sticker.click();
-  const other = name?.includes("Merah") ? "Biru" : "Merah";
+  const other = name?.includes("merah") ? "biru" : "merah";
   await palette(page).getByRole("button", { name: other }).click();
   await button(page, "Selesaikan").click();
   const alert = page.getByRole("main").getByRole("alert");
-  await expect(alert).toContainText(`${other} ada 10`);
+  await expect(alert).toContainText(`Jumlah warnanya belum pas: ${other} 10`);
   await expect(page).toHaveURL(/\/isi-warna/);
   // Undo repairs it.
   await button(page, "Urungkan").click();
@@ -105,11 +104,11 @@ test("filled-in colors survive another size or an accidental reset", async ({
 }) => {
   const draft = () =>
     page.evaluate(() => JSON.parse(sessionStorage.getItem("rubik:draft")!));
-  await page.goto("/isi-warna");
-  await button(page, "Isi dengan kubus acak").click();
+  await open(page, "/isi-warna");
+  await button(page, "Isi dengan rubik acak").click();
   await expect(page.getByText("6 dari 6 sisi selesai")).toBeVisible();
   const { state } = await draft();
-  for (const name of ["2x2", "Kosongkan semua", "Isi dengan kubus acak"]) {
+  for (const name of ["2x2", "Kosongkan semua", "Isi dengan rubik acak"]) {
     await button(page, name).click();
     await expect.poll(async () => (await draft()).state).not.toBe(state);
     await button(page, "Urungkan").click();
@@ -117,7 +116,7 @@ test("filled-in colors survive another size or an accidental reset", async ({
   }
   // The message brings back the cube, also after painting on.
   await button(page, "4x4").click();
-  await page.keyboard.press(COLORS.R.letter);
+  await page.keyboard.press(text.letter.R);
   await page
     .getByRole("region", { name: /Pemberitahuan/ })
     .getByRole("listitem")
@@ -128,7 +127,7 @@ test("filled-in colors survive another size or an accidental reset", async ({
 });
 
 test("the cube comes back after the phone took 3D away", async ({ page }) => {
-  await page.goto("/isi-warna");
+  await open(page, "/isi-warna");
   const canvas = page.locator(".mirror canvas");
   await expect(canvas).toBeVisible();
   // An empty canvas makes a much smaller picture than a cube.
@@ -147,9 +146,9 @@ test("the cube comes back after the phone took 3D away", async ({ page }) => {
 
 for (const size of [2, 4, 5])
   test(`a ${size}x${size} cube is solved too`, async ({ page }) => {
-    await page.goto("/isi-warna");
+    await open(page, "/isi-warna");
     await button(page, `${size}x${size}`).click();
-    await button(page, "Isi dengan kubus acak").click();
+    await button(page, "Isi dengan rubik acak").click();
     await button(page, "Selesaikan").click();
     await playToEnd(page);
   });
@@ -157,11 +156,11 @@ for (const size of [2, 4, 5])
 test("an address with an impossible cube leads back to the colors", async ({
   page,
 }) => {
-  await page.goto("/solusi?kubus=UUU");
+  await open(page, "/solusi?rubik=UUU");
   await expect(page).toHaveURL(/\/isi-warna/);
-  await page.goto(`/solusi?kubus=${stateAfter(3, [])}`);
+  await open(page, `/solusi?rubik=${stateAfter(3, [])}`);
   await expect(
-    page.getByRole("heading", { name: "Kubus ini sudah selesai" }),
+    page.getByRole("heading", { name: "Rubik ini sudah selesai" }),
   ).toBeVisible();
 });
 
@@ -186,10 +185,10 @@ test("every sticker on the board has the same size", async ({ page }) => {
   for (const width of [1440, 1201, 1100, 820, 390, 330]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of SIZES) {
-      await page.goto(`/isi-warna?ukuran=${size}&baru=1`);
+      await open(page, `/isi-warna?ukuran=${size}&baru=1`);
       for (const filled of [false, true]) {
         if (filled) {
-          await button(page, "Isi dengan kubus acak").click();
+          await button(page, "Isi dengan rubik acak").click();
           await expect(page.getByText("6 dari 6 sisi selesai")).toBeVisible();
         }
         const board = await measure();
@@ -235,12 +234,12 @@ test("the camera reads all six sides, with room for corrections", async ({
     });
     navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(20);
   });
-  await page.goto("/scan");
+  await open(page, "/scan");
   await button(page, "Nyalakan kamera").click();
   for (const face of FILL_ORDER) {
     await expect(
       page.getByRole("heading", {
-        name: `Sisi ${FACE_NAMES[face].toLowerCase()}, pusat`,
+        name: `Sisi ${text.side[face]}, pusat`,
       }),
     ).toBeVisible();
     // A warm lamp: every color is a little darker and more yellow.
@@ -272,11 +271,11 @@ test("the camera reads all six sides, with room for corrections", async ({
       if (i === 4) continue;
       const cell = grid.getByRole("button").nth(i);
       const label = (await cell.getAttribute("aria-label")) ?? "";
-      if (label.endsWith(COLORS[c as Face].name)) continue;
+      if (label.endsWith(text.color[c as Face])) continue;
       await cell.click();
       await page
         .getByRole("group", { name: "Ganti warna stiker yang dipilih" })
-        .getByRole("button", { name: COLORS[c as Face].name })
+        .getByRole("button", { name: text.color[c as Face] })
         .click();
     }
     await button(page, /^Warnanya benar/).click();
@@ -284,7 +283,7 @@ test("the camera reads all six sides, with room for corrections", async ({
   await expect(page).toHaveURL(/\/isi-warna/);
   await expect(page.getByText("Warna ini datang dari kamera")).toBeVisible();
   await button(page, "Selesaikan").click();
-  await expect(page).toHaveURL(`/solusi?kubus=${state}&cara=kamera`, SOLVING);
+  await expect(page).toHaveURL(`/solusi?rubik=${state}&cara=kamera`, SOLVING);
   await playToEnd(page);
 });
 
@@ -294,7 +293,7 @@ test("without a camera there is always the manual way", async ({ page }) => {
       throw new DOMException("no", "NotAllowedError");
     };
   });
-  await page.goto("/scan");
+  await open(page, "/scan");
   await button(page, "Nyalakan kamera").click();
   const alert = page.getByRole("main").getByRole("alert");
   await expect(alert).toContainText("Kamera tidak bisa dibuka");

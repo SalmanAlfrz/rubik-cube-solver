@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { getText } from "@/i18n/server";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { m } = await getText();
   return (
     <footer className="site-footer">
       <div className="wrap">
         <strong>{siteConfig.name}</strong>
-        <Link href="/isi-warna">Isi warna</Link>
-        <Link href="/scan">Scan kamera</Link>
-        <Link href="/belajar">Belajar</Link>
-        <Link href="/pola">Pola</Link>
-        <Link href="/timer">Timer</Link>
+        <Link href="/isi-warna">{m.nav.fill}</Link>
+        <Link href="/scan">{m.nav.scan}</Link>
+        <Link href="/belajar">{m.nav.learn}</Link>
+        <Link href="/pola">{m.nav.patterns}</Link>
+        <Link href="/timer">{m.nav.timer}</Link>
       </div>
     </footer>
   );

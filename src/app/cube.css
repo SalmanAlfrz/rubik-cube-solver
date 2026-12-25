@@ -172,14 +172,27 @@
     letter-spacing: -0.015em;
     text-decoration: none;
     white-space: nowrap;
+    /* When a language needs the room, the words move to a second line that is out of sight */
+    flex: 1 1 30px;
+    max-width: max-content;
+    height: var(--header-height);
+    line-height: var(--header-height);
+    flex-wrap: wrap;
+    align-content: start;
+    overflow: hidden;
   }
   .brand svg {
     width: 30px;
     height: 30px;
+    margin-block: calc((var(--header-height) - 30px) / 2);
+  }
+  .site-nav,
+  .account {
+    flex: none;
   }
   .site-nav {
     display: flex;
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   .site-nav a {
     position: relative;
@@ -223,13 +236,13 @@
     align-items: center;
     gap: var(--space-1);
     /* The words line up with the edge of the page, not the invisible button around them */
-    margin-right: -12px;
+    margin-inline-end: -12px;
     font-size: 1rem;
     font-weight: 500;
     white-space: nowrap;
   }
   .is-tight .btn {
-    margin-right: -12px;
+    margin-inline-end: -12px;
   }
   .account a,
   .account button {
@@ -253,6 +266,62 @@
     color: var(--dim);
   }
 
+  /* Language menu: two columns, read from top to bottom */
+  .account .language {
+    gap: 7px;
+    font-size: var(--t-s);
+  }
+  .account .language[data-state="open"] {
+    background: var(--well);
+    color: var(--ink);
+  }
+  .language[aria-busy] {
+    opacity: 0.55;
+  }
+  .language-list {
+    z-index: 60;
+    max-width: calc(100vw - 24px);
+    max-height: var(--radix-dropdown-menu-content-available-height);
+    overflow: auto;
+    padding: 6px;
+    background: var(--panel);
+    border-radius: var(--r-3);
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      var(--float);
+    animation: dialog-in var(--fast) var(--glide) both;
+    --rise: -6px;
+  }
+  .language-list > [role="group"] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(11, auto);
+    gap: 2px;
+  }
+  .language-list [role="menuitemradio"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 146px;
+    min-height: 40px;
+    padding: 4px 12px;
+    border-radius: 9px;
+    font: 500 var(--t-s)/1.3 var(--type);
+    cursor: pointer;
+  }
+  .language-list [data-highlighted] {
+    background: var(--well);
+    outline: 2px solid transparent;
+  }
+  .language-list [data-state="checked"] {
+    background: var(--ink);
+    color: #fff;
+  }
+  .language-list [data-state="checked"][data-highlighted] {
+    background: var(--gray-7);
+  }
+
   .site-footer {
     border-top: 1px solid var(--hairline);
     padding: var(--space-5) 0;
@@ -266,7 +335,7 @@
     align-items: center;
   }
   .site-footer strong {
-    margin-right: auto;
+    margin-inline-end: auto;
     color: var(--ink);
   }
   .site-footer a {
@@ -408,12 +477,15 @@
   }
   .field select {
     appearance: none;
-    padding-right: 42px;
+    padding-inline-end: 42px;
     cursor: pointer;
     background-repeat: no-repeat;
     background-position: right 14px center;
     background-size: 18px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230C0C0C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .field select:dir(rtl) {
+    background-position-x: 14px;
   }
   .field textarea {
     min-height: 128px;
@@ -476,6 +548,9 @@
   .switch[data-state="checked"] > span {
     translate: 20px 0;
     background: #fff;
+  }
+  .switch[data-state="checked"]:dir(rtl) > span {
+    translate: -20px 0;
   }
   .switch:active > span {
     scale: 0.88;
@@ -611,6 +686,7 @@
   .rows a.row-link > :last-child {
     color: var(--dim);
     font-size: var(--t-s);
+    white-space: nowrap;
   }
   .rows .mini-cube {
     width: 84px;
@@ -935,7 +1011,7 @@
     cursor: not-allowed;
   }
   .controls .segmented {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .device > .controls,
   .device > .line {
@@ -967,7 +1043,7 @@
     border-collapse: collapse;
   }
   th {
-    text-align: left;
+    text-align: start;
     font-weight: 500;
     font-size: var(--t-xs);
     line-height: 1.3;
@@ -1002,11 +1078,11 @@
     padding: 7px 12px;
   }
   td .btn.btn-light + .btn-plain {
-    margin-left: 6px;
+    margin-inline-start: 6px;
   }
   .badge {
     display: inline-block;
-    margin-left: 10px;
+    margin-inline-start: 10px;
     padding: 3px 8px;
     border-radius: 6px;
     background: var(--ink);
@@ -1466,6 +1542,15 @@
     margin-top: var(--space-3);
     --neighbor: 26px;
   }
+  /* Long color names need a wider palette */
+  @media (min-width: 1201px) {
+    .work:is(:lang(it), :lang(ro)) {
+      grid-template-columns: minmax(0, 1fr) 204px;
+    }
+    .work:is(:lang(hu), :lang(pl), :lang(ru), :lang(uk)) {
+      grid-template-columns: minmax(0, 1fr) 232px;
+    }
+  }
   .around {
     display: grid;
     grid-template:
@@ -1520,6 +1605,7 @@
     padding: 14px 4px;
   }
   .sticker {
+    container: sticker / inline-size;
     font: 500 var(--t-s)/1.1 var(--type);
     cursor: pointer;
     border-radius: 13px !important;
@@ -1557,7 +1643,7 @@
     );
     pointer-events: none;
   }
-  .sticker.is-wrong span {
+  .sticker.is-wrong .sticker-name {
     background: #fff;
     color: #000;
     padding: 3px 7px;
@@ -1585,10 +1671,24 @@
     width: 14px;
     height: 14px;
   }
-  .sticker .letter {
-    display: none;
-    font-size: 0.9375rem;
+  /* The name of the color, or its letter where the longest name does not fit.
+     Only one of the two gets a size above zero. The spare room is for the ring
+     around the chosen sticker and for the box around a wrong one. */
+  .sticker-name {
+    line-height: 1.35;
+    --spare: calc(100cqi - var(--longest) * 1em - 8px);
+  }
+  .sticker-name > span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    max-width: calc(var(--spare) * 999);
+    max-height: calc(var(--spare) * 999);
+  }
+  .sticker-name > :last-child {
     font-weight: 600;
+    max-width: calc(var(--spare) * -999);
+    max-height: calc(var(--spare) * -999);
   }
 
   /* As tall as the face next to it, so both plates line up */
@@ -1602,9 +1702,10 @@
   }
   .palette button {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
     align-items: center;
-    text-align: left;
+    text-align: start;
     min-height: 38px;
     padding: 6px 14px 10px;
     border: 0;
@@ -1666,7 +1767,7 @@
     font: 500 1rem/1.25 var(--type);
     color: var(--ink);
     cursor: pointer;
-    text-align: left;
+    text-align: start;
   }
   .sides button[aria-current] {
     background: var(--panel);
@@ -1694,7 +1795,7 @@
   }
   /* Words without a box around them start where the text above starts */
   :is(.finish, .page-title) .line > .btn-plain:first-child {
-    margin-left: -12px;
+    margin-inline-start: -12px;
   }
   .finish strong {
     font-size: var(--t-l);
@@ -1740,23 +1841,23 @@
     font-weight: 500;
   }
   .facts {
-    display: grid;
-    grid-template-columns: repeat(4, auto);
-    grid-auto-flow: column;
-    grid-template-rows: auto auto;
-    gap: 2px var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px var(--space-4);
     justify-content: space-between;
     background: var(--panel);
     border-radius: var(--r-3);
     padding: 14px 20px 16px;
   }
+  .facts > div {
+    display: grid;
+    gap: 2px;
+  }
   .facts dt {
-    grid-row: 1;
     font-size: var(--t-xs);
     color: var(--dim);
   }
   .facts dd {
-    grid-row: 2;
     font-weight: 600;
   }
 
@@ -1820,10 +1921,16 @@
     align-items: center;
   }
   /* One row of stickers per level; the rows meet to form one cube face. */
+  .levels {
+    display: grid;
+    /* As wide as the longest single word, and at least enough for the short notes */
+    grid-template-columns: fit-content(112px) minmax(0, 1fr);
+    column-gap: 18px;
+  }
   .level {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 18px;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
   .level-names {
     align-self: center;
@@ -1878,7 +1985,7 @@
   }
   .article ul:not(.tiles),
   .article ol:not(.tiles) {
-    padding-left: 1.3em;
+    padding-inline-start: 1.3em;
     display: grid;
     gap: 8px;
     max-width: 60ch;
@@ -1935,7 +2042,7 @@
     outline-offset: 5px;
   }
   .notation span {
-    padding-left: 12px;
+    padding-inline-start: 12px;
     color: var(--dim);
   }
   .lesson-nav {
@@ -1995,7 +2102,7 @@
     border: 0 solid rgb(255 255 255 / 0.42);
   }
   .camera .aim i:not(:nth-child(3n)) {
-    border-right-width: 1px;
+    border-inline-end-width: 1px;
   }
   .camera .aim i:nth-child(-n + 6) {
     border-bottom-width: 1px;
@@ -2307,7 +2414,11 @@
       margin-inline: auto;
     }
     .palette {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* Long color names: two columns instead of three */
+    .palette:is(:lang(hu), :lang(pl), :lang(ru), :lang(uk)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .around + .palette {
       margin-block: 0;
@@ -2315,7 +2426,7 @@
     .palette button {
       min-height: 52px;
     }
-    @container palette (max-width: 420px) {
+    @container palette (max-width: 500px) {
       .palette button {
         grid-template-columns: 1fr;
         gap: 4px;
@@ -2352,7 +2463,7 @@
       display: none;
     }
     .account {
-      margin-right: -10px;
+      margin-inline-end: -10px;
     }
     .account a,
     .account button {
@@ -2388,6 +2499,19 @@
     }
   }
 
+  @media (max-width: 900px) {
+    /* The globe says enough: the words of the menu need the room */
+    .language > span {
+      display: none;
+    }
+    .site-nav a {
+      padding-inline: 8px;
+    }
+    .site-nav a::after {
+      inset-inline: 8px;
+    }
+  }
+
   /* ========== Phones ========== */
   @media (max-width: 800px) {
     html {
@@ -2420,16 +2544,19 @@
       background: var(--panel);
       border-top: 1px solid var(--hairline);
       display: grid;
+      /* A longer word gets a wider tab; two words may take two lines */
       grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-columns: auto;
+      justify-content: space-evenly;
     }
     .site-nav a {
       flex-direction: column;
-      justify-content: center;
-      gap: 4px;
-      padding: 0;
+      gap: 3px;
+      padding: 5px 0 0;
       font-size: min(0.75rem, 3.9vw);
-      line-height: 1.2;
+      line-height: 1.12;
+      text-align: center;
+      white-space: normal;
     }
     .site-nav a::after {
       content: none;
@@ -2564,7 +2691,7 @@
       width: 100%;
     }
     :is(.finish, .page-title) .line > .btn-plain:first-child {
-      margin-left: 0;
+      margin-inline-start: 0;
     }
 
     /* Controls on one line: four keys grow, the speed choice sits on the right */
@@ -2630,13 +2757,6 @@
     .solution-page > .page-title > .line > .btn {
       flex: 1 1 auto;
     }
-    /* Too small for names: the same letters as on the 3D cube */
-    .around > .face:is([data-size="4"], [data-size="5"]) .name {
-      display: none;
-    }
-    .around > .face:is([data-size="4"], [data-size="5"]) .letter {
-      display: block;
-    }
     .sticker.is-active {
       box-shadow:
         inset 0 0 0 3px #fff,
@@ -2682,9 +2802,11 @@
     .next-up {
       justify-items: start;
     }
-    .level {
+    .levels {
       grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+    }
+    .level {
+      row-gap: 10px;
     }
     .level + .level {
       margin-top: 26px;
@@ -2834,7 +2956,7 @@
       justify-content: flex-start;
     }
     .as-cards td .btn.btn-plain:last-child {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
     /* Cards with a picture: the cube on the left, the name or date next to it */
     .with-picture tr {
@@ -2870,7 +2992,7 @@
       justify-content: flex-end;
     }
     .with-picture td:nth-child(7) .btn.btn-plain:last-child {
-      margin-left: 0;
+      margin-inline-start: 0;
     }
     /* Lesson cards: number and title on one line, switch and actions on the last line */
     .with-number tr {
@@ -2935,7 +3057,7 @@
     }
     .with-time td:nth-child(4) {
       grid-area: 1 / 3 / span 2 / auto;
-      text-align: right;
+      text-align: end;
     }
     .with-time td:nth-child(2) {
       font-size: var(--t-m);
@@ -2985,6 +3107,19 @@
     }
   }
 
+  @media (max-width: 480px) {
+    /* The minutes go below the words, so the words get the whole width */
+    .rows a.row-link {
+      grid-template-columns: auto 1fr;
+      row-gap: 6px;
+    }
+    .rows a.row-link > :first-child {
+      grid-row: span 2;
+    }
+    .rows a.row-link > :last-child {
+      align-self: start;
+    }
+  }
   @media (max-width: 420px) {
     .with-time td:nth-child(4) {
       max-width: 7em;
@@ -2996,6 +3131,9 @@
     }
   }
   @media (max-width: 380px) {
+    .palette:is(:lang(it), :lang(pt), :lang(ro)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .site-footer .wrap {
       column-gap: 12px;
     }
@@ -3020,7 +3158,7 @@
     .with-time td:nth-child(4) {
       grid-area: 3 / 2 / auto / 4;
       max-width: none;
-      text-align: left;
+      text-align: start;
     }
     .with-time td:last-child {
       grid-row: span 3;
@@ -3033,7 +3171,7 @@
     }
     .account {
       gap: 0;
-      margin-right: -8px;
+      margin-inline-end: -8px;
     }
     .account a,
     .account button {
@@ -3075,17 +3213,6 @@
 
   /* Enlarged browser text (em grows with it): every narrow layout becomes one column */
   @media (max-width: 18em) {
-    .facts {
-      grid-template: none;
-      grid-auto-flow: row;
-      gap: 2px;
-    }
-    .facts :is(dt, dd) {
-      grid-row: auto;
-    }
-    .facts dd + dt {
-      margin-top: 10px;
-    }
     .stats,
     .stats:has(> :nth-child(5)),
     .palette,
@@ -3143,6 +3270,50 @@
     .lesson .lesson-stage {
       position: static;
     }
+  }
+
+  /* ========== Languages ========== */
+  /* The cube, its moves, its player and its chart look the same in every language.
+     Moves are Latin letters, and "left" on a cube stays left in Arabic. */
+  .face,
+  .around,
+  .tile,
+  .tiles,
+  .controls,
+  .chart svg,
+  .camera .aim,
+  .clock b {
+    direction: ltr;
+  }
+  .around > span:lang(ar) {
+    direction: rtl;
+  }
+  /* These scripts are taller than Latin, or joined, and get crowded by tight settings */
+  :is(:lang(ar), :lang(hi), :lang(ja), :lang(ko), :lang(zh)):not(
+    .clock *,
+    .tile,
+    .brand
+  ) {
+    letter-spacing: normal;
+  }
+  :is(:lang(ar), :lang(hi), :lang(ja), :lang(ko), :lang(zh), :lang(vi)):is(
+    h1,
+    h2
+  ) {
+    line-height: 1.3;
+  }
+  /* Words of Chinese characters stand upright in a vertical line */
+  .around :is(.side-left, .side-right) {
+    text-orientation: sideways;
+  }
+  .around :is(.side-left, .side-right):is(:lang(ja), :lang(ko), :lang(zh)) {
+    text-orientation: mixed;
+    rotate: none;
+  }
+  /* Korean breaks lines between words, not inside them */
+  :lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   /* ========== Motion and contrast ========== */

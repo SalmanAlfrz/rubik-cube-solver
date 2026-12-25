@@ -61,13 +61,13 @@ export const patternSeed = [
     algorithm: "U F B' L2 U2 L2 F' B U2 L2 U",
   },
   {
-    slug: "kubus-dalam-kubus",
-    name: "Kubus dalam kubus",
+    slug: "rubik-dalam-rubik",
+    name: "Rubik dalam rubik",
     category: "gambar",
     cubeSize: "3x3",
     difficulty: "sedang",
     description:
-      "Dari sudut depan kanan atas terlihat seperti ada kubus kecil yang bersarang di dalam kubus besar.",
+      "Dari sudut depan kanan atas terlihat seperti ada rubik kecil yang bersarang di dalam rubik besar.",
     algorithm: "F L F U' R U F2 L2 U' L' B D' B' L2 U",
   },
   {
@@ -81,13 +81,13 @@ export const patternSeed = [
     algorithm: "F U F R L2 B D' R D2 L D' B R2 L F U F",
   },
   {
-    slug: "tiga-kubus",
-    name: "Kubus tiga lapis",
+    slug: "tiga-rubik",
+    name: "Rubik tiga lapis",
     category: "gambar",
     cubeSize: "3x3",
     difficulty: "sulit",
     description:
-      "Lanjutan dari kubus dalam kubus: kini ada tiga kubus bersarang.",
+      "Lanjutan dari rubik dalam rubik: kini ada tiga rubik bersarang.",
     algorithm: "U' L' U' F' R2 B' R F U B2 U B' L U' F U R F'",
   },
   {
@@ -107,7 +107,7 @@ export const patternSeed = [
     cubeSize: "2x2",
     difficulty: "mudah",
     description:
-      "Pola untuk kubus 2x2: tiap sisi terbagi rata menjadi dua warna.",
+      "Pola untuk rubik 2x2: tiap sisi terbagi rata menjadi dua warna.",
     algorithm: "U2 R2",
   },
 ] as const;

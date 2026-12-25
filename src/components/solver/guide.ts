@@ -19,21 +19,3 @@ export const SIDE_LOOKS: Record<Face, [number, number]> = {
   U: [-0.4, 1.05],
   D: [-0.4, -1.05],
 };
-
-/** How to turn the real cube to see each side, in filling order. */
-export const HOLD: Record<Face, string> = {
-  F: "Pegang kubus dengan pusat hijau menghadapmu dan pusat putih di atas.",
-  R: "Putar seluruh kubus sekali ke kiri sampai pusat merah menghadapmu. Putih tetap di atas.",
-  B: "Putar sekali lagi ke kiri sampai pusat biru menghadapmu. Putih tetap di atas.",
-  L: "Putar sekali lagi ke kiri sampai pusat oranye menghadapmu. Putih tetap di atas.",
-  U: "Kembali ke sisi hijau, lalu miringkan kubus ke arahmu. Pusat putih menghadapmu, hijau di bawah.",
-  D: "Kembali ke sisi hijau, lalu miringkan kubus menjauh. Pusat kuning menghadapmu, hijau di atas.",
-};
-export const HOLD_EVEN: Record<Face, string> = {
-  F: "Kubus berukuran genap tidak punya stiker tengah tetap. Pilih satu posisi pegang dan jangan diganti sampai keenam sisi terisi.",
-  R: "Putar seluruh kubus sekali ke kiri. Sisi atas tetap di atas.",
-  B: "Putar sekali lagi ke kiri. Sisi atas tetap di atas.",
-  L: "Putar sekali lagi ke kiri. Sisi atas tetap di atas.",
-  U: "Kembali ke sisi depan, lalu miringkan kubus ke arahmu.",
-  D: "Kembali ke sisi depan, lalu miringkan kubus menjauh.",
-};

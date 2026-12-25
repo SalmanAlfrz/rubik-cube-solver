@@ -1,5 +1,7 @@
 "use client";
 
+import { useText } from "@/i18n/client";
+
 export function FoldToggle({
   unfolded,
   onChange,
@@ -7,22 +9,23 @@ export function FoldToggle({
   unfolded: boolean;
   onChange: (unfolded: boolean) => void;
 }) {
+  const text = useText().m.cube;
   return (
     <div className="line">
-      <div className="segmented" role="group" aria-label="Bentuk">
+      <div className="segmented" role="group" aria-label={text.shape}>
         <button
           type="button"
           aria-pressed={!unfolded}
           onClick={() => onChange(false)}
         >
-          Kubus
+          {text.solid}
         </button>
         <button
           type="button"
           aria-pressed={unfolded}
           onClick={() => onChange(true)}
         >
-          Bentangkan enam sisi
+          {text.unfold}
         </button>
       </div>
     </div>

@@ -1,7 +1,7 @@
 {
   "id": "postgres",
   "name": "Rubik Cube Solver",
-  "description": "Isi warna kubus rubik milikmu, lalu ikuti langkah penyelesaiannya di kubus 3D.",
+  "description": "Isi warna rubik milikmu, lalu ikuti langkah penyelesaiannya di rubik 3D.",
   "baseVersion": "0.1.0",
   "database": "postgresql"
 }

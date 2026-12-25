@@ -6,8 +6,7 @@ import { patternSchema } from "@/validators/patterns";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 const manage = { patterns: ["manage" as const] };
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "Pola ini sudah tidak ada.");
+const missing = () => new ApiError(404, "NOT_FOUND");
 
 export function PATCH(request: Request, context: Context) {
   return withApiPermission(request, manage, async () => {

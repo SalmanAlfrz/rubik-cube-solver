@@ -7,6 +7,9 @@ import { Camera, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { CubeStage, FoldToggle } from "@/components/cube";
 import { Button } from "@/components/ui/button";
+import { useText } from "@/i18n/client";
+import { issueText } from "@/i18n/cube-text";
+import { fill, type Text } from "@/i18n/text";
 import {
   saveDraft,
   saveSolution,
@@ -14,10 +17,8 @@ import {
   type Draft,
 } from "@/lib/browser-store";
 import {
-  COLORS,
   EMPTY,
   FACES,
-  FACE_NAMES,
   FILL_ORDER,
   PALETTE,
   SIZES,
@@ -36,8 +37,9 @@ import {
 import { sendJson } from "@/lib/send";
 import { solutionLink } from "@/lib/solution-link";
 import type { InputMode } from "@/lib/types";
-import { MiniFace, colorLabel, gridSize } from "./face-grid";
-import { HOLD, HOLD_EVEN, NEIGHBORS, SIDE_LOOKS } from "./guide";
+import { MiniFace, gridSize } from "./face-grid";
+import { NEIGHBORS, SIDE_LOOKS } from "./guide";
+import { StickerName } from "./sticker-name";
 
 const blank = (n: CubeSize) =>
   FACES.map((face) =>
@@ -60,13 +62,31 @@ function nextEmpty(state: string, n: number, face: Face, from = -1) {
   return null;
 }
 
+/** What the page can warn about: the cube itself, or a failed calculation. */
+type Problem =
+  | CubeIssue
+  | { kind: "failed"; message?: string; stickers: number[]; faces: Face[] };
+
+function describe(words: Text, problem: Problem) {
+  const { m } = words;
+  if (problem.kind === "failed")
+    return {
+      title: m.fill.failed,
+      advice: problem.message ?? m.common.offline,
+    };
+  const { title, advice } = issueText(words, problem);
+  if (problem.kind !== "empty") return { title, advice };
+  const side = m.side[problem.faces[0]];
+  return { title, advice: fill(m.fill.sideOpen, { side }) };
+}
+
 type State = {
   size: CubeSize;
   colors: string;
   side: Face;
   active: number;
   undo: Pick<State, "size" | "colors" | "side" | "active" | "mode">[];
-  issues: CubeIssue[];
+  issues: Problem[];
   wrong: ReadonlySet<number>;
   look: [number, number];
   mode: InputMode;
@@ -79,7 +99,7 @@ type Action =
   | { type: "clear-side" }
   /** `to` goes back to that entry of the undo list, the last one if left out. */
   | { type: "undo"; to?: number }
-  | { type: "issues"; issues: CubeIssue[] };
+  | { type: "issues"; issues: Problem[] };
 
 function openSide(s: State, side: Face, sticker?: number): State {
   return {
@@ -225,6 +245,9 @@ function Workbench({
   keepDraft: boolean;
 }) {
   const router = useRouter();
+  const words = useText();
+  const { m, capitalize } = words;
+  const text = m.fill;
   const [s, dispatch] = useReducer(reduce, initial, start);
   const [solving, setSolving] = useState(false);
   const [unfolded, setUnfolded] = useState(false);
@@ -242,8 +265,11 @@ function Workbench({
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const letter = e.key.toUpperCase();
-    const face = PALETTE.find((f) => COLORS[f].letter === letter);
+    // Letters are Latin; other keyboard layouts use the key in the same place.
+    const letter = /^[a-z]$/i.test(e.key)
+      ? e.key.toUpperCase()
+      : e.code.replace("Key", "");
+    const face = PALETTE.find((f) => m.letter[f] === letter);
     if (face) dispatch({ type: "paint", color: face });
   });
   useEffect(() => {
@@ -260,13 +286,13 @@ function Workbench({
     if (colors !== blank(size))
       replaced.current = toast(message, {
         action: {
-          label: "Urungkan",
+          label: text.undo,
           onClick: () => dispatch({ type: "undo", to }),
         },
       });
   }
 
-  function report(issues: CubeIssue[]) {
+  function report(issues: Problem[]) {
     dispatch({ type: "issues", issues });
     requestAnimationFrame(() =>
       problems.current?.scrollIntoView({ block: "nearest" }),
@@ -280,14 +306,7 @@ function Workbench({
     const issues = checkCube(colors);
     if (issues.length) {
       if (open) {
-        const name = FACE_NAMES[open].toLowerCase();
-        return report([
-          {
-            ...issues[0],
-            advice: `Sisi ${name} belum lengkap. Isi semua stikernya dulu.`,
-            faces: [open],
-          },
-        ]);
+        return report([{ ...issues[0], faces: [open] }]);
       }
       return report(issues);
     }
@@ -301,12 +320,7 @@ function Workbench({
     if (!result.ok) {
       setSolving(false);
       return report([
-        {
-          title: "Langkahnya belum bisa dihitung",
-          advice: result.message,
-          stickers: [],
-          faces: [],
-        },
+        { kind: "failed", message: result.message, stickers: [], faces: [] },
       ]);
     }
     saveSolution({ cubeState: colors, ...result.data });
@@ -323,32 +337,36 @@ function Workbench({
   const [above, right, below, left] = NEIGHBORS[side];
   const neighbor = (f: Face, place: string) => (
     <span className={place} data-color={odd ? f : undefined}>
-      {odd ? COLORS[f].name : FACE_NAMES[f]}
+      {capitalize(odd ? m.color[f] : m.side[f])}
     </span>
   );
   const hint = over.length
-    ? `${over.map((f) => `${COLORS[f].name} sudah ${counts[f]}, seharusnya ${area}`).join(". ")}.`
+    ? fill(text.hintOver, {
+        counts: over.map((f) => `${m.color[f]} ${counts[f]}`).join(", "),
+        n: area,
+      })
     : s.wrong.size
-      ? "Perbaiki stiker yang bergaris, lalu tekan Selesaikan lagi."
+      ? text.hintWrong
       : done === 6
-        ? "Semua stiker terisi. Tekan Selesaikan untuk melihat langkahnya."
-        : "Tekan stiker, lalu pilih warnanya. Sorotan pindah sendiri ke stiker berikutnya.";
+        ? text.hintDone
+        : text.hintStart;
 
   return (
     <div className="wrap">
       <div className="page-title">
         <div>
-          <h1>Isi warna kubus</h1>
+          <h1>{m.home.fill}</h1>
         </div>
         <div className="line">
-          <div className="segmented" role="group" aria-label="Ukuran kubus">
+          <div className="segmented" role="group" aria-label={text.sizes}>
             {SIZES.map((n) => (
               <button
                 key={n}
                 type="button"
                 aria-pressed={size === n}
                 onClick={() => {
-                  if (n !== size) load(`Ukuran diganti ke ${n}x${n}`, n);
+                  if (n !== size)
+                    load(fill(text.resized, { size: `${n}x${n}` }), n);
                 }}
               >
                 {n}x{n}
@@ -358,7 +376,7 @@ function Workbench({
           <Button asChild variant="outline">
             <Link href="/scan">
               <Camera className="icon" aria-hidden />
-              Scan kamera
+              {m.nav.scan}
             </Link>
           </Button>
         </div>
@@ -366,53 +384,57 @@ function Workbench({
 
       {s.issues.length > 0 && (
         <div className="stack mb-6" role="alert" ref={problems}>
-          {s.issues.slice(0, 3).map((issue, i) => (
-            <div key={i} className="warning">
-              <div>
-                <strong>{issue.title}</strong>
-                <p>{issue.advice}</p>
-                {issue.faces.length > 0 && (
-                  <div className="line">
-                    {issue.faces.map((f) => (
-                      <Button
-                        key={f}
-                        variant="outline"
-                        onClick={() => {
-                          dispatch({
-                            type: "side",
-                            side: f,
-                            sticker: issue.stickers.find(
-                              (index) => faceOf(size, index) === f,
-                            ),
-                          });
-                          heading.current?.scrollIntoView({ block: "center" });
-                        }}
-                      >
-                        Buka sisi {FACE_NAMES[f].toLowerCase()}
-                      </Button>
-                    ))}
-                  </div>
-                )}
+          {s.issues.slice(0, 3).map((issue, i) => {
+            const { title, advice } = describe(words, issue);
+            return (
+              <div key={i} className="warning">
+                <div>
+                  <strong>{title}</strong>
+                  <p>{advice}</p>
+                  {issue.faces.length > 0 && (
+                    <div className="line">
+                      {issue.faces.map((f) => (
+                        <Button
+                          key={f}
+                          variant="outline"
+                          onClick={() => {
+                            dispatch({
+                              type: "side",
+                              side: f,
+                              sticker: issue.stickers.find(
+                                (index) => faceOf(size, index) === f,
+                              ),
+                            });
+                            heading.current?.scrollIntoView({
+                              block: "center",
+                            });
+                          }}
+                        >
+                          {fill(text.openSide, { side: m.side[f] })}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
       {s.mode === "camera" && s.issues.length === 0 && (
-        <p className="note mb-6">
-          Warna ini datang dari kamera. Kamu masih bisa mengubah stiker mana pun
-          sebelum menekan Selesaikan.
-        </p>
+        <p className="note mb-6">{text.fromCamera}</p>
       )}
 
       <div className="workbench">
         <section aria-labelledby="side-name">
           <div className="holding">
             <h2 id="side-name" ref={heading}>
-              Sisi {FACE_NAMES[side].toLowerCase()}
-              {odd && `, pusat ${COLORS[side].name.toLowerCase()}`}
+              {fill(odd ? text.sideCenter : text.side, {
+                side: m.side[side],
+                color: m.color[side],
+              })}
             </h2>
-            <p>{(odd ? HOLD : HOLD_EVEN)[side]}</p>
+            <p>{(odd ? text.hold : text.holdEven)[side]}</p>
           </div>
           <div className="work">
             <div className="around">
@@ -422,24 +444,25 @@ function Workbench({
                 {[...sideColors(colors, size, side)].map((color, j) => {
                   const i = faceStart(size, side) + j;
                   const fixed = isCenter(size, i);
-                  const name = colorLabel(color);
+                  const name = isFace(color) ? m.color[color] : "";
                   return (
                     <button
                       key={i}
                       type="button"
                       data-color={color}
                       className={`sticker${i === active && !fixed ? " is-active" : ""}${s.wrong.has(i) ? " is-wrong" : ""}${fixed ? " is-center" : ""}`}
-                      aria-label={`Baris ${Math.floor(j / size) + 1} kolom ${(j % size) + 1}, ${name || "kosong"}${fixed ? ", pusat, tidak bisa diubah" : ""}`}
+                      aria-label={`${fill(text.sticker, {
+                        row: Math.floor(j / size) + 1,
+                        column: (j % size) + 1,
+                        color: name || text.empty,
+                      })}${fixed ? `, ${text.locked}` : ""}`}
                       aria-pressed={fixed ? undefined : i === active}
                       aria-disabled={fixed || undefined}
                       onClick={() =>
                         !fixed && dispatch({ type: "pick", sticker: i })
                       }
                     >
-                      <span className="name">{name}</span>
-                      {isFace(color) && (
-                        <span className="letter">{COLORS[color].letter}</span>
-                      )}
+                      {isFace(color) && <StickerName color={color} />}
                       {fixed && <Lock className="icon" aria-hidden />}
                     </button>
                   );
@@ -451,18 +474,18 @@ function Workbench({
             <div
               className="frame palette"
               role="group"
-              aria-label="Pilih warna untuk stiker yang disorot"
+              aria-label={text.palette}
             >
               {PALETTE.map((f) => (
                 <button
                   key={f}
                   type="button"
                   data-color={f}
-                  title={`Tombol ${COLORS[f].letter}`}
+                  title={fill(text.key, { key: m.letter[f] })}
                   className={counts[f] > area ? "is-over" : undefined}
                   onClick={() => dispatch({ type: "paint", color: f })}
                 >
-                  <span>{COLORS[f].name}</span>
+                  <span>{capitalize(m.color[f])}</span>
                   <span>
                     {counts[f]}/{area}
                   </span>
@@ -475,7 +498,7 @@ function Workbench({
               variant={complete(side) && done < 6 ? "default" : "outline"}
               onClick={() => dispatch({ type: "side", side: nextSide })}
             >
-              Lanjut ke sisi {FACE_NAMES[nextSide].toLowerCase()}
+              {fill(text.nextSide, { side: m.side[nextSide] })}
             </Button>
             <Button
               variant="ghost"
@@ -486,18 +509,18 @@ function Workbench({
               }}
             >
               <RotateCcw className="icon" aria-hidden />
-              Urungkan
+              {text.undo}
             </Button>
             <Button
               variant="ghost"
               onClick={() => dispatch({ type: "clear-side" })}
             >
-              Kosongkan sisi ini
+              {text.clearSide}
             </Button>
           </div>
         </section>
 
-        <section className="mirror device" aria-label="Cermin kubus 3D">
+        <section className="mirror device" aria-label={text.mirror}>
           <CubeStage
             size={size}
             state={colors}
@@ -507,16 +530,16 @@ function Workbench({
             unfolded={unfolded}
             tools
             onPick={(sticker) => dispatch({ type: "pick", sticker })}
-            label="Kubus 3D yang mengikuti warna isianmu. Ketuk stiker untuk memilihnya."
+            label={text.mirrorLabel}
           />
           <FoldToggle unfolded={unfolded} onChange={setUnfolded} />
         </section>
       </div>
 
-      <div className="sides" role="group" aria-label="Pilih sisi">
+      <div className="sides" role="group" aria-label={text.pickSide}>
         {FILL_ORDER.map((f) => {
-          const text = sideColors(colors, size, f);
-          const left = [...text].filter((c) => c === EMPTY).length;
+          const stickers = sideColors(colors, size, f);
+          const left = [...stickers].filter((c) => c === EMPTY).length;
           const suspect = [...s.wrong].some((i) => faceOf(size, i) === f);
           return (
             <button
@@ -525,11 +548,15 @@ function Workbench({
               aria-current={f === side ? "true" : undefined}
               onClick={() => dispatch({ type: "side", side: f })}
             >
-              <MiniFace colors={text} size={size} />
+              <MiniFace colors={stickers} size={size} />
               <span>
-                {FACE_NAMES[f]}
+                {capitalize(m.side[f])}
                 <small>
-                  {suspect ? "Periksa lagi" : left ? `Sisa ${left}` : "Selesai"}
+                  {suspect
+                    ? text.suspect
+                    : left
+                      ? fill(text.left, { n: left })
+                      : text.done}
                 </small>
               </span>
             </button>
@@ -539,28 +566,25 @@ function Workbench({
 
       <div className="finish">
         <div>
-          <strong aria-live="polite">{done} dari 6 sisi selesai</strong>
+          <strong aria-live="polite">{fill(text.progress, { n: done })}</strong>
           <p className="dim">{hint}</p>
         </div>
         <div className="line">
           {colors !== blank(size) && (
-            <Button
-              variant="ghost"
-              onClick={() => load("Semua stiker dikosongkan", size)}
-            >
-              Kosongkan semua
+            <Button variant="ghost" onClick={() => load(text.cleared, size)}>
+              {text.clearAll}
             </Button>
           )}
           <Button
             variant="ghost"
             onClick={() =>
-              load("Kubus acak terisi", size, stateAfter(size, scramble(size)))
+              load(text.scrambled, size, stateAfter(size, scramble(size)))
             }
           >
-            Isi dengan kubus acak
+            {text.random}
           </Button>
           <Button size="lg" disabled={solving} onClick={solve}>
-            {solving ? "Menghitung langkah…" : "Selesaikan"}
+            {solving ? text.solving : text.solve}
           </Button>
         </div>
       </div>

@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { formatChange, formatDay, formatTime } from "@/lib/format";
+import { useText } from "@/i18n/client";
+import { fill } from "@/i18n/text";
+import { formatTime } from "@/lib/format";
 import type { SolveTime } from "@/lib/types";
+import { changeText } from "./time-table";
 
 const PAD = { left: 40, right: 12, top: 14, bottom: 34 };
 
@@ -20,6 +23,8 @@ export function TimeChart({
   /** Attempt number of the first time in the list. */
   firstNumber: number;
 }) {
+  const { m, day } = useText();
+  const text = m.history;
   const svg = useRef<SVGSVGElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
@@ -51,17 +56,17 @@ export function TimeChart({
   const y = (v: number) =>
     PAD.top + ((floor - PAD.top) * (high - v)) / (high - low);
 
-  const days: { i: number; text: string }[] = [];
+  const days: { i: number; label: string }[] = [];
   let lastX = -Infinity;
   let lastDay = "";
   times.forEach((time, i) => {
-    const text = formatDay(time.createdAt);
-    if (text === lastDay) return;
-    lastDay = text;
+    const label = day(time.createdAt);
+    if (label === lastDay) return;
+    lastDay = label;
     if (x(i) - lastX < 62 || x(i) > width - 30) return;
     // The first label starts at its tick, the others are centered on it.
     lastX = x(i) + (i ? 0 : 20);
-    days.push({ i, text });
+    days.push({ i, label });
   });
 
   const pickedX = picked === null ? 0 : x(picked);
@@ -98,7 +103,7 @@ export function TimeChart({
       <svg
         ref={svg}
         role="img"
-        aria-label="Grafik garis waktu penyelesaian. Angkanya ada di tabel di bawah."
+        aria-label={text.chartLabel}
         tabIndex={0}
         onPointerMove={pick}
         onPointerDown={pick}
@@ -131,7 +136,7 @@ export function TimeChart({
                 </text>
               </g>
             ))}
-            {days.map(({ i, text }) => (
+            {days.map(({ i, label }) => (
               <g key={i}>
                 <line
                   className="chart-grid chart-base"
@@ -145,7 +150,7 @@ export function TimeChart({
                   y={height - 8}
                   textAnchor={i ? "middle" : "start"}
                 >
-                  {text}
+                  {label}
                 </text>
               </g>
             ))}
@@ -172,7 +177,7 @@ export function TimeChart({
                     : "middle"
               }
             >
-              Terbaik {formatTime(times[best].durationMs)}
+              {fill(text.best, { time: formatTime(times[best].durationMs) })}
             </text>
             {picked !== null && (
               <>
@@ -197,11 +202,15 @@ export function TimeChart({
       {picked !== null && (
         <div ref={tip} className="chart-tip">
           <strong>{formatTime(times[picked].durationMs)}</strong>
-          Percobaan {firstNumber + picked}, {formatDay(times[picked].createdAt)}
+          {fill(text.point, {
+            n: firstNumber + picked,
+            date: day(times[picked].createdAt),
+          })}
           {picked > 0 && (
             <>
               <br />
-              {formatChange(
+              {changeText(
+                text,
                 times[picked].durationMs - times[picked - 1].durationMs,
               )}
             </>

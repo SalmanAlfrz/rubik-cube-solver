@@ -13,25 +13,14 @@ export const EMPTY = ".";
 /** A sticker that a lesson leaves out of the picture. */
 export const HIDDEN = "-";
 
-export const FACE_NAMES: Record<Face, string> = {
-  U: "Atas",
-  R: "Kanan",
-  F: "Depan",
-  D: "Bawah",
-  L: "Kiri",
-  B: "Belakang",
-};
-
-export const COLORS: Record<
-  Face,
-  { name: string; letter: string; hex: string; ink: string }
-> = {
-  U: { name: "Putih", letter: "P", hex: "#FFFFFF", ink: "#000000" },
-  R: { name: "Merah", letter: "M", hex: "#B71234", ink: "#FFFFFF" },
-  F: { name: "Hijau", letter: "H", hex: "#009B48", ink: "#000000" },
-  D: { name: "Kuning", letter: "K", hex: "#FFD500", ink: "#000000" },
-  L: { name: "Oranye", letter: "O", hex: "#FF5800", ink: "#000000" },
-  B: { name: "Biru", letter: "B", hex: "#0046AD", ink: "#FFFFFF" },
+/** Sticker colors, with a text color that stays readable on them. */
+export const COLORS: Record<Face, { hex: string; ink: string }> = {
+  U: { hex: "#FFFFFF", ink: "#000000" },
+  R: { hex: "#B71234", ink: "#FFFFFF" },
+  F: { hex: "#009B48", ink: "#000000" },
+  D: { hex: "#FFD500", ink: "#000000" },
+  L: { hex: "#FF5800", ink: "#000000" },
+  B: { hex: "#0046AD", ink: "#FFFFFF" },
 };
 
 /** What a sticker without a color looks like on the drawn cubes. */

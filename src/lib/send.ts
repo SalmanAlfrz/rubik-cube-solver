@@ -1,8 +1,6 @@
+/** Without a message, the server could not be reached. */
 export type Sent<T> =
-  { ok: true; data: T } | { ok: false; code: string; message: string };
-
-const OFFLINE =
-  "Server tidak bisa dihubungi. Periksa koneksimu, lalu coba lagi.";
+  { ok: true; data: T } | { ok: false; code: string; message?: string };
 
 /** Calls one of the app's own JSON endpoints from the browser. */
 export async function sendJson<T = unknown>(
@@ -23,9 +21,9 @@ export async function sendJson<T = unknown>(
     return {
       ok: false,
       code: json.error?.code ?? "UNKNOWN",
-      message: issue ?? json.error?.message ?? OFFLINE,
+      message: issue ?? json.error?.message,
     };
   } catch {
-    return { ok: false, code: "OFFLINE", message: OFFLINE };
+    return { ok: false, code: "OFFLINE" };
   }
 }

@@ -6,6 +6,8 @@ import { FoldDemo } from "@/components/home/fold-demo";
 import { HeroDemo } from "@/components/home/hero-demo";
 import { PatternCard } from "@/components/pattern-card";
 import { Button } from "@/components/ui/button";
+import { localLessons, localPatterns } from "@/i18n/content";
+import { getText } from "@/i18n/server";
 import { invertMoves, maskedState, splitMoves, stateAfter } from "@/lib/cube";
 import { listLessons } from "@/services/lessons.service";
 import { listPatterns } from "@/services/patterns.service";
@@ -23,70 +25,59 @@ const LESSON_PICTURES = [
 export default async function Home() {
   // The content comes from the database at request time, never at build time.
   await connection();
-  const [lessons, patterns] = await Promise.all([
-    listLessons(null),
-    listPatterns(),
+  const [{ m, count }, lessons, patterns] = await Promise.all([
+    getText(),
+    listLessons(null).then(localLessons),
+    listPatterns().then(localPatterns),
   ]);
+  const { home } = m;
   return (
     <>
       <HeroDemo>
         <div className="hero-words">
-          <h1>Selesaikan kubus yang kamu pegang</h1>
-          <p>
-            Isi warna keenam sisinya, lalu ikuti langkah putarannya satu per
-            satu di kubus 3D.
-          </p>
+          <h1>{home.title}</h1>
+          <p>{home.intro}</p>
           <div className="line fills">
             <Button asChild size="lg">
               <Link href="/isi-warna">
                 <Grid3x3 className="icon" aria-hidden />
-                Isi warna kubus
+                {home.fill}
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href="/belajar">
                 <BookOpen className="icon" aria-hidden />
-                Belajar dari nol
+                {home.learn}
               </Link>
             </Button>
           </div>
           <p className="line">
-            <Link href="/scan">Scan dengan kamera</Link>
-            <Link href="/pola">Coba pola kubus</Link>
+            <Link href="/scan">{home.scan}</Link>
+            <Link href="/pola">{home.tryPatterns}</Link>
           </p>
         </div>
       </HeroDemo>
 
       <section className="section wrap two-up">
         <div>
-          <h2>Dari kubus acak sampai selesai</h2>
+          <h2>{home.how}</h2>
           <ol className="numbered">
             <li>
               <div>
-                <h3>Salin warnanya</h3>
-                <p>
-                  Enam sisi, satu per satu. Warna tengah sudah terisi sebagai
-                  patokan, jadi kamu tahu sisi mana yang sedang diisi.
-                </p>
+                <h3>{home.copy}</h3>
+                <p>{home.copyText}</p>
               </div>
             </li>
             <li>
               <div>
-                <h3>Kami periksa dulu</h3>
-                <p>
-                  Kalau ada warna yang salah salin, stiker yang perlu dicek
-                  langsung ditandai.
-                </p>
+                <h3>{home.check}</h3>
+                <p>{home.checkText}</p>
               </div>
             </li>
             <li>
               <div>
-                <h3>Ikuti langkahnya</h3>
-                <p>
-                  Kubus 3x3 selesai dalam sekitar 20 gerakan. Warna tiap ubin
-                  menunjukkan sisi yang diputar: ubin merah berarti putar sisi
-                  yang tengahnya merah.
-                </p>
+                <h3>{home.follow}</h3>
+                <p>{home.followText}</p>
               </div>
             </li>
           </ol>
@@ -97,8 +88,8 @@ export default async function Home() {
       {lessons.length > 0 && (
         <section className="section wrap">
           <div className="line apart section-head">
-            <h2>Belum pernah menyelesaikan kubus?</h2>
-            <Link href="/belajar">Lihat semua materi</Link>
+            <h2>{home.beginners}</h2>
+            <Link href="/belajar">{home.allLessons}</Link>
           </div>
           <ul className="rows">
             {lessons.slice(0, 3).map((lesson, i) => (
@@ -109,7 +100,9 @@ export default async function Home() {
                     <h3>{lesson.title}</h3>
                     <span className="dim">{lesson.summary}</span>
                   </span>
-                  <span>{lesson.estimatedMinutes} menit</span>
+                  <span>
+                    {count(m.common.minutes, lesson.estimatedMinutes)}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -120,8 +113,8 @@ export default async function Home() {
       {patterns.length > 0 && (
         <section className="section wrap">
           <div className="line apart section-head">
-            <h2>Pola dari kubus yang sudah selesai</h2>
-            <Link href="/pola">Lihat semua pola</Link>
+            <h2>{home.patterns}</h2>
+            <Link href="/pola">{home.allPatterns}</Link>
           </div>
           <ul className="gallery is-four">
             {patterns.slice(0, 4).map((pattern) => (

@@ -4,13 +4,9 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import { CubeStage, PlayerControls, usePlayer } from "@/components/cube";
 import { Button } from "@/components/ui/button";
-import {
-  FACE_NAMES,
-  describeMove,
-  solvedState,
-  tileColors,
-  type Face,
-} from "@/lib/cube";
+import { useText } from "@/i18n/client";
+import { moveText } from "@/i18n/cube-text";
+import { solvedState, tileColors, type Face } from "@/lib/cube";
 import {
   boldParts,
   demoSetup,
@@ -180,7 +176,7 @@ function LessonStage({ show }: { show: Show }) {
         arrow={player.finished ? null : player.moves[player.current]}
         look={show.look}
         tools
-        label="Kubus 3D yang memperagakan materi ini. Geser untuk memutar."
+        label={useText().m.lessons.stage}
       />
       {show.moves.length > 0 && <PlayerControls player={player} />}
     </div>
@@ -194,6 +190,7 @@ function NotationBoard({
   move: string | null;
   onPick: (move: string, face: Face) => void;
 }) {
+  const { m, capitalize } = useText();
   return (
     <>
       <div className="notation">
@@ -205,7 +202,7 @@ function NotationBoard({
                 type="button"
                 className="tile"
                 data-color={face}
-                aria-label={describeMove(face + suffix, 3, face)}
+                aria-label={moveText(m, face + suffix, 3, face)}
                 aria-pressed={move === face + suffix}
                 onClick={() => onPick(face + suffix, face)}
               >
@@ -213,15 +210,15 @@ function NotationBoard({
               </button>
             ))}
             <span>
-              {FACE_NAMES[face]} ({english})
+              {m.side[face] === english
+                ? capitalize(english)
+                : `${capitalize(m.side[face])} (${english})`}
             </span>
           </div>
         ))}
       </div>
       <p className="note" aria-live="polite">
-        {move
-          ? describeMove(move, 3, move[0] as Face)
-          : "Pilih satu gerakan di atas."}
+        {move ? moveText(m, move, 3, move[0] as Face) : m.lessons.pickMove}
       </p>
     </>
   );
@@ -236,6 +233,7 @@ function DemoCard({
   chosen: boolean;
   onShow: () => void;
 }) {
+  const { m } = useText();
   const colors = useMemo(
     () => tileColors(3, demoSetup({ ...demo, mask: null }).start, demo.moves),
     [demo],
@@ -246,13 +244,13 @@ function DemoCard({
     <div className={`example ${chosen ? "is-chosen" : ""}`}>
       {demo.title && <h3>{demo.title}</h3>}
       {hasTiles && (
-        <ol className="tiles" aria-label="Rumus">
+        <ol className="tiles" aria-label={m.lessons.formula}>
           {demo.moves.map((move, i) => (
             <li key={i}>
               <span
                 className="tile"
                 data-color={colors[i] ?? "U"}
-                title={describeMove(move, 3, colors[i])}
+                title={moveText(m, move, 3, colors[i])}
               >
                 {move}
               </span>

@@ -1,22 +1,21 @@
 import { z } from "zod";
 import { FACES, sizeOf } from "@/lib/cube";
 import { INPUT_MODES } from "@/lib/types";
+import { because } from "./common";
 
 const cubeState = z
-  .string("Isi warna kubusnya dulu.")
-  .max(150, "Ukuran kubus tidak dikenal.")
-  .regex(new RegExp(`^[${FACES.join("")}]*$`), "Isi semua stiker dulu.")
-  .refine((state) => sizeOf(state) !== null, "Ukuran kubus tidak dikenal.");
+  .string(because("data"))
+  .max(150, because("size"))
+  .regex(new RegExp(`^[${FACES.join("")}]*$`), because("empty"))
+  .refine((state) => sizeOf(state) !== null, because("size"));
 
 export const solveSchema = z.strictObject({ cubeState });
 
 export const createSolveSchema = z.strictObject({
   cubeState,
-  inputMode: z.enum(INPUT_MODES, "Cara mengisi warna tidak dikenal."),
-  moves: z
-    .array(z.string().min(1).max(5), "Langkah solusinya tidak ada.")
-    .max(300, "Langkah solusinya terlalu banyak."),
-  solverVersion: z.string("Versi solver tidak ada.").min(1).max(40),
+  inputMode: z.enum(INPUT_MODES, because("data")),
+  moves: z.array(z.string().min(1).max(5), because("data")).max(300),
+  solverVersion: z.string(because("data")).min(1).max(40),
 });
 
 export type CreateSolveInput = z.infer<typeof createSolveSchema>;

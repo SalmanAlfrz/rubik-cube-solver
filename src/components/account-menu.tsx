@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useText } from "@/i18n/client";
 import { authClient } from "@/lib/auth-client";
 
 export function AccountMenu({ name }: { name: string }) {
   const [pending, setPending] = useState(false);
   const router = useRouter();
+  const { m } = useText();
 
   async function signOut() {
     setPending(true);
@@ -17,7 +19,7 @@ export function AccountMenu({ name }: { name: string }) {
       router.replace("/");
       router.refresh();
     } catch {
-      toast("Belum bisa keluar. Periksa koneksimu, lalu coba lagi.");
+      toast(m.account.signOutFailed);
     } finally {
       setPending(false);
     }
@@ -26,7 +28,7 @@ export function AccountMenu({ name }: { name: string }) {
     <>
       <span className="who">{name}</span>
       <button type="button" onClick={signOut} disabled={pending}>
-        Keluar
+        {m.account.signOut}
       </button>
     </>
   );

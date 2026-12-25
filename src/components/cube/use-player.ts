@@ -13,10 +13,10 @@ import type { Turn } from "./scene";
 const TURN_MS = 620;
 const PAUSE_MS = 420;
 export const SPEEDS = [
-  { value: 0.55, label: "Pelan" },
-  { value: 1, label: "Normal" },
-  { value: 2, label: "Cepat" },
-];
+  { value: 0.55, name: "slow" },
+  { value: 1, name: "normal" },
+  { value: 2, name: "fast" },
+] as const;
 
 type State = {
   /** Moves already done. */

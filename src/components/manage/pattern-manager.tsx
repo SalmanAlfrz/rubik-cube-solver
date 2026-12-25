@@ -7,36 +7,39 @@ import { MiniCube } from "@/components/cube";
 import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { SIZES, splitMoves, unknownMove, type CubeSize } from "@/lib/cube";
-import { capitalize } from "@/lib/format";
+import { useText } from "@/i18n/client";
+import { fill } from "@/i18n/text";
 import { CATEGORIES, DIFFICULTIES, type ManagedPattern } from "@/lib/types";
 import { FormDialog } from "./form-dialog";
 import { ManageShell } from "./manage-shell";
 
 export function PatternManager({ patterns }: { patterns: ManagedPattern[] }) {
+  const { m } = useText();
+  const { manage: text, field } = m;
   return (
     <ManageShell
-      title="Kelola pola"
+      title={text.patternsTitle}
       path="/kelola/pola"
       action={<PatternForm />}
     >
       {patterns.length === 0 ? (
         <div className="empty">
-          <h2>Belum ada pola</h2>
-          <p>Tekan Tambah pola untuk membuat yang pertama.</p>
+          <h2>{m.patterns.empty}</h2>
+          <p>{text.patternsEmpty}</p>
         </div>
       ) : (
         <div className="scroll-x as-cards with-picture">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Pratinjau</th>
-                <th>Nama</th>
-                <th>Kategori</th>
-                <th>Kesulitan</th>
-                <th>Ukuran</th>
-                <th>Gerakan</th>
+                <th>{text.preview}</th>
+                <th>{field.name}</th>
+                <th>{m.patterns.category}</th>
+                <th>{m.patterns.difficulty}</th>
+                <th>{m.common.size}</th>
+                <th>{m.patterns.movesLabel}</th>
                 <th>
-                  <span className="sr-only">Tindakan</span>
+                  <span className="sr-only">{m.common.actions}</span>
                 </th>
               </tr>
             </thead>
@@ -49,7 +52,7 @@ export function PatternManager({ patterns }: { patterns: ManagedPattern[] }) {
                       algorithm={pattern.algorithm}
                     />
                   </td>
-                  <td data-label="Nama">
+                  <td data-label={field.name}>
                     <Link
                       href={`/pola/${pattern.slug}`}
                       className="font-semibold"
@@ -57,14 +60,16 @@ export function PatternManager({ patterns }: { patterns: ManagedPattern[] }) {
                       {pattern.name}
                     </Link>
                   </td>
-                  <td data-label="Kategori">{capitalize(pattern.category)}</td>
-                  <td data-label="Kesulitan">
-                    {capitalize(pattern.difficulty)}
+                  <td data-label={m.patterns.category}>
+                    {m.patterns.categories[pattern.category]}
                   </td>
-                  <td data-label="Ukuran">
+                  <td data-label={m.patterns.difficulty}>
+                    {m.patterns.difficulties[pattern.difficulty]}
+                  </td>
+                  <td data-label={m.common.size}>
                     {pattern.cubeSize}x{pattern.cubeSize}
                   </td>
-                  <td className="num" data-label="Gerakan">
+                  <td className="num" data-label={m.patterns.movesLabel}>
                     {splitMoves(pattern.algorithm).length}
                   </td>
                   <td>
@@ -72,10 +77,12 @@ export function PatternManager({ patterns }: { patterns: ManagedPattern[] }) {
                       <PatternForm pattern={pattern} />
                       <DeleteButton
                         url={`/api/admin/patterns/${pattern.id}`}
-                        label={`Hapus ${pattern.name}`}
-                        title={`Hapus pola "${pattern.name}"?`}
-                        description="Pola ini hilang dari galeri dan tidak bisa dikembalikan."
-                        done="Pola dihapus"
+                        label={fill(text.remove, { title: pattern.name })}
+                        title={fill(text.removePatternTitle, {
+                          title: pattern.name,
+                        })}
+                        description={text.removePatternText}
+                        done={text.patternRemoved}
                       />
                     </div>
                   </td>
@@ -90,6 +97,8 @@ export function PatternManager({ patterns }: { patterns: ManagedPattern[] }) {
 }
 
 function PatternForm({ pattern }: { pattern?: ManagedPattern }) {
+  const { m, count } = useText();
+  const { manage: text, field } = m;
   const [algorithm, setAlgorithm] = useState(pattern?.algorithm ?? "");
   const [size, setSize] = useState<CubeSize>(pattern?.cubeSize ?? 3);
   const moves = splitMoves(algorithm);
@@ -100,18 +109,18 @@ function PatternForm({ pattern }: { pattern?: ManagedPattern }) {
         pattern ? (
           <Button variant="ghost">
             <Pencil className="icon" aria-hidden />
-            Ubah
+            {text.edit}
           </Button>
         ) : (
           <Button>
             <Plus className="icon" aria-hidden />
-            Tambah pola
+            {text.addPattern}
           </Button>
         )
       }
-      title={pattern ? "Ubah pola" : "Tambah pola"}
-      submitLabel="Simpan pola"
-      saved="Pola disimpan"
+      title={pattern ? text.editPattern : text.addPattern}
+      submitLabel={text.savePattern}
+      saved={text.patternSaved}
       url={
         pattern ? `/api/admin/patterns/${pattern.id}` : "/api/admin/patterns"
       }
@@ -133,7 +142,7 @@ function PatternForm({ pattern }: { pattern?: ManagedPattern }) {
       <div className="columns items-start">
         <div className="stack">
           <label className="field">
-            Nama pola
+            {field.name}
             <input
               name="name"
               required
@@ -142,9 +151,10 @@ function PatternForm({ pattern }: { pattern?: ManagedPattern }) {
             />
           </label>
           <label className="field">
-            Algoritma
+            {field.algorithm}
             <input
               name="algorithm"
+              dir="ltr"
               required
               maxLength={400}
               autoComplete="off"
@@ -155,49 +165,52 @@ function PatternForm({ pattern }: { pattern?: ManagedPattern }) {
             />
             <small aria-live="polite">
               {wrong
-                ? `"${wrong}" bukan gerakan yang dikenal untuk kubus ${size}x${size}.`
+                ? fill(text.unknownMove, {
+                    move: wrong,
+                    size: `${size}x${size}`,
+                  })
                 : moves.length
-                  ? `${moves.length} gerakan. Pratinjau mengikuti isian ini.`
-                  : "Pisahkan gerakan dengan spasi, misalnya R2 U' F."}
+                  ? count(text.previewFollows, moves.length)
+                  : text.movesHelp}
             </small>
           </label>
         </div>
         <MiniCube
           size={size}
           algorithm={wrong ? "" : algorithm}
-          label="Pratinjau hasil algoritma"
+          label={text.previewLabel}
           className="h-[200px] w-full"
         />
       </div>
       <div className="columns">
         <label className="field">
-          Kategori
+          {m.patterns.category}
           <select
             name="category"
             defaultValue={pattern?.category ?? "geometris"}
           >
             {CATEGORIES.map((category) => (
               <option key={category} value={category}>
-                {capitalize(category)}
+                {m.patterns.categories[category]}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          Kesulitan
+          {m.patterns.difficulty}
           <select
             name="difficulty"
             defaultValue={pattern?.difficulty ?? "mudah"}
           >
             {DIFFICULTIES.map((difficulty) => (
               <option key={difficulty} value={difficulty}>
-                {capitalize(difficulty)}
+                {m.patterns.difficulties[difficulty]}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          Ukuran
+          {m.common.size}
           <select
             value={size}
             onChange={(e) => setSize(Number(e.target.value) as CubeSize)}
@@ -211,7 +224,7 @@ function PatternForm({ pattern }: { pattern?: ManagedPattern }) {
         </label>
       </div>
       <label className="field">
-        Penjelasan
+        {field.description}
         <textarea
           name="description"
           required

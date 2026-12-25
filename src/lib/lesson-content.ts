@@ -1,5 +1,4 @@
 import {
-  MASKS,
   applyMoves,
   invertMoves,
   isMask,
@@ -47,9 +46,19 @@ export type LessonBlock =
   | { type: "notation" }
   | { type: "demo"; demo: Demo };
 
-type Problem = { line: number; message: string };
+/** A mistake in the text. The words for it are in src/i18n. */
+export type LessonProblem = {
+  line: number;
+  key: "move" | "repeat" | "mask" | "setting" | "unclosed" | "block";
+  /** The part that was not understood. */
+  value?: string;
+};
 
-function readDemo(lines: string[], at: number, problems: Problem[]): Demo {
+function readDemo(
+  lines: string[],
+  at: number,
+  problems: LessonProblem[],
+): Demo {
   const demo: Demo = {
     title: null,
     hold: [],
@@ -71,12 +80,13 @@ function readDemo(lines: string[], at: number, problems: Problem[]): Demo {
       return;
     }
     const [, key, value] = setting;
-    const fail = (message: string) => problems.push({ line: at + i, message });
+    const fail = (key: LessonProblem["key"], value?: string) =>
+      problems.push({ line: at + i, key, value });
     const moves = () => {
       const list = splitMoves(value);
       const wrong = unknownMove(list, 3);
       if (wrong) {
-        fail(`Notasi "${wrong}" tidak dikenal.`);
+        fail("move", wrong);
         return [];
       }
       return list;
@@ -89,23 +99,22 @@ function readDemo(lines: string[], at: number, problems: Problem[]): Demo {
     else if (key === "ulang") {
       const n = Number(value);
       if (Number.isInteger(n) && n >= 1 && n <= 12) demo.repeat = n;
-      else fail("Isi ulang dengan angka 1 sampai 12.");
+      else fail("repeat");
     } else if (key === "sorot") {
       if (isMask(value)) demo.mask = value;
-      else
-        fail(`Sorotan "${value}" tidak ada. Pilihannya: ${MASKS.join(", ")}.`);
-    } else fail(`Pengaturan "${key}" tidak dikenal.`);
+      else fail("mask", value);
+    } else fail("setting", key);
   });
   return demo;
 }
 
 export function parseLesson(content: string): {
   blocks: LessonBlock[];
-  problems: Problem[];
+  problems: LessonProblem[];
 } {
   const lines = content.replace(/\r\n?/g, "\n").split("\n");
   const blocks: LessonBlock[] = [];
-  const problems: Problem[] = [];
+  const problems: LessonProblem[] = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i].trim();
@@ -117,21 +126,14 @@ export function parseLesson(content: string): {
       let end = start;
       while (end < lines.length && lines[end].trim() !== ":::") end++;
       if (end === lines.length)
-        problems.push({
-          line: i + 1,
-          message: `Blok ":::${name}" belum ditutup dengan ":::".`,
-        });
+        problems.push({ line: i + 1, key: "unclosed", value: name });
       if (name === "notasi") blocks.push({ type: "notation" });
       else if (name === "peraga")
         blocks.push({
           type: "demo",
           demo: readDemo(lines.slice(start, end), start + 1, problems),
         });
-      else
-        problems.push({
-          line: i + 1,
-          message: `Blok "${name}" tidak dikenal. Pakai "peraga" atau "notasi".`,
-        });
+      else problems.push({ line: i + 1, key: "block", value: name });
       i = end + 1;
     } else if (line.startsWith("## ")) {
       blocks.push({ type: "heading", text: line.slice(3).trim() });

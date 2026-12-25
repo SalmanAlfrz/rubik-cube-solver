@@ -41,6 +41,7 @@ Project-scoped MCP files for Codex, Claude Code, Cursor, and VS Code are include
 - `src/app`: Next.js App Router pages. Server Components by default; use client components for interaction.
 - `src/app/masuk`, `src/app/daftar`: signin/signup. Pages for guests use `getSession()`; `src/app/kelola` uses `requirePermission()`.
 - `src/lib/cube/`, `src/solver/`: cube states and moves, and the solver engine with one module per size. See `docs/architecture.md`.
+- `src/i18n/`: every text on the pages, in 21 languages. Do not write texts in components; add them to `messages/id.ts` and to the other languages. See `docs/architecture.md`.
 - `src/lib/auth.ts`, `auth-client.ts`, `session.ts`: Better Auth server, browser client, and real database-backed session checks. Keep `nextCookies()` last in the plugin list.
 - `src/lib/permissions.ts`: shared access control statement and roles for the Better Auth admin plugin. Imported by both the server and browser client, so keep it free of secrets and server-only imports.
 - `src/db/schema/`, `src/db/index.ts`, `drizzle/`: PostgreSQL tables, shared node-postgres pool, committed migrations. Run on Node.js with a persistent PostgreSQL server.

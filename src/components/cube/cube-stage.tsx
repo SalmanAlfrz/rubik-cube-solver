@@ -12,7 +12,9 @@ import dynamic from "next/dynamic";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { MiniCube } from "./mini-cube";
 import type { SceneProps, ViewState } from "./scene";
-import type { CubeSize } from "@/lib/cube";
+import { useText } from "@/i18n/client";
+import { fill } from "@/i18n/text";
+import { PALETTE, type CubeSize } from "@/lib/cube";
 
 const Canvas = dynamic(() => import("./cube-canvas"), { ssr: false });
 
@@ -64,7 +66,9 @@ export function CubeStage({
     glide: null,
   });
   const redraw = useRef<() => void>(() => {});
-  const [letters, setLetters] = useState(false);
+  const [showLetters, setShowLetters] = useState(false);
+  const { m } = useText();
+  const text = m.cube;
   const unfolded = useRef(false);
 
   useEffect(() => {
@@ -184,7 +188,7 @@ export function CubeStage({
           <Canvas
             {...scene}
             size={size}
-            letters={letters}
+            letters={showLetters ? m.letter : undefined}
             viewRef={view}
             redrawRef={redraw}
             inset={tools ? 60 : 0}
@@ -196,8 +200,8 @@ export function CubeStage({
           <button
             type="button"
             className="stage-tool"
-            title="Perbesar"
-            aria-label="Perbesar kubus"
+            title={text.zoomIn}
+            aria-label={text.zoomIn}
             onClick={() => setZoom(view.current.zoom * 1.15)}
           >
             <Plus className="icon" aria-hidden />
@@ -205,8 +209,8 @@ export function CubeStage({
           <button
             type="button"
             className="stage-tool"
-            title="Perkecil"
-            aria-label="Perkecil kubus"
+            title={text.zoomOut}
+            aria-label={text.zoomOut}
             onClick={() => setZoom(view.current.zoom / 1.15)}
           >
             <Minus className="icon" aria-hidden />
@@ -214,8 +218,8 @@ export function CubeStage({
           <button
             type="button"
             className="stage-tool"
-            title="Kembalikan sudut pandang"
-            aria-label="Kembalikan sudut pandang"
+            title={text.resetView}
+            aria-label={text.resetView}
             onClick={() => {
               view.current.zoom = zoom;
               glideTo(look);
@@ -226,10 +230,14 @@ export function CubeStage({
           <button
             type="button"
             className="stage-tool"
-            title="Huruf warna: P putih, K kuning, M merah, O oranye, B biru, H hijau"
-            aria-label="Tampilkan huruf warna di stiker"
-            aria-pressed={letters}
-            onClick={() => setLetters(!letters)}
+            title={fill(text.letterList, {
+              list: PALETTE.map((f) => `${m.letter[f]} ${m.color[f]}`).join(
+                ", ",
+              ),
+            })}
+            aria-label={text.letters}
+            aria-pressed={showLetters}
+            onClick={() => setShowLetters(!showLetters)}
           >
             <span aria-hidden>Aa</span>
           </button>

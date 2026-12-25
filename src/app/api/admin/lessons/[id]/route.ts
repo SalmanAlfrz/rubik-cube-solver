@@ -6,8 +6,7 @@ import { updateLessonSchema } from "@/validators/lessons";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 const manage = { lessons: ["manage" as const] };
-const missing = () =>
-  new ApiError(404, "NOT_FOUND", "Materi ini sudah tidak ada.");
+const missing = () => new ApiError(404, "NOT_FOUND");
 
 export function PATCH(request: Request, context: Context) {
   return withApiPermission(request, manage, async () => {
@@ -15,12 +14,7 @@ export function PATCH(request: Request, context: Context) {
     const input = updateLessonSchema.parse(await readJson(request));
     const lesson = await updateLesson(id, input);
     if (lesson === "missing") throw missing();
-    if (lesson === "slug-taken")
-      throw new ApiError(
-        409,
-        "SLUG_TAKEN",
-        "Alamat halaman ini sudah dipakai materi lain.",
-      );
+    if (lesson === "slug-taken") throw new ApiError(409, "SLUG_TAKEN");
     return Response.json({ data: lesson });
   });
 }

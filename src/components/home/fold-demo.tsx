@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CubeStage, FoldToggle } from "@/components/cube";
+import { useText } from "@/i18n/client";
 
 export function FoldDemo({ state }: { state: string }) {
   const [unfolded, setUnfolded] = useState(false);
@@ -12,7 +13,7 @@ export function FoldDemo({ state }: { state: string }) {
         state={state}
         unfolded={unfolded}
         style={{ height: 420 }}
-        label="Kubus yang bisa dibentangkan menjadi jaring-jaring enam sisi"
+        label={useText().m.home.foldDemo}
       />
       <FoldToggle unfolded={unfolded} onChange={setUnfolded} />
     </div>

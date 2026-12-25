@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { AlertDialog } from "radix-ui";
+import { useText } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 
 /** Asks before something is deleted for good. */
@@ -18,6 +19,7 @@ export function ConfirmDialog({
   confirmLabel: string;
   onConfirm: () => Promise<void> | void;
 }) {
+  const { m } = useText();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   return (
@@ -45,7 +47,7 @@ export function ConfirmDialog({
                 {confirmLabel}
               </Button>
               <AlertDialog.Cancel asChild>
-                <Button variant="outline">Batal</Button>
+                <Button variant="outline">{m.common.cancel}</Button>
               </AlertDialog.Cancel>
             </div>
           </div>

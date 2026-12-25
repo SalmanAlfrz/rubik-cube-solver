@@ -1,6 +1,7 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { stateAfter } from "../src/lib/cube/index.ts";
-import { setRole, signUp } from "./helpers";
+import { open, setRole, signUp } from "./helpers";
 
 const main = (page: Page) => page.getByRole("main");
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -18,7 +19,7 @@ async function confirmDelete(page: Page) {
 
 test("a solution is saved, opened again, and deleted", async ({ page }) => {
   await signUp(page.request, "Penyimpan");
-  await page.goto(`/solusi?kubus=${stateAfter(3, ["R", "U", "F"])}`);
+  await open(page, `/solusi?rubik=${stateAfter(3, ["R", "U", "F"])}`);
   await expect(
     page.getByRole("heading", { name: "Selesai dalam 3 langkah" }),
   ).toBeVisible({ timeout: 20_000 });
@@ -48,18 +49,27 @@ test("a solution is saved, opened again, and deleted", async ({ page }) => {
   await confirmDelete(page);
   await expect(main(page)).toContainText("Belum ada solusi tersimpan");
   for (const id of ["bukan-id", crypto.randomUUID()]) {
-    await page.goto(`/riwayat/${id}`);
+    await open(page, `/riwayat/${id}`);
     await expect(main(page)).toContainText("tidak ditemukan");
   }
 });
 
 test("lessons remember how far someone is", async ({ page }) => {
   await signUp(page.request, "Pelajar");
-  await page.goto("/belajar");
+  await open(page, "/belajar");
   await expect(main(page)).toContainText("0 dari 9 materi selesai");
+  await page.route(
+    "**/progress",
+    async (route) => {
+      await delay(1500);
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await main(page).getByRole("link", { name: "Mulai belajar" }).click();
   const finish = main(page).getByRole("button", { name: "Tandai selesai" });
   await expect(finish).toBeVisible();
+  // Going back before the start is saved: the list catches up by itself.
   await page.getByRole("link", { name: "Semua materi" }).click();
   await expect(main(page)).toContainText("Sedang dipelajari");
   await main(page).getByRole("link", { name: "Lanjutkan materi 1" }).click();
@@ -77,7 +87,7 @@ test("lessons remember how far someone is", async ({ page }) => {
 test("the timer keeps times for the history", async ({ page }) => {
   await signUp(page.request, "Pembalap");
   // The clicked link keeps the focus; space has to reach the timer anyway.
-  await page.goto("/");
+  await open(page, "/");
   await page.getByRole("banner").getByRole("link", { name: "Timer" }).click();
   await expect(
     main(page).getByRole("button", { name: "Acakan lain" }),
@@ -118,19 +128,19 @@ test("the timer keeps times for the history", async ({ page }) => {
 
 test("admins write lessons and patterns, others cannot", async ({ page }) => {
   const email = await signUp(page.request, "Pengelola");
-  await page.goto("/kelola/materi");
+  await open(page, "/kelola/materi");
   await expect(main(page)).toContainText("tidak ditemukan");
   await expect(page.getByRole("link", { name: "Kelola" })).toHaveCount(0);
 
   await setRole(email, "admin");
-  await page.goto("/");
+  await open(page, "/");
   await page.getByRole("link", { name: "Kelola" }).click();
   await main(page).getByRole("button", { name: "Tambah materi" }).click();
   await dialog(page)
     .getByRole("textbox", { name: "Judul", exact: true })
-    .fill("Cara Memegang Kubus");
+    .fill("Cara Memegang Rubik");
   await expect(dialog(page).getByLabel("Alamat halaman")).toHaveValue(
-    "cara-memegang-kubus",
+    "cara-memegang-rubik",
   );
   await dialog(page).getByLabel("Ringkasan").fill("Posisi tangan yang enak.");
   const content = dialog(page).getByLabel("Isi materi");
@@ -144,28 +154,28 @@ test("admins write lessons and patterns, others cannot", async ({ page }) => {
   await expect(dialog(page)).toHaveCount(0);
 
   // A draft: the admin can look at it, the academy does not list it.
-  await main(page).getByRole("link", { name: "Cara Memegang Kubus" }).click();
+  await main(page).getByRole("link", { name: "Cara Memegang Rubik" }).click();
   await expect(main(page)).toContainText("Draf, baru terlihat oleh admin");
   await page.getByRole("link", { name: "Semua materi" }).click();
   await expect(
     page.getByRole("heading", { name: "Belajar dari nol" }),
   ).toBeVisible();
-  await expect(main(page)).not.toContainText("Cara Memegang Kubus");
-  await page.goto("/kelola/materi");
+  await expect(main(page)).not.toContainText("Cara Memegang Rubik");
+  await open(page, "/kelola/materi");
   await main(page)
-    .getByRole("switch", { name: "Tayangkan Cara Memegang Kubus" })
+    .getByRole("switch", { name: "Tayangkan Cara Memegang Rubik" })
     .click();
   await expect(
-    main(page).getByRole("switch", { name: "Tayangkan Cara Memegang Kubus" }),
+    main(page).getByRole("switch", { name: "Tayangkan Cara Memegang Rubik" }),
   ).toBeChecked();
-  await page.goto("/belajar");
-  await expect(main(page)).toContainText("Cara Memegang Kubus");
-  await page.goto("/kelola/materi");
+  await open(page, "/belajar");
+  await expect(main(page)).toContainText("Cara Memegang Rubik");
+  await open(page, "/kelola/materi");
   await main(page)
-    .getByRole("button", { name: "Hapus Cara Memegang Kubus" })
+    .getByRole("button", { name: "Hapus Cara Memegang Rubik" })
     .click();
   await confirmDelete(page);
-  await expect(main(page)).not.toContainText("Cara Memegang Kubus");
+  await expect(main(page)).not.toContainText("Cara Memegang Rubik");
 
   await main(page).getByRole("link", { name: "Pola" }).click();
   await expect(page).toHaveURL("/kelola/pola");
@@ -187,7 +197,7 @@ test("admins write lessons and patterns, others cannot", async ({ page }) => {
 });
 
 test("the pattern library can be filtered and played", async ({ page }) => {
-  await page.goto("/pola");
+  await open(page, "/pola");
   const cards = main(page).locator(".gallery > li");
   const all = await cards.count();
   await main(page).getByRole("button", { name: "Gambar" }).click();

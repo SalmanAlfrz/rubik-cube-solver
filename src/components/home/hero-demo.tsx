@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { CubeStage, MoveTiles, PlayButton, usePlayer } from "@/components/cube";
+import { useText } from "@/i18n/client";
 import { invertMoves, splitMoves, stateAfter } from "@/lib/cube";
 
 const MOVES = splitMoves("R U' F2 D B' L2 U R' F D2 L B2 U' R2 F' D L' U2");
@@ -16,6 +17,7 @@ export function HeroDemo({ children }: { children: ReactNode }) {
     initialSpeed: 1.25,
   });
   const { play } = player;
+  const { m, count } = useText();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setTimeout(play, 900);
@@ -32,13 +34,13 @@ export function HeroDemo({ children }: { children: ReactNode }) {
           turn={player.turn}
           onTurnEnd={player.settle}
           zoom={1.05}
-          label={`Kubus 3x3 acak yang diselesaikan dalam ${MOVES.length} langkah. Geser untuk memutar.`}
+          label={count(m.home.demo, MOVES.length)}
         />
       </div>
       <div className="ribbon on-dark">
         <div className="wrap">
           <PlayButton player={player} className="btn" />
-          <MoveTiles player={player} label="Langkah kubus di atas" />
+          <MoveTiles player={player} label={m.home.demoMoves} />
         </div>
       </div>
     </div>

@@ -447,9 +447,12 @@ function nameCenters(sides: Record<Face, Shot>): Names[] {
 }
 
 const mean = (labs: Lab[]) =>
-  [0, 1, 2].map(
-    (k) => labs.reduce((sum, lab) => sum + lab[k], 0) / labs.length,
-  ) as Lab;
+  [0, 1, 2, 3].map((k) => {
+    const known = labs.flatMap((lab) => lab[k] ?? []);
+    return known.length
+      ? known.reduce((sum, v) => sum + v, 0) / known.length
+      : null;
+  }) as Lab;
 
 /** Gives every color to exactly nine stickers, at the least total distance. */
 function shareColors(labs: Lab[]): { colors: Face[]; far: number[][] } {

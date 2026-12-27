@@ -374,6 +374,40 @@ test("orange next to red stays orange, on a real cube in front of a webcam", () 
   assert.equal(liveColors(scan).join(""), "LRLLRRRRR");
 });
 
+test("red is red from the first side on, also on a webcam with deep colors", () => {
+  // Measured in a picture, at a moment when no red or orange center was seen.
+  const green = [
+    [238, 31, 16],
+    [0, 117, 56],
+    [0, 116, 52],
+    [210, 203, 0],
+    [0, 130, 64],
+    [0, 123, 60],
+    [233, 238, 21],
+    [0, 148, 94],
+    [1, 141, 79],
+  ];
+  const view = { cube: true, cells: green };
+  let scan = scanReducer(NEW_SCAN, { type: "frame", view, now: 0 });
+  assert.equal(liveColors(scan).join(""), "RFFDFFDFF");
+  scan = scanReducer(NEW_SCAN, { type: "take", view });
+  assert.equal(sideColors(scan.sides, "F").join(""), "RFFDFFDFF");
+  // The orange of that webcam stays orange, in all the light that it got.
+  for (const orange of [
+    [255, 65, 0],
+    [255, 84, 0],
+    [250, 115, 39],
+    [254, 106, 2],
+  ]) {
+    const cells = green.map((rgb, i) => (i === 0 ? orange : rgb));
+    const { sides } = scanReducer(NEW_SCAN, {
+      type: "take",
+      view: { cube: true, cells },
+    });
+    assert.equal(sideColors(sides, "F")[0], "L", orange.join(","));
+  }
+});
+
 test("the plastic of a cube without stickers is told apart, also with a shine", () => {
   const plastic = {
     U: [232, 236, 240],

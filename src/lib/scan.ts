@@ -4,7 +4,8 @@ import { COLORS, FACES, type Face } from "./cube/index.ts";
 // picture ever leaves the device.
 
 export type Rgb = [number, number, number];
-export type Lab = [number, number, number];
+/** CIE Lab, and how far a reddish color leans to orange. */
+export type Lab = [number, number, number, number | null];
 /** What each color can look like right now. */
 export type References = Record<Face, Lab[]>;
 
@@ -14,11 +15,23 @@ const linear = (v: number) => {
 };
 const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
 
+/**
+ * Orange has more green than blue in it, red has not. As a part of the red that
+ * stays the same in a shadow, in a reflection and under a lamp. Lab does not
+ * tell: the red of one webcam has the same hue there as the orange of another.
+ */
+function lean([R, G, B]: Rgb) {
+  const deep = R - Math.min(G, B);
+  if (R < G || R < B || deep < R / 2) return null;
+  // Measured: at most 0.01 on red stickers, and at least 0.04 on orange ones.
+  return Math.min(1, Math.max(0, (G - B) / deep / 0.05));
+}
+
 const labOf = ([R, G, B]: Rgb): Lab => {
   const x = f((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047);
   const y = f(0.2126 * R + 0.7152 * G + 0.0722 * B);
   const z = f((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
-  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z), lean([R, G, B])];
 };
 const toLinear = (rgb: Rgb) => rgb.map(linear) as Rgb;
 
@@ -27,8 +40,8 @@ export const toLab = (rgb: Rgb): Lab => labOf(toLinear(rgb));
 
 /**
  * How different two colors look. A shadow changes the brightness and a
- * reflection washes the color out, but both leave the hue mostly alone. Hue is
- * also all that tells red from orange, so it counts most.
+ * reflection washes the color out, but both leave the hue mostly alone, so that
+ * counts most.
  */
 export function distance(a: Lab, b: Lab) {
   const chroma = Math.hypot(a[1], a[2]) - Math.hypot(b[1], b[2]);
@@ -36,7 +49,13 @@ export function distance(a: Lab, b: Lab) {
     0,
     (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 - chroma ** 2,
   );
-  return Math.hypot((a[0] - b[0]) * 0.35, chroma * 0.6, Math.sqrt(hue) * 1.4);
+  const orange = a[3] === null || b[3] === null ? 0 : a[3] - b[3];
+  return Math.hypot(
+    (a[0] - b[0]) * 0.35,
+    chroma * 0.6,
+    Math.sqrt(hue) * 1.4,
+    orange * 30,
+  );
 }
 
 /** How much one spot changed between two pictures in the same light. */
@@ -48,8 +67,9 @@ export const distanceTo = (lab: Lab, looks: Lab[]) =>
   Math.min(...looks.map((look) => distance(lab, look)));
 
 /**
- * What a webcam makes of the colors in good light: on stickers, and on two
- * kinds of colored plastic. The orange of one cube is redder than another's.
+ * What webcams make of the colors in good light: on stickers, and on colored
+ * plastic. The orange of one cube is redder than another's, and the last webcam
+ * makes all colors deeper.
  */
 const LOOKS = [
   Object.fromEntries(
@@ -73,6 +93,14 @@ const LOOKS = [
     D: [250, 230, 50],
     L: [255, 125, 40],
     B: [40, 110, 220],
+  } satisfies Record<Face, Rgb>,
+  {
+    U: [240, 242, 245],
+    R: [238, 31, 16],
+    F: [0, 130, 64],
+    D: [225, 220, 10],
+    L: [255, 80, 8],
+    B: [0, 70, 170],
   } satisfies Record<Face, Rgb>,
 ].map(
   (look) =>

@@ -9,8 +9,10 @@ import {
   type Vec,
 } from "./cube/index.ts";
 import {
+  change,
   colorsInLight,
   distance,
+  distanceTo,
   readColor,
   toLab,
   type Lab,
@@ -129,6 +131,13 @@ export function placesOn(front: Face, up: Face): number[] {
   });
 }
 
+/** The middle cell on the edge of a side that touches another side. */
+function cellToward(front: Face, up: Face, other: Face) {
+  if (other === up) return 1;
+  if (other === opposite(up)) return 7;
+  return other === rightOf({ front, up }) ? 5 : 3;
+}
+
 /** One side as the camera saw it, and the side that was on top then. */
 export type Shot = { cells: Rgb[]; up: Face };
 export type Sides = Partial<Record<Face, Shot>>;
@@ -200,8 +209,19 @@ export function learnedColors(sides: Sides): References {
   ) as Partial<Record<Face, Rgb>>;
   const colors = colorsInLight(centers);
   for (const face of FACES)
-    if (centers[face]) colors[face] = toLab(centers[face]);
+    if (centers[face]) colors[face] = [toLab(centers[face])];
   return colors;
+}
+
+/** The nine colors in the aiming square right now, as they are held. */
+export function liveColors({ sides, live }: Scan): Face[] | null {
+  if (!live) return null;
+  // Its own center was seen in the same light as the stickers around it.
+  const shot = { cells: live.cells, up: live.face };
+  const colors = learnedColors({ ...sides, [live.face]: shot });
+  return live.cells.map((rgb, i) =>
+    i === 4 ? live.face : readColor(rgb, colors),
+  );
 }
 
 /** The side a center belongs to. In doubt it is the one we asked for. */
@@ -215,13 +235,13 @@ function sideWith(
   const colors = learnedColors(scan.sides);
   const wanted = guidance(scan).to.front;
   const far = (face: Face) =>
-    distance(lab, colors[face]) -
+    distanceTo(lab, colors[face]) -
     (face === wanted && !scan.sides[face] ? trust : 0);
   return from.reduce((best, face) => (far(face) < far(best) ? face : best));
 }
 
 const apart = (a: Rgb[], b: Rgb[]) =>
-  a.map((rgb, i) => distance(toLab(rgb), toLab(b[i])));
+  a.map((rgb, i) => change(toLab(rgb), toLab(b[i])));
 const isSteady = (before: Rgb[], now: Rgb[]) =>
   apart(before, now).every((d) => d < 14);
 const blend = (before: Rgb[], now: Rgb[]) =>
@@ -346,11 +366,14 @@ const orders = <T>(list: T[]): T[][] =>
         orders(list.filter((_, j) => j !== i)).map((rest) => [item, ...rest]),
       );
 
+type Names = Record<Face, Face>;
+
 /**
- * Names the six centers all at once. Red can pass for orange as long as the
- * real orange has not been seen; next to each other there is no mistaking them.
+ * Names the six centers all at once, the likeliest ways first. Red can pass for
+ * orange as long as the real orange has not been seen; next to each other they
+ * are easier to tell apart.
  */
-function nameCenters(sides: Record<Face, Shot>): Record<Face, Face> {
+function nameCenters(sides: Record<Face, Shot>): Names[] {
   const centers = Object.fromEntries(
     FACES.map((face) => [face, sides[face].cells[4]]),
   ) as Record<Face, Rgb>;
@@ -359,19 +382,17 @@ function nameCenters(sides: Record<Face, Shot>): Record<Face, Face> {
   const cost = (names: Face[]) =>
     names.reduce(
       (sum, name, i) =>
-        sum + distance(labs[i], colors[name]) + (name === FACES[i] ? 0 : 5),
+        sum + distanceTo(labs[i], colors[name]) + (name === FACES[i] ? 0 : 5),
       0,
     );
-  let best: Face[] = [...FACES];
-  let least = cost(best);
-  for (const names of orders([...FACES])) {
-    const sum = cost(names);
-    if (sum < least) [best, least] = [names, sum];
-  }
-  return Object.fromEntries(FACES.map((face, i) => [face, best[i]])) as Record<
-    Face,
-    Face
-  >;
+  return orders([...FACES])
+    .map((names) => ({ names, cost: cost(names) }))
+    .sort((a, b) => a.cost - b.cost)
+    .slice(0, 3)
+    .map(
+      ({ names }) =>
+        Object.fromEntries(FACES.map((face, i) => [face, names[i]])) as Names,
+    );
 }
 
 const mean = (labs: Lab[]) =>
@@ -418,61 +439,119 @@ function shareColors(labs: Lab[]): { colors: Face[]; far: number[][] } {
   return { colors: names.map((f) => FACES[f]), far };
 }
 
-/**
- * The whole cube from its six sides. Each color belongs on nine stickers, and
- * few arrangements of stickers are a cube that exists. That corrects most
- * misread stickers, and sides that were held another way than we asked.
- */
-export function readCube(seen: Record<Face, Shot>): string {
-  const names = nameCenters(seen);
+/** A cube put together from its sides, and other ways to read the same. */
+function assemble(seen: Record<Face, Shot>, names: Names) {
   const shots = {} as Record<Face, Shot>;
   for (const face of FACES)
     shots[names[face]] = { cells: seen[face].cells, up: names[seen[face].up] };
 
-  // Sticker `i` of the state for each cell, when a side has `up` on top.
-  const at = (face: Face, up: Face) =>
-    placesOn(face, up).map((place) => faceStart(3, face) + place);
   // A swapped pair of names can leave a side with itself on top.
   const ups = FACES.map((face) =>
     around(face).includes(shots[face].up) ? shots[face].up : upright(face).up,
   );
   const labs = FACES.flatMap((face) => shots[face].cells.map(toLab));
   const { colors, far } = shareColors(labs);
-  const build = (list: Face[], sides: Face[]) => {
-    const state: Face[] = [];
-    FACES.forEach((face, f) =>
-      at(face, sides[f]).forEach((to, i) => (state[to] = list[f * 9 + i])),
+  // Where each cell belongs in the state, when the sides are held like this.
+  const spots = (held: Face[]) =>
+    FACES.flatMap((face, f) =>
+      placesOn(face, held[f]).map((place) => faceStart(3, face) + place),
     );
+  const build = (list: Face[], to: number[]) => {
+    const state: Face[] = [];
+    list.forEach((color, i) => (state[to[i]] = color));
     return state.join("");
   };
+  const asHeld = spots(ups);
 
-  const plain = build(colors, ups);
-  if (isPossible(plain)) return plain;
-
-  // Two stickers that could just as well be each other's color.
-  const swaps: { i: number; j: number; cost: number }[] = [];
-  for (let i = 0; i < 54; i++)
-    for (let j = i + 1; j < 54; j++) {
-      if (colors[i] === colors[j] || i % 9 === 4 || j % 9 === 4) continue;
-      const [a, b] = [FACES.indexOf(colors[i]), FACES.indexOf(colors[j])];
-      const cost = far[i][b] + far[j][a] - far[i][a] - far[j][b];
-      if (cost < 40) swaps.push({ i, j, cost });
+  /** Trades two stickers that could just as well be each other's color. */
+  function traded(): string | undefined {
+    type Swap = { i: number; j: number; cost: number };
+    const swaps: Swap[] = [];
+    for (let i = 0; i < 54; i++)
+      for (let j = i + 1; j < 54; j++) {
+        if (colors[i] === colors[j] || i % 9 === 4 || j % 9 === 4) continue;
+        const [a, b] = [FACES.indexOf(colors[i]), FACES.indexOf(colors[j])];
+        const cost = far[i][b] + far[j][a] - far[i][a] - far[j][b];
+        if (cost < 40) swaps.push({ i, j, cost });
+      }
+    swaps.sort((a, b) => a.cost - b.cost);
+    // One pair, or two of the likeliest, whichever is the smallest change.
+    const likely = swaps.slice(0, 40);
+    const fixes = [
+      ...swaps.slice(0, 60).map((swap) => [swap]),
+      ...likely.flatMap((a, n) =>
+        likely
+          .slice(n + 1)
+          .filter((b) => new Set([a.i, a.j, b.i, b.j]).size === 4)
+          .map((b) => [a, b]),
+      ),
+    ];
+    const price = (fix: Swap[]) => fix.reduce((sum, { cost }) => sum + cost, 0);
+    fixes.sort((a, b) => price(a) - price(b));
+    for (const fix of fixes) {
+      const list = [...colors];
+      for (const { i, j } of fix) [list[i], list[j]] = [list[j], list[i]];
+      const state = build(list, asHeld);
+      if (isPossible(state)) return state;
     }
-  swaps.sort((a, b) => a.cost - b.cost);
-  for (const { i, j } of swaps.slice(0, 60)) {
-    const list = [...colors];
-    [list[i], list[j]] = [list[j], list[i]];
-    const state = build(list, ups);
-    if (isPossible(state)) return state;
   }
 
-  // The colors are fine, but some sides were turned another way.
-  for (let n = 0; n < 4 ** 6; n++) {
-    const sides = FACES.map(
-      (face, f) => around(face)[Math.floor(n / 4 ** f) % 4],
-    );
-    const state = build(colors, sides);
-    if (isPossible(state)) return state;
+  /**
+   * The colors are fine, but some sides were turned another way: as few as
+   * possible. Two stickers that meet at an edge tell early that it is wrong.
+   */
+  function rolledSides(): string | undefined {
+    const search = (
+      held: Face[],
+      edges: (string | null)[],
+      rolls: number,
+    ): string | undefined => {
+      const f = held.length;
+      if (f === FACES.length) {
+        const state = rolls ? "" : build(colors, spots(held));
+        return state && isPossible(state) ? state : undefined;
+      }
+      for (const up of around(FACES[f])) {
+        const left = rolls - (up === ups[f] ? 0 : 1);
+        if (left < 0) continue;
+        const met = FACES.slice(0, f)
+          .filter((other) => other !== opposite(FACES[f]))
+          .map((other) => {
+            const g = FACES.indexOf(other);
+            const here = colors[f * 9 + cellToward(FACES[f], up, other)];
+            const there = colors[g * 9 + cellToward(other, held[g], FACES[f])];
+            return here === there || here === opposite(there)
+              ? null
+              : [here, there].sort().join("");
+          });
+        // Every edge has two colors that touch, and there is one of each.
+        const all = [...edges, ...met];
+        if (met.includes(null) || new Set(all).size < all.length) continue;
+        const state = search([...held, up], all, left);
+        if (state) return state;
+      }
+    };
+    for (let rolls = 1; rolls <= FACES.length; rolls++) {
+      const state = search([], [], rolls);
+      if (state) return state;
+    }
   }
-  return plain;
+
+  return { plain: build(colors, asHeld), rolledSides, traded };
+}
+
+/**
+ * The whole cube from its six sides. Each color belongs on nine stickers, and
+ * few arrangements of stickers are a cube that exists. That corrects most
+ * misread stickers, and sides that were held another way than we asked.
+ */
+export function readCube(seen: Record<Face, Shot>): string {
+  const ways = nameCenters(seen).map((names) => assemble(seen, names));
+  // The smallest correction that gives a real cube.
+  for (const { plain } of ways) if (isPossible(plain)) return plain;
+  for (const { rolledSides, traded } of ways) {
+    const state = rolledSides() ?? traded();
+    if (state) return state;
+  }
+  return ways[0].plain;
 }

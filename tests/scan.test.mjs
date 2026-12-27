@@ -10,6 +10,7 @@ import {
 import {
   NEW_SCAN,
   guidance,
+  liveColors,
   missingSides,
   nextTurn,
   placesOn,
@@ -317,4 +318,56 @@ test("without help from the camera the button still works", () => {
     if (turn) pose = turnPose(pose, turn);
   }
   assert.equal(readCube(scan.sides), state);
+});
+
+test("orange next to red stays orange, on a real cube in front of a webcam", () => {
+  // Measured in a picture: orange on top, a pink reflection at the bottom.
+  const cells = [
+    [244, 86, 55],
+    [161, 9, 27],
+    [248, 88, 57],
+    [254, 90, 63],
+    [195, 18, 48],
+    [196, 31, 51],
+    [233, 82, 111],
+    [235, 93, 123],
+    [241, 97, 127],
+  ];
+  const view = { cube: true, cells };
+  const green = { cube: true, cells: Array(9).fill([40, 170, 85]) };
+  const alone = scanReducer(NEW_SCAN, { type: "frame", view, now: 0 });
+  assert.equal(liveColors(alone).join(""), "LRLLRRRRR");
+  // The same after the green side, like the guide asks.
+  let scan = scanReducer(NEW_SCAN, { type: "take", view: green });
+  scan = scanReducer(scan, { type: "frame", view, now: 0 });
+  assert.equal(liveColors(scan).join(""), "LRLLRRRRR");
+});
+
+test("the plastic of a cube without stickers is told apart, also with a shine", () => {
+  const plastic = {
+    U: [232, 236, 240],
+    R: [195, 18, 48],
+    F: [40, 180, 85],
+    D: [214, 234, 84],
+    L: [248, 88, 57],
+    B: [20, 85, 190],
+  };
+  const random = dice(9);
+  for (let n = 0; n < 40; n++) {
+    const state = stateAfter(3, scramble(3, random));
+    const sides = {};
+    for (const [front, up] of ["FU", "RU", "BU", "UR", "LD", "DB"]) {
+      // One row catches the light of the screen: brighter and a bit blue.
+      const row = Math.floor(random() * 3);
+      const cells = seenFrom(state, { front, up }).map((face, i) =>
+        plastic[face].map((v, c) =>
+          Math.floor(i / 3) === row
+            ? v + (255 - v) * [0.12, 0.14, 0.2][c]
+            : v * (0.85 + random() * 0.15),
+        ),
+      );
+      sides[front] = { cells, up };
+    }
+    assert.equal(readCube(sides), state);
+  }
 });

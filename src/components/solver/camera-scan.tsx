@@ -23,11 +23,11 @@ import { useText } from "@/i18n/client";
 import { fill } from "@/i18n/text";
 import { saveDraft } from "@/lib/browser-store";
 import { EMPTY, FILL_ORDER, type Face } from "@/lib/cube";
-import { readCamera, readColor } from "@/lib/scan";
+import { readCamera } from "@/lib/scan";
 import {
   NEW_SCAN,
   guidance,
-  learnedColors,
+  liveColors,
   missingSides,
   readCube,
   scanReducer,
@@ -177,14 +177,8 @@ export function CameraScan() {
   const found = live && !scan.sides[live.face] ? live : null;
   /** Left and right as they are in the picture. */
   const inPicture = <T,>(cells: T[]) => (mirror ? flipped(cells) : cells);
-  const colors = learnedColors(scan.sides);
-  const dots =
-    found &&
-    inPicture(
-      found.cells.map((rgb, i) =>
-        i === 4 ? found.face : readColor(rgb, colors),
-      ),
-    );
+  const seen = found && liveColors(scan);
+  const dots = seen && inPicture(seen);
   const pictureTurn = turn && (mirror ? FLIPPED_TURN[turn] : turn);
   const center = (face: Face) =>
     fill(m.fill.sideCenter, { side: m.side[face], color: m.color[face] });

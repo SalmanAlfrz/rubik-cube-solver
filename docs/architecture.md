@@ -62,7 +62,9 @@ The scanner looks at the picture ten times a second, in the browser; no picture 
 
 A hand shakes, so what the camera sees changes all the time. The instruction does not follow that: it changes only when a side is kept. The dots on the stickers show the rest.
 
-People do not always turn the way they are told. `scanReducer` therefore keeps track of how likely each way of holding the cube is. When two turns in a row bring nothing new, it stops guessing and goes all round with five turns that work however the cube is held. `readCube` gives every color exactly nine stickers and prefers a cube that can exist, which corrects most misread stickers. Visitors can still change colors on the next page.
+People do not always turn the way they are told. `scanReducer` therefore keeps track of how likely each way of holding the cube is. When two turns in a row bring nothing new, it stops guessing and goes all round with five turns that work however the cube is held.
+
+Red and orange are the hardest to tell apart. `colorsInLight` knows how the colors look on stickers and on two kinds of colored plastic, and `distance` counts hue more than brightness, because shadows and reflections change the hue least. `readCube` gives every color exactly nine stickers and prefers a cube that can exist, which corrects most misread stickers. Visitors can still change colors on the next page.
 
 Reading always uses the picture as the camera sees it. The mirror only changes what is shown, so `camera-scan.tsx` swaps left and right for the dots, the arrow and the text together. `tests/scan.test.mjs` draws cubes in different light, with and without stickers, and scans them.
 

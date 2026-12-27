@@ -5,8 +5,8 @@ import { COLORS, FACES, type Face } from "./cube/index.ts";
 
 export type Rgb = [number, number, number];
 export type Lab = [number, number, number];
-/** What each color looks like right now. */
-export type References = Record<Face, Lab>;
+/** What each color can look like right now. */
+export type References = Record<Face, Lab[]>;
 
 const linear = (v: number) => {
   const c = v / 255;
@@ -25,55 +25,96 @@ const toLinear = (rgb: Rgb) => rgb.map(linear) as Rgb;
 /** sRGB to CIE Lab, where equal distances look about equally different. */
 export const toLab = (rgb: Rgb): Lab => labOf(toLinear(rgb));
 
-/** Light changes brightness far more than hue, so brightness counts less. */
-export const distance = (a: Lab, b: Lab) =>
+/**
+ * How different two colors look. A shadow changes the brightness and a
+ * reflection washes the color out, but both leave the hue mostly alone. Hue is
+ * also all that tells red from orange, so it counts most.
+ */
+export function distance(a: Lab, b: Lab) {
+  const chroma = Math.hypot(a[1], a[2]) - Math.hypot(b[1], b[2]);
+  const hue = Math.max(
+    0,
+    (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 - chroma ** 2,
+  );
+  return Math.hypot((a[0] - b[0]) * 0.35, chroma * 0.6, Math.sqrt(hue) * 1.4);
+}
+
+/** How much one spot changed between two pictures in the same light. */
+export const change = (a: Lab, b: Lab) =>
   Math.hypot((a[0] - b[0]) * 0.45, a[1] - b[1], a[2] - b[2]);
 
-/** The sticker colors in good light. */
-const PLAIN = Object.fromEntries(
-  FACES.map((face) => [
-    face,
-    toLinear(
-      [1, 3, 5].map((i) =>
-        parseInt(COLORS[face].hex.slice(i, i + 2), 16),
-      ) as Rgb,
-    ),
-  ]),
-) as Record<Face, Rgb>;
+/** How far a color is from the nearest of these looks. */
+export const distanceTo = (lab: Lab, looks: Lab[]) =>
+  Math.min(...looks.map((look) => distance(lab, look)));
 
 /**
- * What the six colors look like in the light that these centers were seen in.
- * A lamp takes away the same part of red, green and blue from every sticker, so
- * a few known colors tell what the others will be.
+ * What a webcam makes of the colors in good light: on stickers, and on two
+ * kinds of colored plastic. The orange of one cube is redder than another's.
+ */
+const LOOKS = [
+  Object.fromEntries(
+    FACES.map((face) => [
+      face,
+      [1, 3, 5].map((i) => parseInt(COLORS[face].hex.slice(i, i + 2), 16)),
+    ]),
+  ) as Record<Face, Rgb>,
+  {
+    U: [235, 238, 240],
+    R: [195, 18, 48],
+    F: [45, 180, 85],
+    D: [214, 234, 84],
+    L: [248, 88, 57],
+    B: [20, 85, 190],
+  } satisfies Record<Face, Rgb>,
+  {
+    U: [240, 240, 240],
+    R: [220, 40, 45],
+    F: [60, 200, 70],
+    D: [250, 230, 50],
+    L: [255, 125, 40],
+    B: [40, 110, 220],
+  } satisfies Record<Face, Rgb>,
+].map(
+  (look) =>
+    Object.fromEntries(
+      FACES.map((face) => [face, toLinear(look[face])]),
+    ) as Record<Face, Rgb>,
+);
+
+/**
+ * What the six colors can look like in the light that these centers were seen
+ * in. A lamp takes away the same part of red, green and blue from every
+ * sticker, so a few known colors tell what the others will be.
  */
 export function colorsInLight(centers: Partial<Record<Face, Rgb>>): References {
   const known = FACES.filter((face) => centers[face]);
   const seen = known.map((face) => toLinear(centers[face]!));
   const total = (list: Rgb[], c: number) =>
     list.reduce((sum, rgb) => sum + rgb[c], 0);
-  const channels = [0, 1, 2].map((c) => ({
-    seen: total(seen, c),
-    plain: total(
-      known.map((face) => PLAIN[face]),
-      c,
-    ),
-  }));
-  const all = channels.reduce((sum, c) => sum + c.plain, 0);
-  const overall = all ? channels.reduce((sum, c) => sum + c.seen, 0) / all : 1;
-  // Green says little about red light: lean on the overall brightness then.
-  const light = channels.map((c) => (c.seen + 0.2 * overall) / (c.plain + 0.2));
+  const lit = LOOKS.map((look) => {
+    const plain = known.map((face) => look[face]);
+    const channels = [0, 1, 2].map((c) => ({
+      seen: total(seen, c),
+      plain: total(plain, c),
+    }));
+    const all = channels.reduce((sum, c) => sum + c.plain, 0);
+    const overall = all
+      ? channels.reduce((sum, c) => sum + c.seen, 0) / all
+      : 1;
+    // One color says little about the light: lean on the overall brightness
+    // until there are more.
+    const light = channels.map((c) => (c.seen + overall) / (c.plain + 1));
+    return (face: Face) => labOf(look[face].map((v, c) => v * light[c]) as Rgb);
+  });
   return Object.fromEntries(
-    FACES.map((face) => [
-      face,
-      labOf(PLAIN[face].map((v, c) => v * light[c]) as Rgb),
-    ]),
+    FACES.map((face) => [face, lit.map((look) => look(face))]),
   ) as References;
 }
 
 /** The cube color a sticker looks like most. */
 export function readColor(rgb: Rgb, colors: References): Face {
   const lab = toLab(rgb);
-  const far = (face: Face) => distance(lab, colors[face]);
+  const far = (face: Face) => distanceTo(lab, colors[face]);
   return FACES.reduce((best, face) => (far(face) < far(best) ? face : best));
 }
 

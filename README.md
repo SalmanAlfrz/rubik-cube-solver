@@ -2,6 +2,8 @@
 
 Aplikasi web untuk menyelesaikan rubik, belajar caranya, dan mencoba pola.
 
+**Coba langsung:** <https://rubik-cube-solver-three.vercel.app>
+
 - **Solver** untuk 2x2, 3x3, 4x4, dan 5x5. Isi warna dengan mengetuk stiker atau lewat kamera, lalu ikuti langkahnya di rubik 3D.
 - **Dua rumus untuk 3x3:** biasa, atau dengan M slice (lapis tengah) yang langkahnya sering lebih sedikit.
 - **Belajar**: materi bertahap dengan peraga 3D. Progres tersimpan untuk pengguna yang masuk.

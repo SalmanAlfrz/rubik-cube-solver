@@ -44,6 +44,8 @@ Three things differ from a server that keeps running:
 - Idle database connections are closed before a server is paused (`src/db/index.ts`).
 - `output: "standalone"` is only for Docker and is left out.
 
+The Vercel project is connected to the GitHub repository, so every push to `main` goes online by itself.
+
 To make an account an admin, run `npm run role:set` with the production `DATABASE_URL` in the environment of that one command.
 
 ## Separate hosting

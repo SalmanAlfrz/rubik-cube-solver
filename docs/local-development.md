@@ -17,7 +17,7 @@ npm run dev
 
 Setup installs pinned dependencies, generates missing private settings in ignored `.env.local`, chooses a free database port, creates a unique Compose project and persistent volume, waits for PostgreSQL health, applies committed Drizzle migrations, and checks the result. It can be repeated without changing credentials or deleting records. If Docker is not running, the script gives a specific message; start Docker and retry.
 
-The agent can use `npm run predev` then `npm run doctor` when dependencies already exist. `npm run dev` also runs preparation automatically. If the browser uses a different port, `BETTER_AUTH_URL` must match the actual app origin. Database and app ports are separate.
+The agent can use `npm run predev` then `npm run doctor` when dependencies already exist. `npm run dev` also runs preparation automatically. When its port is taken, `npm run dev` moves to the next free one, and the origin the app accepts follows (`src/lib/app-url.ts`). A production server does not do this: there `BETTER_AUTH_URL` must match the actual app origin, including the port. Database and app ports are separate.
 
 ## Database commands
 

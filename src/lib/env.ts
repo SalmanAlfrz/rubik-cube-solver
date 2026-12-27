@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { appUrl } from "@/lib/app-url";
 
 const schema = z.object({
   DATABASE_URL: z.url().refine((value) => {
@@ -27,7 +28,8 @@ const schema = z.object({
         !url.password
       );
     }, "Use an origin, e.g. http://localhost:3000.")
-    .default("http://localhost:3000"),
+    .default("http://localhost:3000")
+    .transform((value) => appUrl(value, process.env)),
 });
 
 export const env = schema.parse({

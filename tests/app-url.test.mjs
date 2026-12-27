@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { appUrl } from "../src/lib/app-url.ts";
+import { appUrl, vercelUrl } from "../src/lib/app-url.ts";
 
 const local = "http://localhost:3000";
 
@@ -19,4 +19,15 @@ test("a configured address stays as it is everywhere else", () => {
     appUrl("https://app.example", { ...live, NODE_ENV: "development" }),
     "https://app.example",
   );
+});
+
+test("on Vercel the address comes from the deployment", () => {
+  const vercel = {
+    VERCEL_PROJECT_PRODUCTION_URL: "rubik.example",
+    VERCEL_URL: "rubik-a1b2.example",
+  };
+  const at = (VERCEL_ENV) => vercelUrl({ ...vercel, VERCEL_ENV });
+  assert.equal(at("production"), "https://rubik.example");
+  assert.equal(at("preview"), "https://rubik-a1b2.example");
+  assert.equal(vercelUrl({}), undefined);
 });

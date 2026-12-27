@@ -53,7 +53,7 @@ The 3x3 search finds an answer of about 20 moves within a tenth of a second and 
 
 Visitors choose the method on the solution page, and `POST /api/solve` takes it as `method`: `normal` or `m-slice`. M counts as one move. It carries the centers along, so a solution with M may end with another color on top.
 
-The tables take a few seconds to build. `src/instrumentation.ts` starts two threads with the server: one for 2x2 and 3x3, and one for the bigger cubes, so a slow 5x5 never holds up a 3x3. To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
+The tables take a few seconds to build. `src/instrumentation.ts` starts two threads with the server: one for 2x2 and 3x3, and one for the bigger cubes, so a slow 5x5 never holds up a 3x3. On Vercel they start when someone opens the page for filling in colors instead ([deployment.md](deployment.md)). To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
 
 ## Languages
 

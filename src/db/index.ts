@@ -1,4 +1,5 @@
 import "server-only";
+import { attachDatabasePool } from "@vercel/functions";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { env } from "@/lib/env";
@@ -9,13 +10,16 @@ function connect() {
     connectionString: env.DATABASE_URL,
     max: 5,
     connectionTimeoutMillis: 5000,
-    idleTimeoutMillis: 30000,
+    // Vercel keeps a server awake until its connections are closed.
+    idleTimeoutMillis: process.env.VERCEL ? 5000 : 30000,
   });
   pool.on("error", () => {
     console.error(
       "An idle PostgreSQL connection was lost. Check database availability.",
     );
   });
+  // Vercel pauses idle servers. Connections left open would be dead afterwards.
+  if (process.env.VERCEL) attachDatabasePool(pool);
   return drizzle(pool, { schema });
 }
 

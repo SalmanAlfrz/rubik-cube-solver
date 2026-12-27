@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { appUrl } from "@/lib/app-url";
+import { appUrl, vercelUrl } from "@/lib/app-url";
 
 const schema = z.object({
   DATABASE_URL: z.url().refine((value) => {
@@ -35,5 +35,5 @@ const schema = z.object({
 export const env = schema.parse({
   DATABASE_URL: process.env.DATABASE_URL,
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
-  BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+  BETTER_AUTH_URL: process.env.BETTER_AUTH_URL || vercelUrl(process.env),
 });

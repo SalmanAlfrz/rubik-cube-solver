@@ -264,6 +264,11 @@ function Workbench({
     if (keepDraft) saveDraft({ size, state: colors, mode: s.mode });
   }, [keepDraft, size, colors, s.mode]);
 
+  // The solver may still have to start. Filling in the colors takes longer.
+  useEffect(() => {
+    if (keepDraft) fetch(`/api/solve?size=${size}`).catch(() => {});
+  }, [keepDraft, size]);
+
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Letters are Latin; other keyboard layouts use the key in the same place.

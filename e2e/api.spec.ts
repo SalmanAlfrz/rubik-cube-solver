@@ -75,6 +75,13 @@ test.describe("guests", () => {
     expect((await small.json()).data.solverVersion).toMatch(/^2x2/);
   });
 
+  test("get the solver ready ahead of time", async ({ request }) => {
+    const ready = await request.get("/api/solve?size=3");
+    expect(ready.status()).toBe(204);
+    for (const size of ["", "?size=", "?size=6"])
+      expect((await request.get(`/api/solve${size}`)).status()).toBe(422);
+  });
+
   test("are told what is wrong with an impossible cube", async ({
     request,
   }) => {

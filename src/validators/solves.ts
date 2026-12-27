@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FACES, sizeOf } from "@/lib/cube";
+import { FACES, SIZES, sizeOf } from "@/lib/cube";
 import { INPUT_MODES, SOLVE_METHODS } from "@/lib/types";
 import { because } from "./common";
 
@@ -14,6 +14,11 @@ export const solveSchema = z.strictObject({
   /** Sizes without another method are solved the normal way. */
   method: z.enum(SOLVE_METHODS, because("data")).default("normal"),
 });
+
+/** The size in `?size=4`. */
+export const solverSizeSchema = z.coerce
+  .number()
+  .pipe(z.literal(SIZES, because("size")));
 
 export const createSolveSchema = z.strictObject({
   cubeState,

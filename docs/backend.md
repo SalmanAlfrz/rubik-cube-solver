@@ -26,6 +26,7 @@ Authenticate every entrypoint before calling a service. `withApiSession` perform
 | Method and path                              | Who     | Result                                                                      |
 | -------------------------------------------- | ------- | --------------------------------------------------------------------------- |
 | `POST /api/solve`                            | anyone  | `{ moves, solverVersion, moveCount, elapsedMs }`; `method` may be `m-slice` |
+| `GET /api/solve?size=3`                      | anyone  | 204; gets the solver ready for a cube of that size                          |
 | `GET /api/lessons`, `GET /api/lessons/:slug` | anyone  | published lessons; `status` is null for guests                              |
 | `PUT /api/lessons/:slug/progress`            | account | saves `belum`, `sedang`, or `selesai`                                       |
 | `GET /api/patterns`                          | anyone  | the pattern library                                                         |

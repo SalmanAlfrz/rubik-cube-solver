@@ -29,6 +29,23 @@ docker compose --env-file .env.docker exec postgres psql -U app -d app -c "UPDAT
 
 The rest of this page is about hosting the parts separately.
 
+## Vercel with Neon
+
+`vercel.json` holds the settings: servers in Singapore, and a build that first applies migrations and fills empty lesson and pattern tables. A new project needs two private values, both for production:
+
+- `DATABASE_URL`: added by the Neon database from Vercel's Storage tab. Choose Singapore there too, because every page asks the database.
+- `BETTER_AUTH_SECRET`: at least 32 random characters.
+
+`BETTER_AUTH_URL` is not needed. The app uses the project's production domain, or the deployment's own address for a preview (`vercelUrl` in `src/lib/app-url.ts`). Signing in and solving only work at that address. Set the variable when the app should answer at another domain.
+
+Three things differ from a server that keeps running:
+
+- The solver does not start with the server. The page for filling in colors calls `GET /api/solve?size=3`, which prepares the tables while people are still busy. Someone who opens a solution link on a sleeping server waits a few seconds longer.
+- Idle database connections are closed before a server is paused (`src/db/index.ts`).
+- `output: "standalone"` is only for Docker and is left out.
+
+To make an account an admin, run `npm run role:set` with the production `DATABASE_URL` in the environment of that one command.
+
 ## Separate hosting
 
 Run the app on a Node.js-compatible host connected to a persistent PostgreSQL service. The application's filesystem does not hold your database.

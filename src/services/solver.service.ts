@@ -19,7 +19,7 @@ type Job = {
 };
 type Engine = {
   worker: Worker;
-  /** Resolves once the tables are built. */
+  /** Resolves once the tables are built, or the thread has stopped. */
   ready: Promise<void>;
   /** The cube being solved now, and those after it. */
   current: Job | null;
@@ -40,6 +40,7 @@ const THREADS = {
 >;
 const BUSY_SEARCH_MS = 300;
 type Thread = keyof typeof THREADS;
+const threadFor = (size: CubeSize): Thread => (size > 3 ? "big" : "small");
 
 // One set of threads per process, also after hot reloads during development.
 const globalSolver = globalThis as unknown as {
@@ -67,6 +68,8 @@ function startThread(name: Thread): Engine {
     delete engines[name];
     clearTimeout(engine.timer);
     engine.current?.reject(error);
+    engine.current = null;
+    markReady();
     if (!engine.waiting.length) return;
     const fresh = startThread(name);
     fresh.waiting = engine.waiting;
@@ -93,6 +96,10 @@ export function startSolver() {
   for (const name of Object.keys(THREADS) as Thread[]) startThread(name);
 }
 
+/** Gets the solver for one size going; resolves once its tables are built. */
+export const prepareSolverFor = (size: CubeSize) =>
+  startThread(threadFor(size)).ready;
+
 /** Hands the thread its next cube. Time spent in line never counts. */
 function solveNext(name: Thread, engine: Engine) {
   const job = engine.current ? undefined : engine.waiting.shift();
@@ -118,7 +125,7 @@ function solveNext(name: Thread, engine: Engine) {
 }
 
 function ask(cubeState: string, method: SolveMethod): Promise<Solution> {
-  const name = (sizeOf(cubeState) ?? 3) > 3 ? "big" : "small";
+  const name = threadFor(sizeOf(cubeState) ?? 3);
   const engine = startThread(name);
   if (engine.waiting.length >= THREADS[name].queue) throw new SolverBusyError();
   return new Promise<Solution>((resolve, reject) => {

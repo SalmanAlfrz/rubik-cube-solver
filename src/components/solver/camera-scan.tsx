@@ -1,28 +1,60 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Grid3x3, SwitchCamera } from "lucide-react";
+import {
+  Camera,
+  FlipHorizontal2,
+  Grid3x3,
+  RotateCcw,
+  SwitchCamera,
+} from "lucide-react";
 import { MiniCube } from "@/components/cube";
 import { Button } from "@/components/ui/button";
 import { useText } from "@/i18n/client";
 import { fill } from "@/i18n/text";
 import { saveDraft } from "@/lib/browser-store";
-import { EMPTY, FACES, FILL_ORDER, PALETTE, type Face } from "@/lib/cube";
+import { FILL_ORDER, type Face } from "@/lib/cube";
+import { readCamera, readColor } from "@/lib/scan";
 import {
-  readColor,
-  sampleGrid,
-  toLab,
-  type References,
-  type Rgb,
-} from "@/lib/scan";
+  NEW_SCAN,
+  guidance,
+  learnedColors,
+  missingSides,
+  readCube,
+  scanReducer,
+  sideAsHeld,
+  sideColors,
+  turnPose,
+  type Shot,
+  type Turn,
+} from "@/lib/scan-cube";
 import { gridSize } from "./face-grid";
-import { StickerName } from "./sticker-name";
+import { TurnGuide } from "./turn-guide";
 
+/** Height of the aiming square as a part of the picture; also in cube.css. */
 const AIM = 0.7;
+/** Time between two looks at the camera picture, in ms. */
+const PACE = 100;
 type Stage = "guide" | "blocked" | "scan";
-type Cell = { color: Face; sure: boolean; rgb: Rgb };
+
+/** Swaps left and right in a list of nine, for a mirrored picture. */
+const flipped = <T,>(cells: T[]) =>
+  cells.map((_, i) => cells[i + 2 - 2 * (i % 3)]);
+const FLIPPED_TURN: Record<Turn, Turn> = {
+  left: "right",
+  right: "left",
+  up: "up",
+  down: "down",
+};
 
 /** Why the camera did not open; the texts are in `scan`. */
 function cameraProblem(error: unknown) {
@@ -35,7 +67,7 @@ function cameraProblem(error: unknown) {
 
 export function CameraScan() {
   const router = useRouter();
-  const { m, capitalize, sentences } = useText();
+  const { m, sentences } = useText();
   const text = m.scan;
   const video = useRef<HTMLVideoElement>(null);
   const [stage, setStage] = useState<Stage>("guide");
@@ -46,17 +78,59 @@ export function CameraScan() {
   const [cameras, setCameras] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
-  const [step, setStep] = useState(0);
-  const [sides, setSides] = useState<Partial<Record<Face, Cell[]>>>({});
-  const [cells, setCells] = useState<Cell[] | null>(null);
-  const [active, setActive] = useState<number | null>(null);
-  const [otherSide, setOtherSide] = useState<Face | null>(null);
-  const face = FILL_ORDER[step];
+  const [mirror, setMirror] = useState(true);
+
+  const [scan, dispatch] = useReducer(scanReducer, NEW_SCAN);
+  const pixels = useRef<CanvasRenderingContext2D | null>(null);
+  const missing = missingSides(scan.sides);
+  const complete = !missing.length;
 
   useEffect(() => {
     if (video.current) video.current.srcObject = stream;
     return () => stream?.getTracks().forEach((track) => track.stop());
   }, [stream]);
+
+  function look() {
+    pixels.current ??= document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
+    const el = video.current;
+    return el && pixels.current
+      ? readCamera(el, el.getBoundingClientRect(), AIM, pixels.current)
+      : null;
+  }
+  const watch = useEffectEvent(() =>
+    dispatch({ type: "frame", view: look(), now: performance.now() }),
+  );
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // On a phone the picture and what to do next fit together once the title
+    // is out of the way.
+    if (stage === "scan" && matchMedia("(max-width: 800px)").matches)
+      section.current?.scrollIntoView({ block: "start" });
+  }, [stage]);
+
+  const watching = stage === "scan" && ready && !complete;
+  useEffect(() => {
+    if (!watching) return;
+    const timer = setInterval(watch, PACE);
+    return () => clearInterval(timer);
+  }, [watching]);
+
+  const finish = useEffectEvent(() => {
+    saveDraft({
+      size: 3,
+      mode: "camera",
+      state: readCube(scan.sides as Record<Face, Shot>),
+    });
+    router.push("/isi-warna");
+  });
+  useEffect(() => {
+    if (!complete) return;
+    // Long enough to see that the last side was kept.
+    const timer = setTimeout(finish, 900);
+    return () => clearTimeout(timer);
+  }, [complete]);
 
   async function open(deviceId?: string) {
     setOpening(true);
@@ -77,6 +151,10 @@ export function CameraScan() {
       setCameras(
         devices.filter((d) => d.kind === "videoinput").map((d) => d.deviceId),
       );
+      // A camera that points at you works like a mirror. One on the back of a
+      // phone shows things as they are.
+      const { facingMode } = next.getVideoTracks()[0]?.getSettings() ?? {};
+      setMirror(facingMode !== "environment");
       setStream(next);
       setStage("scan");
     } catch (error) {
@@ -93,68 +171,36 @@ export function CameraScan() {
     open(cameras[(cameras.indexOf(now) + 1) % cameras.length]);
   }
 
-  /** Colors seen so far under this light: the centers, plus corrections. */
-  function learned(extra?: Rgb): References {
-    const list: References = {};
-    for (const side of FACES)
-      for (const cell of sides[side] ?? [])
-        if (cell.sure) list[cell.color] ??= toLab(cell.rgb);
-    for (const side of FACES) {
-      const center = sides[side]?.[4];
-      if (center) list[side] = toLab(center.rgb);
-    }
-    if (extra) list[face] = toLab(extra);
-    return list;
-  }
-
-  function capture() {
-    const el = video.current;
-    if (!el?.videoWidth) return;
-    const samples = sampleGrid(el, el.getBoundingClientRect(), AIM);
-    if (samples.length !== 9) return;
-    const references = learned(samples[4]);
-    const next = samples.map((rgb, i): Cell => ({
-      rgb,
-      // The center tells us which side this is, so it is known for sure.
-      ...(i === 4 ? { color: face, sure: true } : readColor(rgb, references)),
-    }));
-    const center = readColor(samples[4], learned());
-    setOtherSide(center.sure && center.color !== face ? center.color : null);
-    setCells(next);
-    const doubt = next.findIndex((cell) => !cell.sure);
-    setActive(doubt < 0 ? null : doubt);
-  }
-
-  function correct(color: Face) {
-    if (active === null || !cells) return;
-    const next = cells.map((cell, i) =>
-      i === active ? { ...cell, color, sure: true } : cell,
+  const { from, turn, to } = guidance(scan);
+  const { live } = scan;
+  /** A side we do not have yet is in the aiming square. */
+  const found = live && !scan.sides[live.face] ? live : null;
+  /** Left and right as they are in the picture. */
+  const inPicture = <T,>(cells: T[]) => (mirror ? flipped(cells) : cells);
+  const colors = learnedColors(scan.sides);
+  const dots =
+    found &&
+    inPicture(
+      found.cells.map((rgb, i) =>
+        i === 4 ? found.face : readColor(rgb, colors),
+      ),
     );
-    setCells(next);
-    const doubt = next.findIndex((cell) => !cell.sure);
-    setActive(doubt < 0 ? null : doubt);
-  }
+  const pictureTurn = turn && (mirror ? FLIPPED_TURN[turn] : turn);
+  const center = (face: Face) =>
+    fill(m.fill.sideCenter, { side: m.side[face], color: m.color[face] });
+  const [title, advice] = complete
+    ? [text.complete, text.completeText]
+    : found
+      ? [text.hold, center(found.face)]
+      : pictureTurn
+        ? [
+            text.turn[pictureTurn],
+            fill(text.until, { color: m.color[to.front] }),
+          ]
+        : from
+          ? [center(to.front), text.aim]
+          : [text.begin, text.start];
 
-  function accept() {
-    if (!cells) return;
-    const next = { ...sides, [face]: cells };
-    setSides(next);
-    setCells(null);
-    setActive(null);
-    setOtherSide(null);
-    if (step < 5) return setStep(step + 1);
-    setStream(null);
-    saveDraft({
-      size: 3,
-      mode: "camera",
-      state: FACES.map((side) =>
-        next[side]!.map((cell) => cell.color).join(""),
-      ).join(""),
-    });
-    router.push("/isi-warna");
-  }
-
-  const doubtful = cells?.some((cell) => !cell.sure) ?? false;
   return (
     <div className="wrap">
       <div className="page-title">
@@ -233,54 +279,60 @@ export function CameraScan() {
       )}
 
       {stage === "scan" && (
-        <section>
-          <div className="scan-sides" aria-hidden>
-            {FILL_ORDER.map((f, i) => (
-              <span
-                key={f}
-                data-color={f}
-                className={i < step ? "is-done" : i === step ? "is-now" : ""}
-              >
-                {capitalize(m.side[f])}
-              </span>
-            ))}
-          </div>
+        <section ref={section}>
           <div className="workbench">
             <div className="stack">
-              <div className="holding min-h-0" aria-live="polite">
-                <h2>
-                  {fill(m.fill.sideCenter, {
-                    side: m.side[face],
-                    color: m.color[face],
-                  })}
-                </h2>
-                <p>{text.show[face]}</p>
+              <div className="holding" aria-live="polite">
+                <h2>{title}</h2>
+                <p>{advice}</p>
               </div>
               <div className="camera">
                 <video
                   ref={video}
+                  className={mirror ? "is-mirrored" : ""}
                   autoPlay
                   muted
                   playsInline
                   aria-label={text.video}
                   onLoadedData={() => setReady(true)}
                 />
-                <div className="aim" aria-hidden>
+                <div
+                  className="aim"
+                  style={{ "--held": found?.held ?? 0 } as CSSProperties}
+                  aria-hidden
+                >
                   {Array.from({ length: 9 }, (_, i) => (
-                    <i key={i} />
+                    <i key={i} data-color={dots?.[i]} />
                   ))}
                 </div>
-                {cells && <span key={step} className="flash" />}
+                {ready && !found && !complete && (turn || !from) && (
+                  <TurnGuide
+                    key={`${from?.front}${to.front}${mirror}`}
+                    turn={pictureTurn}
+                    from={inPicture(sideAsHeld(scan.sides, from ?? to))}
+                    to={inPicture(
+                      sideAsHeld(scan.sides, turn ? to : turnPose(to, "down")),
+                    )}
+                  />
+                )}
+                {scan.kept > 0 && <span key={scan.kept} className="flash" />}
               </div>
               <div className="line fills">
                 <Button
-                  size="lg"
-                  className="max-[800px]:w-full"
-                  disabled={!ready || cells !== null}
-                  onClick={capture}
+                  variant="outline"
+                  disabled={!ready || complete}
+                  onClick={() => dispatch({ type: "take", view: look() })}
                 >
                   <Camera className="icon" aria-hidden />
                   {text.capture}
+                </Button>
+                <Button
+                  variant={mirror ? "outline" : "ghost"}
+                  aria-pressed={mirror}
+                  onClick={() => setMirror(!mirror)}
+                >
+                  <FlipHorizontal2 className="icon" aria-hidden />
+                  {text.mirror}
                 </Button>
                 {cameras.length > 1 && (
                   <Button
@@ -293,91 +345,52 @@ export function CameraScan() {
                   </Button>
                 )}
               </div>
+              <p className="fine dim">{text.help}</p>
             </div>
             <div className="stack">
-              <div className="holding min-h-0">
-                <h2>{text.read}</h2>
-                <p aria-live="polite">
-                  {!cells
-                    ? text.aim
-                    : otherSide
-                      ? fill(text.otherSide, {
-                          seen: m.color[otherSide],
-                          wanted: m.color[face],
-                        })
-                      : doubtful
-                        ? text.doubt
-                        : active !== null
-                          ? text.pick
-                          : text.compare}
-                </p>
+              <div className="holding">
+                <h2>{fill(m.fill.progress, { n: 6 - missing.length })}</h2>
+                <p>{text.net}</p>
               </div>
-              <div className="work mt-0">
-                <div className="face scan-face" style={gridSize(3)}>
-                  {Array.from({ length: 9 }, (_, i) => {
-                    const cell = cells?.[i];
-                    const name = cell ? m.color[cell.color] : "";
-                    return (
-                      <button
-                        key={i}
-                        type="button"
-                        className={`sticker${active === i ? " is-active" : ""}${cell && !cell.sure ? " is-wrong" : ""}`}
-                        data-color={cell?.color ?? EMPTY}
-                        disabled={!cell || i === 4}
-                        aria-label={`${fill(m.fill.sticker, {
-                          row: Math.floor(i / 3) + 1,
-                          column: (i % 3) + 1,
-                          color: name || m.fill.empty,
-                        })}${cell && !cell.sure ? `, ${m.fill.unsure}` : ""}`}
-                        onClick={() => setActive(i)}
-                      >
-                        {cell && (
-                          <StickerName color={cell.color} unsure={!cell.sure} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div
-                  className="frame palette"
-                  role="group"
-                  aria-label={text.palette}
-                >
-                  {PALETTE.map((f) => (
+              <div className="scan-net" role="group" aria-label={text.read}>
+                {FILL_ORDER.map((face) => {
+                  const known = sideColors(scan.sides, face);
+                  const now = !complete && (found?.face ?? to.front) === face;
+                  return (
                     <button
-                      key={f}
+                      key={face}
                       type="button"
-                      data-color={f}
-                      disabled={active === null}
-                      onClick={() => correct(f)}
+                      data-side={face}
+                      className={now ? "is-now" : ""}
+                      disabled={!known || complete}
+                      aria-label={
+                        known ? `${center(face)}. ${text.again}` : center(face)
+                      }
+                      onClick={() => dispatch({ type: "redo", face })}
                     >
-                      <span>{capitalize(m.color[f])}</span>
+                      <span className="face" style={gridSize(3)}>
+                        {Array.from({ length: 9 }, (_, i) => (
+                          <i
+                            key={i}
+                            data-color={known?.[i] ?? (i === 4 ? face : ".")}
+                          />
+                        ))}
+                      </span>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
-              <div className="line fills">
-                <Button
-                  size="lg"
-                  className="max-[800px]:w-full"
-                  disabled={!cells || doubtful}
-                  onClick={accept}
-                >
-                  {step < 5 ? text.accept : text.finish}
-                </Button>
-                {cells && (
+              {scan.kept > 0 && !complete && (
+                <div className="line">
                   <Button
                     variant="ghost"
-                    onClick={() => {
-                      setCells(null);
-                      setActive(null);
-                      setOtherSide(null);
-                    }}
+                    onClick={() => dispatch({ type: "restart" })}
                   >
-                    {text.again}
+                    <RotateCcw className="icon" aria-hidden />
+                    {text.restart}
                   </Button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </section>

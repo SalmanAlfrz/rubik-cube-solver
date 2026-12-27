@@ -19,23 +19,16 @@ const widthOf = (word: string) =>
  * The name of a color on a sticker. Some languages have long names, so where the
  * longest one does not fit, every sticker shows its letter instead (see cube.css).
  */
-export function StickerName({
-  color,
-  unsure,
-}: {
-  color: Face;
-  unsure?: boolean;
-}) {
+export function StickerName({ color }: { color: Face }) {
   const { m, capitalize } = useText();
   const longest = Math.max(...FACES.map((face) => widthOf(m.color[face])));
-  const mark = unsure ? "?" : "";
   return (
     <span
       className="sticker-name"
       style={{ "--longest": longest } as CSSProperties}
     >
-      <span>{capitalize(m.color[color]) + mark}</span>
-      <span>{m.letter[color] + mark}</span>
+      <span>{capitalize(m.color[color])}</span>
+      <span>{m.letter[color]}</span>
     </span>
   );
 }

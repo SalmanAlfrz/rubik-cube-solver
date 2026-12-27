@@ -1569,8 +1569,7 @@
     justify-items: center;
     max-width: 480px;
   }
-  .around > .face,
-  .scan-face {
+  .around > .face {
     width: 100%;
     border-radius: 24px;
     padding: 11px;
@@ -1578,9 +1577,6 @@
   }
   .around > .face {
     grid-area: m;
-  }
-  .scan-face {
-    max-width: 360px;
   }
   .around > span {
     font-size: var(--t-xs);
@@ -2133,37 +2129,168 @@
       opacity: 0;
     }
   }
-  .scan-sides {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(max-content, 1fr));
-    gap: 5px;
-    background: var(--plastic);
-    padding: 6px;
-    border-radius: 13px;
-    margin-bottom: var(--space-5);
+  .camera .is-mirrored {
+    scale: -1 1;
   }
-  .scan-sides span {
-    height: 38px;
-    border-radius: 8px;
-    display: grid;
-    place-items: center;
-    background: var(--gray-7);
-    color: var(--gray-4);
-    font-size: var(--t-s);
-    font-weight: 500;
-    transition: background-color var(--medium);
-  }
-  .scan-sides .is-done {
+  /* What the camera reads right now. The dots grow until the side is kept. */
+  .camera .aim i[data-color]::after {
+    content: "";
+    display: block;
+    width: calc(26% + 34% * var(--held));
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
     background: var(--fill);
-    color: var(--on-fill);
-  }
-  .scan-sides .is-now {
-    background: #fff;
-    color: var(--ink);
-    font-weight: 600;
     box-shadow:
-      inset 0 -5px 0 var(--fill),
-      inset 0 -6px 0 rgb(12 12 12 / 0.3);
+      0 0 0 2.5px #0c0c0c,
+      0 0 0 4px rgb(255 255 255 / 0.85);
+  }
+  .camera .aim i {
+    display: grid;
+  }
+
+  /* The next turn, over the picture: a cube that turns, then steps aside. */
+  .turn-guide {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 62%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    container-type: size;
+    perspective: 340cqw;
+    direction: ltr;
+    pointer-events: none;
+    /* Without animation it stays, so the camera picture has to show through. */
+    opacity: 0.55;
+    animation: turn-show 2.8s infinite;
+    --half: 50cqw;
+  }
+  .turn-guide[data-turn="left"] {
+    --axis: 0, 1, 0;
+    --end: -90deg;
+  }
+  .turn-guide[data-turn="right"] {
+    --axis: 0, 1, 0;
+    --end: 90deg;
+  }
+  .turn-guide[data-turn="up"] {
+    --axis: 1, 0, 0;
+    --end: 90deg;
+  }
+  .turn-guide:is([data-turn="down"], [data-turn="lean"]) {
+    --axis: 1, 0, 0;
+    --end: -90deg;
+  }
+  .turn-cube {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(-1 * var(--half)))
+      rotate3d(var(--axis), calc(var(--end) * var(--turned, 0.36)));
+    animation: turn-cube 2.8s infinite;
+  }
+  .turn-guide[data-turn="lean"] .turn-cube {
+    --turned: 0.28;
+    animation: none;
+  }
+  .turn-cube .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 6%;
+    backface-visibility: hidden;
+  }
+  .turn-from {
+    transform: translateZ(var(--half));
+  }
+  .turn-to {
+    transform: rotate3d(var(--axis), calc(-1 * var(--end)))
+      translateZ(var(--half));
+  }
+  .turn-arrow {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 62%;
+    height: 62%;
+    fill: #fff;
+    stroke: #0c0c0c;
+  }
+  @keyframes turn-show {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    10%,
+    72% {
+      opacity: 0.9;
+    }
+    84% {
+      opacity: 0;
+    }
+  }
+  @keyframes turn-cube {
+    0%,
+    18% {
+      transform: translateZ(calc(-1 * var(--half))) rotate3d(var(--axis), 0deg);
+    }
+    60%,
+    100% {
+      transform: translateZ(calc(-1 * var(--half)))
+        rotate3d(var(--axis), var(--end));
+    }
+  }
+
+  /* All six sides, laid out as if the cube were unfolded */
+  .scan-net {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 16px;
+    background: var(--well);
+    border-radius: var(--r-5);
+    direction: ltr;
+  }
+  .scan-net button {
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    cursor: pointer;
+    grid-row: 2;
+  }
+  .scan-net button:disabled {
+    cursor: default;
+  }
+  .scan-net [data-side="U"] {
+    grid-area: 1 / 2;
+  }
+  .scan-net [data-side="L"] {
+    grid-column: 1;
+  }
+  .scan-net [data-side="F"] {
+    grid-column: 2;
+  }
+  .scan-net [data-side="R"] {
+    grid-column: 3;
+  }
+  .scan-net [data-side="B"] {
+    grid-column: 4;
+  }
+  .scan-net [data-side="D"] {
+    grid-area: 3 / 2;
+  }
+  .scan-net .face {
+    border-radius: 12px;
+    padding: 5px;
+    gap: 3px;
+  }
+  .scan-net .face > * {
+    border-radius: 5px;
+  }
+  .scan-net .is-now {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
   }
 
   /* Timer: cube and clock in one device. Red lamp while holding, green when ready, like a competition mat. */
@@ -2439,10 +2566,6 @@
         grid-template-columns: 1fr;
         gap: 4px;
       }
-    }
-    .scan-face {
-      max-width: 440px;
-      justify-self: center;
     }
     /* Buttons that share a narrow line fill it, so a wrapped one is never indented */
     .fills {
@@ -2881,17 +3004,6 @@
       aspect-ratio: 1;
       border-radius: var(--r-5);
     }
-    .scan-sides {
-      gap: 4px;
-      padding: 5px;
-      margin-bottom: 18px;
-    }
-    .scan-sides span {
-      height: 34px;
-      padding-inline: 5px;
-      font-size: 0.75rem;
-      border-radius: 7px;
-    }
 
     .arena {
       padding: 7px;
@@ -3153,13 +3265,6 @@
       min-width: 0;
       padding-inline: 2px;
     }
-    .scan-sides {
-      gap: 3px;
-      padding: 4px;
-    }
-    .scan-sides span {
-      padding-inline: 3px;
-    }
   }
   @media (max-width: 370px) {
     /* No room next to the time: the date gets a line of its own */
@@ -3184,10 +3289,6 @@
     .account a,
     .account button {
       padding-inline: 8px;
-    }
-    .scan-sides span {
-      padding-inline: 1px;
-      font-size: 0.6875rem;
     }
     .with-number td:nth-child(5)::before {
       content: none;
@@ -3241,9 +3342,6 @@
     .current-move,
     .numbered li {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .scan-sides {
-      grid-template-columns: repeat(3, 1fr);
     }
     .notation {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3337,8 +3435,7 @@
   /* Sticker colors are content, not decoration: high contrast mode must not replace them. */
   @media (forced-colors: active) {
     [data-color],
-    .face > *,
-    .scan-sides span {
+    .face > * {
       forced-color-adjust: none;
     }
     .btn,

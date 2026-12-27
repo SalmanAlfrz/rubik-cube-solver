@@ -181,6 +181,12 @@ export function checkCube(state: string): CubeIssue[] {
   return guessMistake(state, n, issues) ?? issues;
 }
 
+/** Only yes or no, for trying many states. `checkCube` also says why. */
+export function isPossible(state: string): boolean {
+  const n = sizeOf(state);
+  return n !== null && !findIssues(state, n).length;
+}
+
 /**
  * Looks for the single copying mistake that explains everything: one sticker
  * with the wrong color, or two stickers swapped. Null when several would fit.

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { id as text } from "../src/i18n/messages/id.ts";
 import {
   COLORS,
+  FACES,
   FILL_ORDER,
   SIZES,
   faceStart,
@@ -9,6 +10,13 @@ import {
   stateAfter,
   type Face,
 } from "../src/lib/cube/index.ts";
+import {
+  nextTurn,
+  placesOn,
+  turnPose,
+  type Pose,
+  type Turn,
+} from "../src/lib/scan-cube.ts";
 import { open, reload } from "./helpers.ts";
 
 const button = (page: Page, name: string | RegExp) =>
@@ -224,7 +232,7 @@ test("every sticker on the board has the same size", async ({ page }) => {
   }
 });
 
-test("the camera reads all six sides, with room for corrections", async ({
+test("the camera keeps each side by itself and says how to turn", async ({
   page,
 }) => {
   const state = stateAfter(3, scramble(3));
@@ -257,52 +265,61 @@ test("the camera reads all six sides, with room for corrections", async ({
     });
     navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(20);
   });
-  await open(page, "/scan");
-  await button(page, "Nyalakan kamera").click();
-  for (const face of FILL_ORDER) {
-    await expect(
-      page.getByRole("heading", {
-        name: `Sisi ${text.side[face]}, pusat`,
-      }),
-    ).toBeVisible();
-    // A warm lamp: every color is a little darker and more yellow.
-    const seen = [...side(state, face)].map((c) => {
-      const [r, g, b] = [1, 3, 5].map((i) =>
-        parseInt(COLORS[c as Face].hex.slice(i, i + 2), 16),
-      );
-      return [r * 0.92, g * 0.88, b * 0.78];
-    });
-    await page.evaluate(
+  /** What the camera sees when the cube is held like this, by a warm lamp. */
+  const show = (pose: Pose | null) =>
+    page.evaluate(
       (next) =>
         (window as unknown as { showSide(c: string[]): void }).showSide(next),
-      seen.map((rgb) => `rgb(${rgb.join(" ")})`),
+      pose
+        ? placesOn(pose.front, pose.up).map((place) => {
+            const { hex } = COLORS[side(state, pose.front)[place] as Face];
+            const [r, g, b] = [1, 3, 5].map((i) =>
+              parseInt(hex.slice(i, i + 2), 16),
+            );
+            return `rgb(${r * 0.92} ${g * 0.88} ${b * 0.78})`;
+          })
+        : [],
     );
-    // The picture takes a moment to reach the video on the page.
-    await page.waitForFunction((center) => {
-      const video = document.querySelector("video");
-      if (!video?.videoWidth) return false;
-      const context = new OffscreenCanvas(1, 1).getContext("2d")!;
-      const { videoWidth: w, videoHeight: h } = video;
-      context.drawImage(video, w / 2, h / 2, 1, 1, 0, 0, 1, 1);
-      const { data } = context.getImageData(0, 0, 1, 1);
-      return center.every((value, i) => Math.abs(value - data[i]) < 20);
-    }, seen[4]);
-    await button(page, "Ambil gambar sisi ini").click();
-    const grid = page.locator(".scan-face");
-    // Fix whatever the scan was unsure about, or got wrong.
-    for (const [i, c] of [...side(state, face)].entries()) {
-      if (i === 4) continue;
-      const cell = grid.getByRole("button").nth(i);
-      const label = (await cell.getAttribute("aria-label")) ?? "";
-      if (label.endsWith(text.color[c as Face])) continue;
-      await cell.click();
-      await page
-        .getByRole("group", { name: "Ganti warna stiker yang dipilih" })
-        .getByRole("button", { name: text.color[c as Face] })
-        .click();
+  const kept = (face: Face) => page.locator(`.scan-net [data-side="${face}"]`);
+  const heading = (name: string) =>
+    expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+
+  await open(page, "/scan");
+  await button(page, "Nyalakan kamera").click();
+  await heading(text.scan.begin);
+  await expect(page.locator(".scan-net button:enabled")).toHaveCount(0);
+
+  let pose: Pose = { front: "F", up: "U" };
+  const missing = new Set<Face>(FACES);
+  await show(pose);
+  for (;;) {
+    missing.delete(pose.front);
+    const turn = nextTurn(pose, [...missing]);
+    if (!turn) break;
+    // Nobody presses anything: holding still is enough.
+    await expect(kept(pose.front)).toBeEnabled();
+    // The picture is a mirror, so left and right trade places in it.
+    const mirrored = { left: "right", right: "left", up: "up", down: "down" };
+    await heading(text.scan.turn[mirrored[turn] as Turn]);
+    if (pose.front === "R") {
+      await button(page, "Cermin").click();
+      await heading(text.scan.turn[turn]);
+      await button(page, "Cermin").click();
     }
-    await button(page, /^Warnanya benar/).click();
+    if (pose.front === "B") {
+      // A side can be scanned again.
+      await show(null);
+      await kept("B").click();
+      await expect(kept("B")).toBeDisabled();
+      await heading(`Sisi ${text.side.B}, pusat ${text.color.B}`);
+      await show(pose);
+      await expect(kept("B")).toBeEnabled();
+    }
+    pose = turnPose(pose, turn);
+    await show(pose);
   }
+  await heading(text.scan.complete);
+
   await expect(page).toHaveURL(/\/isi-warna/);
   await expect(page.getByText("Warna ini datang dari kamera")).toBeVisible();
   await button(page, "Selesaikan").click();

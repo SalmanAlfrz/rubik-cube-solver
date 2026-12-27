@@ -19,7 +19,8 @@ src/
   lib/
     cube/                       cube states, moves, scrambles, validity check
     lesson-content.ts           reads lesson text with its demo blocks
-    scan.ts                     turns camera pixels into cube colors
+    scan.ts                     finds a cube side in the camera picture and reads its colors
+    scan-cube.ts                follows the cube: which side was seen, which way to turn next
     api.ts, session.ts          sessions, permissions, origin, JSON errors
     permissions.ts              roles and what they may do
   solver/                       one module per cube size, no web or database code
@@ -54,6 +55,14 @@ The 3x3 search finds an answer of about 20 moves within a tenth of a second and 
 Visitors choose the method on the solution page, and `POST /api/solve` takes it as `method`: `normal` or `m-slice`. M counts as one move. It carries the centers along, so a solution with M may end with another color on top.
 
 The tables take a few seconds to build. `src/instrumentation.ts` starts two threads with the server: one for 2x2 and 3x3, and one for the bigger cubes, so a slow 5x5 never holds up a 3x3. On Vercel they start when someone opens the page for filling in colors instead ([deployment.md](deployment.md)). To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
+
+## The camera
+
+The scanner looks at the picture ten times a second, in the browser; no picture leaves the device. `readView` accepts a side only when it sees nine even patches with gaps between them, so a wall or a hand is never kept. A side that stays still for 0.6 seconds is kept by itself, and `guidance` picks the turn for the next one: five quarter turns show all six sides.
+
+People do not always turn the way they are told. `scanReducer` therefore keeps track of how likely each way of holding the cube is. `readCube` gives every color exactly nine stickers and prefers a cube that can exist, which corrects most misread stickers. Visitors can still change colors on the next page.
+
+Reading always uses the picture as the camera sees it. The mirror only changes what is shown, so `camera-scan.tsx` swaps left and right for the dots, the arrow and the text together. `tests/scan.test.mjs` draws cubes in different light, with and without stickers, and scans them.
 
 ## Languages
 

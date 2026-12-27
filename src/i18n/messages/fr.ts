@@ -206,7 +206,6 @@ export const fr: Messages = {
     sticker: "Ligne {row}, colonne {column}, {color}",
     empty: "vide",
     locked: "centre, non modifiable",
-    unsure: "pas sûr",
     palette: "Choisir une couleur pour l'autocollant sélectionné",
     key: "Touche {key}",
     nextSide: "Face suivante : {side}",
@@ -243,7 +242,7 @@ export const fr: Messages = {
       "Ne cache pas les autocollants avec tes doigts, et incline un peu le cube s'il y a des reflets.",
     begin: "Commence par la face verte",
     beginText:
-      "Centre vert vers la caméra, blanc en haut. On t'indique ensuite quelle face montrer.",
+      "Centre vert vers la caméra, blanc en haut. Chaque face s'enregistre toute seule, puis une flèche montre la rotation suivante.",
     open: "Activer la caméra",
     opening: "Ouverture de la caméra…",
     privacy:
@@ -259,30 +258,27 @@ export const fr: Messages = {
     withoutCamera:
       "Tu peux toujours entrer les couleurs à la main, sans caméra.",
     fillManually: "Entrer les couleurs à la main",
-    show: {
-      F: "Montre le centre vert à la caméra, avec le centre blanc en haut.",
-      R: "Montre le centre rouge à la caméra. Le blanc reste en haut.",
-      B: "Montre le centre bleu à la caméra. Le blanc reste en haut.",
-      L: "Montre le centre orange à la caméra. Le blanc reste en haut.",
-      U: "Montre le centre blanc à la caméra, avec le centre vert en bas.",
-      D: "Montre le centre jaune à la caméra, avec le centre vert en haut.",
+    start: "Montre le centre vert à la caméra, avec le centre blanc en haut.",
+    hold: "Ne bouge plus",
+    turn: {
+      left: "Tourne le cube vers la gauche",
+      right: "Tourne le cube vers la droite",
+      up: "Bascule le cube vers le haut",
+      down: "Bascule le cube vers le bas",
     },
+    until: "Arrête-toi quand le centre {color} est face à la caméra.",
+    aim: "Place cette face dans le carré. Elle s'enregistre toute seule.",
     video: "Image de ta caméra",
     capture: "Capturer cette face",
+    mirror: "Miroir",
     switch: "Changer de caméra",
+    help: "Toujours pas enregistrée ? Approche le cube jusqu'à remplir le carré, ou appuie sur le bouton de capture.",
     read: "Couleurs lues",
-    aim: "Aligne la face avec les cases, puis capture-la.",
-    otherSide:
-      "Le centre semble être {seen} et non {wanted}. Vérifie que c'est la bonne face, ou recommence la capture.",
-    doubt:
-      "On n'est pas sûr des autocollants rayés. Choisis la bonne couleur pour celui qui est sélectionné.",
-    pick: "Choisis la bonne couleur pour l'autocollant sélectionné.",
-    compare:
-      "Compare avec ton cube. Appuie sur un autocollant faux pour changer sa couleur.",
-    palette: "Changer la couleur de l'autocollant sélectionné",
-    accept: "Couleurs correctes, suite",
-    finish: "Couleurs correctes, terminer",
-    again: "Recommencer la capture",
+    net: "Appuie sur une face déjà lue pour la scanner à nouveau.",
+    again: "Scanner à nouveau",
+    restart: "Tout recommencer",
+    complete: "Toutes les faces sont lues",
+    completeText: "Ouverture du résultat…",
   },
   solution: {
     title: "Solution",

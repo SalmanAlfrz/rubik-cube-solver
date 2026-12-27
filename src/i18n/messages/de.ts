@@ -196,7 +196,6 @@ export const de: Messages = {
     sticker: "Zeile {row}, Spalte {column}, {color}",
     empty: "leer",
     locked: "Mitte, nicht änderbar",
-    unsure: "unsicher",
     palette: "Farbe für den hervorgehobenen Sticker wählen",
     key: "Taste {key}",
     nextSide: "Weiter zur Seite {side}",
@@ -233,7 +232,7 @@ export const de: Messages = {
       "Verdecke keine Sticker mit den Fingern und kippe den Würfel leicht, wenn er spiegelt.",
     begin: "Beginne mit der grünen Seite",
     beginText:
-      "Grüne Mitte zur Kamera, Weiß oben. Wir zeigen dir, welche Seite als Nächstes kommt.",
+      "Grüne Mitte zur Kamera, Weiß oben. Jede Seite wird von selbst gespeichert, dann zeigt ein Pfeil die nächste Drehung.",
     open: "Kamera einschalten",
     opening: "Kamera wird geöffnet…",
     privacy:
@@ -249,30 +248,27 @@ export const de: Messages = {
     withoutCamera:
       "Von Hand kannst du die Farben immer eingeben, auch ohne Kamera.",
     fillManually: "Farben von Hand eingeben",
-    show: {
-      F: "Richte die grüne Mitte zur Kamera, mit der weißen Mitte oben.",
-      R: "Richte die rote Mitte zur Kamera. Weiß bleibt oben.",
-      B: "Richte die blaue Mitte zur Kamera. Weiß bleibt oben.",
-      L: "Richte die orange Mitte zur Kamera. Weiß bleibt oben.",
-      U: "Richte die weiße Mitte zur Kamera, mit der grünen Mitte unten.",
-      D: "Richte die gelbe Mitte zur Kamera, mit der grünen Mitte oben.",
+    start: "Richte die grüne Mitte zur Kamera, mit der weißen Mitte oben.",
+    hold: "Kurz stillhalten",
+    turn: {
+      left: "Drehe den Würfel nach links",
+      right: "Drehe den Würfel nach rechts",
+      up: "Kippe den Würfel nach oben",
+      down: "Kippe den Würfel nach unten",
     },
+    until: "Halte an, sobald diese Mitte zur Kamera zeigt: {color}.",
+    aim: "Bring diese Seite ins Quadrat. Sie wird von selbst gespeichert.",
     video: "Bild deiner Kamera",
     capture: "Diese Seite aufnehmen",
+    mirror: "Spiegeln",
     switch: "Kamera wechseln",
+    help: "Noch nicht gespeichert? Halte den Würfel näher, bis er das Quadrat füllt, oder drücke auf Aufnehmen.",
     read: "Erkannte Farben",
-    aim: "Bring die Seite mit den Feldern zur Deckung und nimm sie dann auf.",
-    otherSide:
-      "Die Mitte sieht nach {seen} aus, nicht nach {wanted}. Prüfe, ob es die richtige Seite ist, oder nimm sie neu auf.",
-    doubt:
-      "Bei den gestreiften Stickern sind wir unsicher. Wähle die richtige Farbe für den hervorgehobenen Sticker.",
-    pick: "Wähle die richtige Farbe für den hervorgehobenen Sticker.",
-    compare:
-      "Vergleiche mit deinem Würfel. Drücke auf einen falschen Sticker, um seine Farbe zu ändern.",
-    palette: "Farbe des ausgewählten Stickers ändern",
-    accept: "Farben stimmen, weiter",
-    finish: "Farben stimmen, fertig",
-    again: "Neu aufnehmen",
+    net: "Drücke auf eine erkannte Seite, um sie neu zu scannen.",
+    again: "Neu scannen",
+    restart: "Von vorn beginnen",
+    complete: "Alle Seiten erkannt",
+    completeText: "Ergebnis wird geöffnet…",
   },
   solution: {
     title: "Lösung",

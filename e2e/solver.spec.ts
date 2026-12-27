@@ -45,6 +45,61 @@ async function playToEnd(page: Page) {
   ).toBeVisible();
 }
 
+test("the solution waits until the cube is held the right way", async ({
+  page,
+}) => {
+  await open(page, `/solusi?rubik=${stateAfter(3, ["R", "L'"])}`);
+  const start = button(page, text.solution.begin);
+  await expect(start).toBeVisible(SOLVING);
+  const labels = page.locator(".stage .hold-tag");
+  await expect(labels).toHaveText([
+    text.cube.whiteOnTop,
+    text.cube.greenInFront,
+  ]);
+  // The labels stay on their stickers when the cube is turned around.
+  await expect(labels.first()).toHaveCSS("opacity", "1");
+  await expect(labels.last()).toHaveCSS("opacity", "1");
+  await page.locator(".stage-view").focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
+  await expect(labels.last()).toHaveCSS("opacity", "0");
+  await expect(labels.first()).toHaveCSS("opacity", "1");
+  await button(page, text.cube.resetView).click();
+  await expect(labels.last()).toHaveCSS("opacity", "1");
+
+  // Nothing plays by itself, not even after the button.
+  const now = page.getByRole("heading", { name: "Langkah 1 dari 2" });
+  await expect(now).toHaveCount(0);
+  await start.click();
+  await expect(now).toBeVisible();
+  await expect(labels).toHaveCount(0);
+  await page.waitForTimeout(1200);
+  await expect(now).toBeVisible();
+  await expect(button(page, text.cube.play)).toBeVisible();
+  const reminder = page.getByRole("main").getByRole("listitem");
+  await expect(
+    reminder.filter({ hasText: text.cube.greenInFront }),
+  ).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(
+    page.getByRole("heading", { name: text.solution.finished }),
+  ).toBeVisible();
+
+  // M moves the centers, so the colors would be wrong after it.
+  await open(
+    page,
+    `/solusi?rubik=${stateAfter(3, ["R", "L'", "U"])}&rumus=m-slice`,
+  );
+  await expect(start).toBeVisible(SOLVING);
+  const steps = page.getByRole("list", { name: "Semua langkah" });
+  await expect(steps.getByRole("button")).toHaveCount(2);
+  await steps.getByRole("button").first().click();
+  const green = reminder.filter({ hasText: text.cube.greenInFront });
+  await expect(green).toBeVisible();
+  const m = await steps.getByRole("button").allInnerTexts();
+  await steps.getByRole("button").last().click();
+  await expect(green).toHaveCount(m[0].startsWith("M") ? 0 : 1);
+});
+
 test("a 3x3 can be solved with M, and that choice stays", async ({ page }) => {
   // Two turns that M does in one.
   await open(page, `/solusi?rubik=${stateAfter(3, ["R", "L'"])}`);

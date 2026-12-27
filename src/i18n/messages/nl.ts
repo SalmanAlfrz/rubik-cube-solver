@@ -147,6 +147,8 @@ export const nl: Messages = {
     foldDemo: "Een kubus die openklapt tot een uitslag van zes kanten",
   },
   cube: {
+    whiteOnTop: "Wit boven",
+    greenInFront: "Groen voor",
     zoomIn: "Inzoomen",
     zoomOut: "Uitzoomen",
     resetView: "Beeld terugzetten",
@@ -253,6 +255,7 @@ export const nl: Messages = {
     fillManually: "Kleuren met de hand invullen",
     start:
       "Richt het groene midden naar de camera, met het witte midden boven.",
+    greenToCamera: "Groen naar de camera",
     turn: {
       left: "Draai de kubus naar links",
       right: "Draai de kubus naar rechts",
@@ -291,9 +294,12 @@ export const nl: Messages = {
     solvedText: "Je hoeft niets meer te doen.",
     another: "Andere kubus invullen",
     heading: { one: "Opgelost in {n} zet", other: "Opgelost in {n} zetten" },
+    match: "Houd je kubus eerst zo vast",
     hold: "Houd de kubus met groen voor en wit boven.",
     holdEven:
       "Houd je {size} zoals je hem vasthield bij het invullen van de voorkant.",
+    matches: "Als het klopt, zijn alle stickers gelijk aan deze 3D-kubus.",
+    begin: "Klopt, toon zet 1",
     keep: "Blijf hem zo vasthouden tot de laatste zet.",
     search: "Andere kubus oplossen",
     stage:

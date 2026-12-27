@@ -2,7 +2,12 @@
 
 import { useEffect, type RefObject } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { CubeScene, type SceneProps, type ViewState } from "./scene";
+import {
+  CubeScene,
+  type SceneProps,
+  type TagsRef,
+  type ViewState,
+} from "./scene";
 
 /** Lets the buttons and drags outside the canvas ask for a new frame. */
 function ShareRedraw({ redrawRef }: { redrawRef: RefObject<() => void> }) {
@@ -30,6 +35,7 @@ export default function CubeCanvas({
 }: SceneProps & {
   viewRef: RefObject<ViewState>;
   redrawRef: RefObject<() => void>;
+  tagsRef?: TagsRef;
   inset?: number;
 }) {
   return (

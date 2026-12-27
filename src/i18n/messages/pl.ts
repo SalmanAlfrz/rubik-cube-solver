@@ -161,6 +161,8 @@ export const pl: Messages = {
     foldDemo: "Kostka, która rozkłada się w siatkę sześciu ścian",
   },
   cube: {
+    whiteOnTop: "Biały na górze",
+    greenInFront: "Zielony z przodu",
     zoomIn: "Powiększ",
     zoomOut: "Pomniejsz",
     resetView: "Przywróć widok",
@@ -265,6 +267,7 @@ export const pl: Messages = {
     withoutCamera: "Kolory zawsze można wpisać ręcznie, bez aparatu.",
     fillManually: "Wpisz kolory ręcznie",
     start: "Skieruj zielony środek do aparatu, biały środek na górze.",
+    greenToCamera: "Zielony do aparatu",
     turn: {
       left: "Obróć kostkę w lewo",
       right: "Obróć kostkę w prawo",
@@ -308,9 +311,13 @@ export const pl: Messages = {
       many: "Ułożona w {n} ruchach",
       other: "Ułożona w {n} ruchach",
     },
+    match: "Najpierw trzymaj kostkę tak",
     hold: "Trzymaj kostkę zieloną ścianą do przodu i białą do góry.",
     holdEven:
       "Trzymaj kostkę {size} tak samo jak przy wpisywaniu przedniej ściany.",
+    matches:
+      "Gdy jest dobrze, wszystkie naklejki są takie same jak na tej kostce 3D.",
+    begin: "Zgadza się, pokaż ruch 1",
     keep: "Nie zmieniaj ułożenia w dłoniach aż do ostatniego ruchu.",
     search: "Ułóż inną kostkę",
     stage: "Kostka 3D pokazuje ruchy rozwiązania. Przeciągnij, aby obrócić.",

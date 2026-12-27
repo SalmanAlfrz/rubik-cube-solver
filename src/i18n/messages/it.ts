@@ -148,6 +148,8 @@ export const it: Messages = {
     foldDemo: "Un cubo che si apre in uno sviluppo di sei facce",
   },
   cube: {
+    whiteOnTop: "Bianco in alto",
+    greenInFront: "Verde davanti",
     zoomIn: "Ingrandisci",
     zoomOut: "Riduci",
     resetView: "Ripristina la vista",
@@ -254,6 +256,7 @@ export const it: Messages = {
     fillManually: "Inserisci i colori a mano",
     start:
       "Punta il centro verde verso la fotocamera, con il centro bianco in alto.",
+    greenToCamera: "Verde verso la fotocamera",
     turn: {
       left: "Ruota il cubo a sinistra",
       right: "Ruota il cubo a destra",
@@ -296,8 +299,11 @@ export const it: Messages = {
       many: "Risolto in {n} mosse",
       other: "Risolto in {n} mosse",
     },
+    match: "Prima tieni il cubo così",
     hold: "Tieni il cubo con il verde davanti e il bianco in alto.",
     holdEven: "Tieni il {size} come quando hai riempito la faccia frontale.",
+    matches: "Se è giusto, tutti gli adesivi sono uguali a questo cubo 3D.",
+    begin: "È uguale, mostra la mossa 1",
     keep: "Non cambiare posizione fino all'ultima mossa.",
     search: "Risolvi un altro cubo",
     stage:

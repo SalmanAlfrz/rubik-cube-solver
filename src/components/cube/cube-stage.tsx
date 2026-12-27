@@ -10,11 +10,12 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import { Minus, Plus, RotateCcw } from "lucide-react";
+import { HoldTag } from "./hold-tag";
 import { MiniCube } from "./mini-cube";
-import type { SceneProps, ViewState } from "./scene";
+import type { SceneProps, TagsRef, ViewState } from "./scene";
 import { useText } from "@/i18n/client";
 import { fill } from "@/i18n/text";
-import { PALETTE, type CubeSize } from "@/lib/cube";
+import { PALETTE, type CubeSize, type Face } from "@/lib/cube";
 
 const Canvas = dynamic(() => import("./cube-canvas"), { ssr: false });
 
@@ -44,6 +45,8 @@ type Props = Omit<SceneProps, "size" | "letters"> & {
   look?: [number, number];
   zoom?: number;
   tools?: boolean;
+  /** Words on the center of a side, which stay there when the cube is turned. */
+  tags?: Partial<Record<Face, string>>;
   className?: string;
   style?: CSSProperties;
 };
@@ -54,6 +57,7 @@ export function CubeStage({
   look = START,
   zoom = 1,
   tools = false,
+  tags,
   className,
   style,
   ...scene
@@ -66,6 +70,7 @@ export function CubeStage({
     glide: null,
   });
   const redraw = useRef<() => void>(() => {});
+  const tagsRef: TagsRef = useRef({});
   const [showLetters, setShowLetters] = useState(false);
   const { m } = useText();
   const text = m.cube;
@@ -74,6 +79,9 @@ export function CubeStage({
   useEffect(() => {
     unfolded.current = scene.unfolded ?? false;
   }, [scene.unfolded]);
+
+  // The next frame puts new labels in their place.
+  useEffect(() => redraw.current(), [tags]);
 
   function glideTo([yaw, pitch]: [number, number]) {
     const v = view.current;
@@ -191,8 +199,23 @@ export function CubeStage({
             letters={showLetters ? m.letter : undefined}
             viewRef={view}
             redrawRef={redraw}
+            tagsRef={tagsRef}
             inset={tools ? 60 : 0}
           />
+          <div className="stage-tags">
+            {Object.entries(tags ?? {}).map(([side, words]) => (
+              <HoldTag
+                key={side}
+                side={side as Face}
+                className="is-behind"
+                ref={(el) => {
+                  tagsRef.current[side as Face] = el;
+                }}
+              >
+                {words}
+              </HoldTag>
+            ))}
+          </div>
         </StillWhenBroken>
       </div>
       {tools && (

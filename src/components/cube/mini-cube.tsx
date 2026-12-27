@@ -12,6 +12,7 @@ import {
   solvedState,
   splitMoves,
   type CubeSize,
+  type Face,
   type Vec,
 } from "@/lib/cube";
 
@@ -36,6 +37,16 @@ function project(p: Vec) {
   const [x, y, z] = rotate(p);
   const f = DISTANCE / (DISTANCE - z);
   return `${(x * f).toFixed(3)},${(-y * f).toFixed(3)}`;
+}
+
+/** Half the width of the drawing, when it is not zoomed. */
+const HALF = 1.975;
+
+/** Where the center of a side is in the drawing. */
+export function spotOn(face: Face) {
+  const [x, y] = project(NORMALS[face]).split(",").map(Number);
+  const percent = (v: number) => `${(50 + (v / HALF) * 50).toFixed(2)}%`;
+  return { left: percent(x), top: percent(y) };
 }
 
 const SEEN = FACES.filter((face) => rotate(NORMALS[face])[2] > 1 / DISTANCE);
@@ -64,7 +75,7 @@ export function MiniCube({
   const colors = algorithm
     ? applyMoves(start, size, splitMoves(algorithm))
     : start;
-  const half = 1.975 / zoom;
+  const half = HALF / zoom;
   const reach = 0.86 / size;
   const curve = 0.26 / size;
   return (

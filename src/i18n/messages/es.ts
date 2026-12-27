@@ -152,6 +152,8 @@ export const es: Messages = {
     foldDemo: "Un cubo que se abre en una plantilla de seis caras",
   },
   cube: {
+    whiteOnTop: "Blanco arriba",
+    greenInFront: "Verde al frente",
     zoomIn: "Acercar",
     zoomOut: "Alejar",
     resetView: "Restablecer la vista",
@@ -256,6 +258,7 @@ export const es: Messages = {
     withoutCamera: "Siempre puedes poner los colores a mano, sin cámara.",
     fillManually: "Poner los colores a mano",
     start: "Apunta el centro verde a la cámara, con el centro blanco arriba.",
+    greenToCamera: "Verde hacia la cámara",
     turn: {
       left: "Gira el cubo a la izquierda",
       right: "Gira el cubo a la derecha",
@@ -298,8 +301,11 @@ export const es: Messages = {
       many: "Resuelto en {n} movimientos",
       other: "Resuelto en {n} movimientos",
     },
+    match: "Primero, sujeta tu cubo así",
     hold: "Sujeta el cubo con el verde al frente y el blanco arriba.",
     holdEven: "Sujeta tu {size} igual que cuando rellenaste la cara frontal.",
+    matches: "Si está bien, todas las pegatinas coinciden con este cubo 3D.",
+    begin: "Coincide, ver movimiento 1",
     keep: "No cambies la posición hasta el último movimiento.",
     search: "Resolver otro cubo",
     stage:

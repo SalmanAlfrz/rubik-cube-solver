@@ -152,6 +152,8 @@ export const fr: Messages = {
     foldDemo: "Un cube qui se déplie en un patron de six faces",
   },
   cube: {
+    whiteOnTop: "Blanc en haut",
+    greenInFront: "Vert devant",
     zoomIn: "Agrandir",
     zoomOut: "Réduire",
     resetView: "Réinitialiser la vue",
@@ -259,6 +261,7 @@ export const fr: Messages = {
       "Tu peux toujours entrer les couleurs à la main, sans caméra.",
     fillManually: "Entrer les couleurs à la main",
     start: "Montre le centre vert à la caméra, avec le centre blanc en haut.",
+    greenToCamera: "Vert vers la caméra",
     turn: {
       left: "Tourne le cube vers la gauche",
       right: "Tourne le cube vers la droite",
@@ -301,8 +304,12 @@ export const fr: Messages = {
       many: "Résolu en {n} mouvements",
       other: "Résolu en {n} mouvements",
     },
+    match: "D'abord, tiens ton cube comme ça",
     hold: "Tiens le cube avec le vert devant et le blanc en haut.",
     holdEven: "Tiens ton {size} comme quand tu as rempli la face avant.",
+    matches:
+      "Si c'est bon, tous les autocollants sont les mêmes que sur ce cube 3D.",
+    begin: "C'est pareil, voir le mouvement 1",
     keep: "Garde cette position jusqu'au dernier mouvement.",
     search: "Résoudre un autre cube",
     stage:

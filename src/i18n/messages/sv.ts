@@ -137,6 +137,8 @@ export const sv: Messages = {
     foldDemo: "En kub som viks ut till ett nät med sex sidor",
   },
   cube: {
+    whiteOnTop: "Vit överst",
+    greenInFront: "Grön framåt",
     zoomIn: "Förstora",
     zoomOut: "Förminska",
     resetView: "Återställ vyn",
@@ -240,6 +242,7 @@ export const sv: Messages = {
     withoutCamera: "Du kan alltid fylla i färgerna för hand, utan kamera.",
     fillManually: "Fyll i färgerna för hand",
     start: "Rikta den gröna mitten mot kameran, med den vita mitten överst.",
+    greenToCamera: "Grön mot kameran",
     turn: {
       left: "Vrid kuben åt vänster",
       right: "Vrid kuben åt höger",
@@ -278,8 +281,11 @@ export const sv: Messages = {
     solvedText: "Du behöver inte göra något mer.",
     another: "Fyll i en annan kub",
     heading: { one: "Löst på {n} drag", other: "Löst på {n} drag" },
+    match: "Håll din kub så här först",
     hold: "Håll kuben med grön framåt och vit uppåt.",
     holdEven: "Håll din {size} som du höll den när du fyllde i framsidan.",
+    matches: "När det stämmer är alla färger som på den här 3D-kuben.",
+    begin: "Det stämmer, visa drag 1",
     keep: "Ändra inte hur du håller den förrän efter sista draget.",
     search: "Lös en annan kub",
     stage: "En 3D-kub som visar lösningens drag. Dra för att vrida.",

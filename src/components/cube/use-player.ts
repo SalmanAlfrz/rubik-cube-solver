@@ -23,6 +23,8 @@ type State = {
   index: number;
   turn: (Turn & { to: number }) | null;
   playing: boolean;
+  /** Someone asked for a move, so it is no longer waiting at the start. */
+  started: boolean;
   speed: number;
   nextId: number;
   run: number;
@@ -88,6 +90,7 @@ export function usePlayer({
             ...s,
             index: from,
             playing,
+            started: true,
             nextId: s.nextId + 1,
             turn: { id: s.nextId, text, duration, to },
           };
@@ -106,12 +109,14 @@ export function usePlayer({
             index: Math.max(0, Math.min(count, action.to)),
             turn: null,
             playing: action.play ?? false,
+            started: true,
           };
         case "play":
           return {
             ...s,
             index: !s.turn && s.index >= count ? 0 : s.index,
             playing: count > 0,
+            started: true,
           };
         case "pause":
           return { ...s, playing: false };
@@ -123,6 +128,7 @@ export function usePlayer({
             index: action.index,
             turn: null,
             playing: action.play,
+            started: action.play,
             run: action.run,
           };
       }
@@ -135,6 +141,7 @@ export function usePlayer({
     index: firstIndex,
     turn: null,
     playing: playAtOnce,
+    started: playAtOnce,
     speed: initialSpeed,
     nextId: 1,
     run,
@@ -189,6 +196,7 @@ export function usePlayer({
     index,
     turn,
     playing,
+    started: s.started,
     speed,
     finished,
     /** The move to talk about: the one turning now, or the next one. */

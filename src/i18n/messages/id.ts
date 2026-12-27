@@ -141,6 +141,8 @@ export const id = {
     foldDemo: "Rubik yang bisa dibentangkan menjadi jaring-jaring enam sisi",
   },
   cube: {
+    whiteOnTop: "Putih di atas",
+    greenInFront: "Hijau di depan",
     zoomIn: "Perbesar",
     zoomOut: "Perkecil",
     resetView: "Kembalikan sudut pandang",
@@ -243,6 +245,7 @@ export const id = {
     withoutCamera: "Mengisi warna secara manual selalu bisa tanpa kamera.",
     fillManually: "Isi warna manual",
     start: "Hadapkan pusat hijau ke kamera, dengan pusat putih di atas.",
+    greenToCamera: "Hijau ke kamera",
     turn: {
       left: "Putar rubik ke kiri",
       right: "Putar rubik ke kanan",
@@ -281,8 +284,11 @@ export const id = {
     solvedText: "Tidak ada langkah yang perlu kamu lakukan.",
     another: "Isi rubik lain",
     heading: { other: "Selesai dalam {n} langkah" },
+    match: "Samakan dulu posisi rubikmu",
     hold: "Pegang rubik dengan hijau di depan dan putih di atas.",
     holdEven: "Pegang rubik {size} seperti saat kamu mengisi sisi depan.",
+    matches: "Kalau sudah pas, semua stiker sama dengan rubik 3D ini.",
+    begin: "Sudah sama, lihat langkah 1",
     keep: "Jangan ganti posisi pegang sampai langkah terakhir.",
     search: "Cari solusi lain",
     stage: "Rubik 3D yang memperagakan langkah solusi. Geser untuk memutar.",

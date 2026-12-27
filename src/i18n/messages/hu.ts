@@ -133,6 +133,8 @@ export const hu: Messages = {
     foldDemo: "Kocka, amely hat oldal hálójává nyitható szét",
   },
   cube: {
+    whiteOnTop: "Fehér felül",
+    greenInFront: "Zöld elöl",
     zoomIn: "Nagyítás",
     zoomOut: "Kicsinyítés",
     resetView: "Nézet visszaállítása",
@@ -239,6 +241,7 @@ export const hu: Messages = {
     withoutCamera: "A színeket kamera nélkül, kézzel is mindig megadhatod.",
     fillManually: "Színek megadása kézzel",
     start: "Fordítsd a zöld közepet a kamera felé, a fehér közép legyen felül.",
+    greenToCamera: "Zöld a kamera felé",
     turn: {
       left: "Fordítsd balra a kockát",
       right: "Fordítsd jobbra a kockát",
@@ -277,9 +280,12 @@ export const hu: Messages = {
     solvedText: "Nincs több teendőd.",
     another: "Másik kocka megadása",
     heading: { other: "Kirakva {n} lépésben" },
+    match: "Először tartsd így a kockát",
     hold: "Tartsd a kockát úgy, hogy a zöld elöl, a fehér felül legyen.",
     holdEven:
       "Tartsd a {size} kockát úgy, ahogy az elülső oldal kitöltésekor tartottad.",
+    matches: "Ha jó, minden matrica ugyanolyan, mint ezen a 3D-s kockán.",
+    begin: "Egyezik, jöhet az 1. lépés",
     keep: "Ne változtass a tartáson az utolsó lépésig.",
     search: "Másik kocka kirakása",
     stage:

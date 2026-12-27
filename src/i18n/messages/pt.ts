@@ -151,6 +151,8 @@ export const pt: Messages = {
     foldDemo: "Um cubo que se abre em uma planificação de seis lados",
   },
   cube: {
+    whiteOnTop: "Branco em cima",
+    greenInFront: "Verde na frente",
     zoomIn: "Aumentar",
     zoomOut: "Diminuir",
     resetView: "Restaurar a vista",
@@ -255,6 +257,7 @@ export const pt: Messages = {
     withoutCamera: "Você sempre pode preencher as cores à mão, sem câmera.",
     fillManually: "Preencher as cores à mão",
     start: "Aponte o centro verde para a câmera, com o centro branco em cima.",
+    greenToCamera: "Verde para a câmera",
     turn: {
       left: "Gire o cubo para a esquerda",
       right: "Gire o cubo para a direita",
@@ -297,9 +300,13 @@ export const pt: Messages = {
       many: "Resolvido em {n} movimentos",
       other: "Resolvido em {n} movimentos",
     },
+    match: "Primeiro, segure o cubo assim",
     hold: "Segure o cubo com o verde na frente e o branco em cima.",
     holdEven:
       "Segure o {size} como você segurou ao preencher o lado da frente.",
+    matches:
+      "Se estiver certo, todos os adesivos ficam iguais aos deste cubo 3D.",
+    begin: "Está igual, ver movimento 1",
     keep: "Não mude o jeito de segurar até o último movimento.",
     search: "Resolver outro cubo",
     stage:

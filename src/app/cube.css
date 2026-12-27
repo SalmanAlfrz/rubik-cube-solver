@@ -909,6 +909,122 @@
   .stage-view.is-dragging {
     cursor: grabbing;
   }
+  /* Words on a stalk that stands on a center sticker: how to hold the cube.
+     --unit is half the width of the cube there. */
+  .stage-tags {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    direction: ltr;
+  }
+  .hold-tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    transition: opacity 200ms;
+    --stalk: calc(var(--unit, 70px) * 0.98);
+  }
+  .hold-tag[data-side="U"] {
+    --stalk: calc(var(--unit, 70px) * 0.57);
+  }
+  .hold-tag.is-behind {
+    opacity: 0;
+  }
+  .hold-tag::before,
+  .hold-tag::after {
+    content: "";
+    position: absolute;
+    left: -1.5px;
+    top: 0;
+    width: 3px;
+    height: var(--stalk);
+    background: var(--ink);
+    box-shadow: 0 0 0 1.5px #fff;
+  }
+  .hold-tag::after {
+    left: -5.5px;
+    top: -5.5px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  .hold-tag > span {
+    position: absolute;
+    left: 0;
+    top: var(--stalk);
+    translate: calc(-50% + var(--slide, 0px)) 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px 5px 7px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 9px;
+    font-size: var(--t-s);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .hold-tag[data-side="U"]::before {
+    top: auto;
+    bottom: 0;
+  }
+  .hold-tag[data-side="U"] > span {
+    top: auto;
+    bottom: var(--stalk);
+  }
+  .hold-tag i,
+  .hold-note i {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--fill);
+  }
+  .hold-picture {
+    position: relative;
+    height: 100%;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    container-type: size;
+  }
+  .hold-picture .hold-tag {
+    --unit: calc(100cqw / 3.95);
+  }
+
+  .match h2 {
+    font-size: clamp(1.25rem, 2.1vw, 1.6rem);
+  }
+  .match .line {
+    margin-top: var(--space-4);
+  }
+
+  /* The same two colors next to the moves, as a reminder */
+  .hold-note {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .hold-note ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+  .hold-note li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hold-note i {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .hold-note .fine {
+    font-weight: 400;
+    color: var(--dim);
+  }
   .stage-view:focus-visible {
     outline-offset: -5px;
     border-radius: inherit;
@@ -2203,6 +2319,19 @@
     animation: turn-cube 2.4s 0.2s 2 both;
   }
   .turn-guide[data-turn="lean"] {
+    /* Where the centers of the leaning cube are. */
+    .hold-tag {
+      left: 50%;
+      top: 71%;
+      --unit: 37cqw;
+    }
+    .hold-tag[data-side="U"] {
+      top: 8.5%;
+      --unit: 27cqw;
+    }
+    .turn-scene {
+      opacity: 0.75;
+    }
     .turn-scene,
     .turn-cube {
       --turned: 0.28;

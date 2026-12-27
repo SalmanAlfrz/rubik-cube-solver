@@ -106,6 +106,8 @@ export const zh: Messages = {
     foldDemo: "可以展开成六面展开图的魔方",
   },
   cube: {
+    whiteOnTop: "白色朝上",
+    greenInFront: "绿色朝前",
     zoomIn: "放大",
     zoomOut: "缩小",
     resetView: "重置视角",
@@ -203,6 +205,7 @@ export const zh: Messages = {
     withoutCamera: "没有相机也可以随时手动填颜色。",
     fillManually: "手动填颜色",
     start: "绿色中心对着相机，白色中心朝上。",
+    greenToCamera: "绿色对着相机",
     turn: {
       left: "把魔方向左转",
       right: "把魔方向右转",
@@ -240,8 +243,11 @@ export const zh: Messages = {
     solvedText: "不用再转了。",
     another: "填另一个魔方",
     heading: { other: "{n} 步还原" },
+    match: "先把魔方摆成这样",
     hold: "绿色朝前、白色朝上拿好魔方。",
     holdEven: "像填前面时那样拿好你的 {size}。",
+    matches: "方向对了，所有贴纸都和这个 3D 魔方一样。",
+    begin: "一样了，看第 1 步",
     keep: "到最后一步之前不要改变拿法。",
     search: "求解另一个魔方",
     stage: "展示解法步骤的 3D 魔方。拖动可以旋转。",

@@ -147,6 +147,8 @@ export const ro: Messages = {
     foldDemo: "Un cub care se desface într-o plasă cu șase fețe",
   },
   cube: {
+    whiteOnTop: "Alb sus",
+    greenInFront: "Verde în față",
     zoomIn: "Mărește",
     zoomOut: "Micșorează",
     resetView: "Resetează vederea",
@@ -253,6 +255,7 @@ export const ro: Messages = {
     withoutCamera: "Poți completa oricând culorile manual, fără cameră.",
     fillManually: "Completează culorile manual",
     start: "Îndreaptă centrul verde spre cameră, cu centrul alb sus.",
+    greenToCamera: "Verde spre cameră",
     turn: {
       left: "Rotește cubul spre stânga",
       right: "Rotește cubul spre dreapta",
@@ -295,9 +298,12 @@ export const ro: Messages = {
       few: "Rezolvat în {n} mutări",
       other: "Rezolvat în {n} de mutări",
     },
+    match: "Mai întâi, ține cubul așa",
     hold: "Ține cubul cu verdele în față și albul sus.",
     holdEven:
       "Ține cubul {size} la fel ca atunci când ai completat fața din față.",
+    matches: "Dacă e corect, toate culorile arată ca pe acest cub 3D.",
+    begin: "Se potrivește, arată mutarea 1",
     keep: "Nu schimba poziția până la ultima mutare.",
     search: "Rezolvă alt cub",
     stage: "Un cub 3D care arată mutările soluției. Trage pentru a-l roti.",

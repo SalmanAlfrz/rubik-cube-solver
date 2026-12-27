@@ -6,7 +6,7 @@ One app, one package, one PostgreSQL database. A monorepo or shared package laye
 src/
   app/
     page.tsx                    home, with a cube that solves itself
-    isi-warna, scan, solusi/    enter colors, scan with the camera, play the solution
+    isi-warna, scan, solusi/    enter colors, scan with the camera, follow the solution
     belajar, pola, timer/       academy, pattern library, speed timer
     riwayat, masuk, daftar/     saved solutions and times, accounts
     kelola/                     lesson and pattern management for admins
@@ -55,6 +55,8 @@ The 3x3 search finds an answer of about 20 moves within a tenth of a second and 
 Visitors choose the method on the solution page, and `POST /api/solve` takes it as `method`: `normal` or `m-slice`. M counts as one move. It carries the centers along, so a solution with M may end with another color on top.
 
 The tables take a few seconds to build. `src/instrumentation.ts` starts two threads with the server: one for 2x2 and 3x3, and one for the bigger cubes, so a slow 5x5 never holds up a 3x3. On Vercel they start when someone opens the page for filling in colors instead ([deployment.md](deployment.md)). To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
+
+A move such as F only means something when everyone holds the cube the same way, so solutions always count from green in front and white on top. The last side someone scans is another one. The solution page therefore waits, with labels on those two centers (`HoldTag`), until the visitor asks for a move. Even sizes have no fixed centers and get words only.
 
 ## The camera
 

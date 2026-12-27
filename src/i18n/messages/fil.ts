@@ -147,6 +147,8 @@ export const fil: Messages = {
     foldDemo: "Isang cube na nabubuksan hanggang makita ang anim na gilid",
   },
   cube: {
+    whiteOnTop: "Puti sa itaas",
+    greenInFront: "Berde sa harap",
     zoomIn: "Palakihin",
     zoomOut: "Paliitin",
     resetView: "Ibalik ang tanaw",
@@ -254,6 +256,7 @@ export const fil: Messages = {
       "Puwede mong ilagay palagi ang mga kulay nang mano-mano, kahit walang camera.",
     fillManually: "Ilagay ang kulay nang mano-mano",
     start: "Iharap sa camera ang berdeng gitna, nasa itaas ang puting gitna.",
+    greenToCamera: "Berde sa camera",
     turn: {
       left: "Iikot ang cube pakaliwa",
       right: "Iikot ang cube pakanan",
@@ -292,8 +295,11 @@ export const fil: Messages = {
     solvedText: "Wala ka nang kailangang gawin.",
     another: "Maglagay ng ibang cube",
     heading: { one: "Mabubuo sa {n} galaw", other: "Mabubuo sa {n} galaw" },
+    match: "Hawakan muna nang ganito ang cube mo",
     hold: "Hawakan ang cube na nasa harap ang berde at nasa itaas ang puti.",
     holdEven: "Hawakan ang {size} gaya noong pinunan mo ang harap na gilid.",
+    matches: "Kapag tama na, pareho ang lahat ng sticker sa 3D cube na ito.",
+    begin: "Pareho na, ipakita ang galaw 1",
     keep: "Huwag baguhin ang hawak hanggang sa huling galaw.",
     search: "Bumuo ng ibang cube",
     stage:

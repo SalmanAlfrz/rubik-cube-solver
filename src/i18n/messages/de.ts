@@ -142,6 +142,8 @@ export const de: Messages = {
       "Ein Würfel, der sich zu einem Netz aus sechs Seiten aufklappen lässt",
   },
   cube: {
+    whiteOnTop: "Weiß oben",
+    greenInFront: "Grün vorne",
     zoomIn: "Vergrößern",
     zoomOut: "Verkleinern",
     resetView: "Ansicht zurücksetzen",
@@ -249,6 +251,7 @@ export const de: Messages = {
       "Von Hand kannst du die Farben immer eingeben, auch ohne Kamera.",
     fillManually: "Farben von Hand eingeben",
     start: "Richte die grüne Mitte zur Kamera, mit der weißen Mitte oben.",
+    greenToCamera: "Grün zur Kamera",
     turn: {
       left: "Drehe den Würfel nach links",
       right: "Drehe den Würfel nach rechts",
@@ -287,8 +290,11 @@ export const de: Messages = {
     solvedText: "Du musst nichts mehr drehen.",
     another: "Anderen Würfel eingeben",
     heading: { one: "Gelöst in {n} Zug", other: "Gelöst in {n} Zügen" },
+    match: "Halte deinen Würfel zuerst so",
     hold: "Halte den Würfel mit Grün vorne und Weiß oben.",
     holdEven: "Halte deinen {size} so wie beim Ausfüllen der vorderen Seite.",
+    matches: "Wenn es stimmt, sehen alle Sticker aus wie auf diesem 3D-Würfel.",
+    begin: "Passt, Zug 1 zeigen",
     keep: "Ändere die Haltung bis zum letzten Zug nicht.",
     search: "Anderen Würfel lösen",
     stage: "Ein 3D-Würfel, der die Züge der Lösung zeigt. Zum Drehen ziehen.",

@@ -137,6 +137,8 @@ export const en: Messages = {
     foldDemo: "A cube that unfolds into a net of six sides",
   },
   cube: {
+    whiteOnTop: "White on top",
+    greenInFront: "Green in front",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     resetView: "Reset view",
@@ -241,6 +243,7 @@ export const en: Messages = {
     fillManually: "Enter colors by hand",
     start:
       "Point the green center at the camera, with the white center on top.",
+    greenToCamera: "Green to the camera",
     turn: {
       left: "Turn the cube left",
       right: "Turn the cube right",
@@ -279,9 +282,12 @@ export const en: Messages = {
     solvedText: "There is nothing left for you to do.",
     another: "Enter another cube",
     heading: { one: "Solved in {n} move", other: "Solved in {n} moves" },
+    match: "First, hold your cube like this",
     hold: "Hold the cube with green in front and white on top.",
     holdEven:
       "Hold your {size} the way you held it when you filled in the front side.",
+    matches: "When it is right, every sticker matches this 3D cube.",
+    begin: "It matches, show move 1",
     keep: "Keep holding it this way until the last move.",
     search: "Solve another cube",
     stage: "A 3D cube that shows the moves of the solution. Drag to rotate.",

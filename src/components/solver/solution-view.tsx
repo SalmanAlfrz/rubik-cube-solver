@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ import {
   saveSolution,
   type Solution,
 } from "@/lib/browser-store";
-import { tileFill, type CubeSize } from "@/lib/cube";
+import { faceStart, tileFill, type CubeSize, type Face } from "@/lib/cube";
 import { sendJson } from "@/lib/send";
 import { solutionLink } from "@/lib/solution-link";
 import { SOLVE_METHODS, type InputMode, type SolveMethod } from "@/lib/types";
@@ -32,7 +32,7 @@ type CubeProps = {
   signedIn: boolean;
 };
 
-/** Finds the steps for the cube in the address, then plays them. */
+/** Finds the steps for the cube in the address, then shows them. */
 export function SolutionLoader({
   initialMethod,
   ...props
@@ -248,11 +248,28 @@ export function SolutionView({
 }) {
   const { m, count, sentences } = useText();
   const text = m.solution;
-  const player = usePlayer({ size, start: cubeState, moves, autoPlay: true });
-  const { current, finished } = player;
+  const player = usePlayer({ size, start: cubeState, moves });
+  const { current, finished, started } = player;
   const move = moves[current];
+  // The centers of an even cube are not fixed, so they cannot tell the way.
+  const fixed = size % 2 === 1;
+  const hold = fixed
+    ? text.hold
+    : fill(text.holdEven, { size: `${size}x${size}` });
+  // M carries the centers along; then the colors say nothing until they are back.
+  const atHome = (face: Face) =>
+    player.state[faceStart(size, face) + (size * size - 1) / 2] === face;
+  const { whiteOnTop, greenInFront } = m.cube;
+  const tags = useMemo(
+    () => (fixed ? { U: whiteOnTop, F: greenInFront } : {}),
+    [fixed, whiteOnTop, greenInFront],
+  );
+  /** The button is gone after the click, so the keyboard goes on from the move. */
+  const toMove = useRef(false);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
+    // The cube itself uses the arrow keys to turn around.
+    if (e.defaultPrevented) return;
     const target = e.target as HTMLElement;
     if (target.closest("input, select, textarea, [role=dialog]")) return;
     if (e.key === "ArrowRight" && !finished) player.next();
@@ -293,14 +310,6 @@ export function SolutionView({
       <div className="page-title">
         <div>
           <h1>{count(text.heading, moves.length)}</h1>
-          <p>
-            {sentences(
-              size % 2 === 1
-                ? text.hold
-                : fill(text.holdEven, { size: `${size}x${size}` }),
-              text.keep,
-            )}
-          </p>
           {choice}
         </div>
         {!finished && (
@@ -321,7 +330,8 @@ export function SolutionView({
             state={player.state}
             turn={player.turn}
             onTurnEnd={player.settle}
-            arrow={finished ? null : move}
+            arrow={started && !finished ? move : null}
+            tags={started ? undefined : tags}
             tools
             label={text.stage}
           />
@@ -344,10 +354,32 @@ export function SolutionView({
                 <Link href="/belajar">{text.learn}</Link>
               </p>
             </div>
+          ) : !started ? (
+            <div className="panel match">
+              <h2>{text.match}</h2>
+              <p>{sentences(hold, text.matches)}</p>
+              <div className="line">
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    toMove.current = true;
+                    player.restart();
+                  }}
+                >
+                  {text.begin}
+                </Button>
+              </div>
+            </div>
           ) : (
             <div
               className="current-move"
               aria-live={player.playing ? "off" : "polite"}
+              tabIndex={-1}
+              ref={(el) => {
+                if (!el || !toMove.current) return;
+                toMove.current = false;
+                el.focus({ preventScroll: true });
+              }}
             >
               <span
                 className={`tile tile-giant${/[a-z]|^\d/.test(move) ? " is-wide" : ""}`}
@@ -369,6 +401,25 @@ export function SolutionView({
             <MoveTiles player={player} />
             <p className="fine dim">{text.help}</p>
           </div>
+          {started && !finished && (
+            <div className="hold-note">
+              {!fixed ? (
+                <p>{hold}</p>
+              ) : atHome("U") && atHome("F") ? (
+                <ul>
+                  <li>
+                    <i data-color="U" aria-hidden />
+                    {whiteOnTop}
+                  </li>
+                  <li>
+                    <i data-color="F" aria-hidden />
+                    {greenInFront}
+                  </li>
+                </ul>
+              ) : null}
+              <p className="fine">{text.keep}</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

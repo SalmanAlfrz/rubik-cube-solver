@@ -126,6 +126,8 @@ export const ja: Messages = {
     foldDemo: "6つの面の展開図に広げられるキューブ",
   },
   cube: {
+    whiteOnTop: "白が上",
+    greenInFront: "緑が前",
     zoomIn: "拡大",
     zoomOut: "縮小",
     resetView: "視点を元に戻す",
@@ -230,6 +232,7 @@ export const ja: Messages = {
     withoutCamera: "カメラがなくても、色はいつでも手で入力できます。",
     fillManually: "色を手で入力する",
     start: "緑の中心をカメラに向け、白の中心を上にします。",
+    greenToCamera: "緑をカメラへ",
     turn: {
       left: "キューブを左に回す",
       right: "キューブを右に回す",
@@ -267,8 +270,12 @@ export const ja: Messages = {
     solvedText: "回す必要はありません。",
     another: "別のキューブを入力",
     heading: { other: "{n}手で完成" },
+    match: "まずキューブの向きを合わせましょう",
     hold: "緑を前、白を上にして持ってください。",
     holdEven: "前の面を入力したときと同じ向きで{size}を持ってください。",
+    matches:
+      "向きが合うと、すべてのステッカーがこの3Dキューブと同じになります。",
+    begin: "合ったので1手目を見る",
     keep: "最後の一手まで持ち方を変えないでください。",
     search: "別のキューブを解く",
     stage: "解き方の手順を見せる3Dキューブ。ドラッグで回転できます。",

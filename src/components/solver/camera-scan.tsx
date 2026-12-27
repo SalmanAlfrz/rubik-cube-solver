@@ -17,7 +17,7 @@ import {
   RotateCcw,
   SwitchCamera,
 } from "lucide-react";
-import { MiniCube } from "@/components/cube";
+import { HoldPicture } from "@/components/cube";
 import { Button } from "@/components/ui/button";
 import { useText } from "@/i18n/client";
 import { fill } from "@/i18n/text";
@@ -243,10 +243,7 @@ export function CameraScan() {
             <p className="fine dim">{text.privacy}</p>
           </div>
           <div className="stage h-[420px] max-[800px]:h-[280px]">
-            <MiniCube
-              state="FUDDUFBRDFRBURBBULLBRBFFLDUBRRFDRRFFDLDLLUUDURLLDBBULF"
-              className="h-full w-full"
-            />
+            <HoldPicture top={m.cube.whiteOnTop} front={text.greenToCamera} />
           </div>
         </section>
       )}

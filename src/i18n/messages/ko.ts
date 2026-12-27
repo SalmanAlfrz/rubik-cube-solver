@@ -136,6 +136,8 @@ export const ko: Messages = {
     foldDemo: "여섯 면의 전개도로 펼쳐지는 큐브",
   },
   cube: {
+    whiteOnTop: "흰색이 위",
+    greenInFront: "초록색이 앞",
     zoomIn: "확대",
     zoomOut: "축소",
     resetView: "시점 되돌리기",
@@ -239,6 +241,7 @@ export const ko: Messages = {
     withoutCamera: "카메라가 없어도 색은 언제든 직접 넣을 수 있어요.",
     fillManually: "색 직접 넣기",
     start: "초록색 가운데를 카메라로 향하게 하고, 흰색 가운데를 위로 하세요.",
+    greenToCamera: "초록색을 카메라로",
     turn: {
       left: "큐브를 왼쪽으로 돌리세요",
       right: "큐브를 오른쪽으로 돌리세요",
@@ -277,8 +280,11 @@ export const ko: Messages = {
     solvedText: "더 할 일이 없어요.",
     another: "다른 큐브 넣기",
     heading: { other: "{n}번 만에 풀려요" },
+    match: "먼저 큐브 방향을 맞추세요",
     hold: "초록색을 앞으로, 흰색을 위로 잡으세요.",
     holdEven: "앞면을 채울 때와 같은 방향으로 {size}를 잡으세요.",
+    matches: "방향이 맞으면 모든 스티커가 이 3D 큐브와 같아요.",
+    begin: "맞췄어요, 1번째 회전 보기",
     keep: "마지막 회전까지 잡는 방향을 바꾸지 마세요.",
     search: "다른 큐브 풀기",
     stage: "풀이 순서를 보여 주는 3D 큐브예요. 끌어서 돌려 볼 수 있어요.",

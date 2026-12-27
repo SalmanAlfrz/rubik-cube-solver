@@ -45,6 +45,10 @@ const ease = (t: number) =>
 const calm = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+export type TagsRef = React.RefObject<
+  Partial<Record<Face, HTMLElement | null>>
+>;
+
 export type SceneProps = {
   size: number;
   state: string;
@@ -539,10 +543,13 @@ function Arrows({ size: n, text }: { size: number; text: string }) {
 
 export function CubeScene({
   viewRef,
+  tagsRef,
   inset = 0,
   ...props
 }: SceneProps & {
   viewRef: React.RefObject<ViewState>;
+  /** Labels in the page that follow the center of a side. */
+  tagsRef?: TagsRef;
   /** Pixels kept free on the right, where the stage has its buttons. */
   inset?: number;
 }) {
@@ -619,6 +626,23 @@ export function CubeScene({
     if (Math.abs(lens.fov - fov) > 1e-4) {
       lens.fov = fov;
       lens.updateProjectionMatrix();
+    }
+
+    body.current?.updateMatrixWorld();
+    for (const [face, tag] of Object.entries(tagsRef?.current ?? {})) {
+      if (!tag || !body.current) continue;
+      const out = new THREE.Vector3(...NORMALS[face as Face]);
+      const spot = body.current.localToWorld(out.clone()).project(lens);
+      const facing = out.applyQuaternion(body.current.quaternion).z;
+      const x = ((1 + spot.x) / 2) * size.width;
+      const y = ((1 - spot.y) / 2) * size.height;
+      tag.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+      tag.style.setProperty("--unit", `${scale.toFixed(1)}px`);
+      // Long words slide along the stalk's end to stay inside the picture.
+      const room = (tag.firstElementChild as HTMLElement).offsetWidth / 2 + 8;
+      const inside = Math.max(room, Math.min(size.width - room, x));
+      tag.style.setProperty("--slide", `${(inside - x).toFixed(1)}px`);
+      tag.classList.toggle("is-behind", facing < 0.2);
     }
   });
 

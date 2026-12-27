@@ -27,6 +27,7 @@ test("a solution is saved, opened again, and deleted", async ({ page }) => {
   await expect(
     main(page).getByRole("button", { name: "Tersimpan di riwayat" }),
   ).toBeDisabled();
+  await main(page).getByRole("button", { name: "Mainkan" }).click();
   // After the last step the button is in the closing panel, still saved.
   await expect(
     main(page)

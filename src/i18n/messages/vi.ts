@@ -127,6 +127,8 @@ export const vi: Messages = {
     foldDemo: "Khối có thể mở ra thành hình trải sáu mặt",
   },
   cube: {
+    whiteOnTop: "Trắng ở trên",
+    greenInFront: "Xanh lá ở trước",
     zoomIn: "Phóng to",
     zoomOut: "Thu nhỏ",
     resetView: "Đặt lại góc nhìn",
@@ -228,6 +230,7 @@ export const vi: Messages = {
     withoutCamera: "Bạn luôn có thể nhập màu bằng tay mà không cần camera.",
     fillManually: "Nhập màu bằng tay",
     start: "Hướng tâm xanh lá vào camera, tâm trắng ở trên.",
+    greenToCamera: "Xanh lá về camera",
     turn: {
       left: "Xoay khối sang trái",
       right: "Xoay khối sang phải",
@@ -266,8 +269,11 @@ export const vi: Messages = {
     solvedText: "Bạn không cần làm gì thêm.",
     another: "Nhập khối khác",
     heading: { other: "Giải xong trong {n} bước" },
+    match: "Trước tiên, cầm khối như thế này",
     hold: "Cầm khối với xanh lá ở trước và trắng ở trên.",
     holdEven: "Cầm khối {size} giống như khi bạn nhập mặt trước.",
+    matches: "Khi đã đúng, mọi ô màu đều giống khối 3D này.",
+    begin: "Đã giống, xem bước 1",
     keep: "Giữ nguyên cách cầm cho đến bước cuối.",
     search: "Giải khối khác",
     stage: "Khối 3D trình diễn các bước giải. Kéo để xoay.",

@@ -81,10 +81,16 @@ export function nextTurn(pose: Pose, missing: Face[]): Turn | null {
 const around = (front: Face) =>
   FACES.filter((face) => dot(NORMALS[face], NORMALS[front]) === 0);
 
+type Ups = Partial<Record<Face, Face>>;
 /** The side in front, and how likely each side is to be on top of it. */
-type Hold = { front: Face; ups: Partial<Record<Face, number>> };
+type Hold = {
+  front: Face;
+  ups: Partial<Record<Face, number>>;
+  /** For each of those: what was on top of the sides kept before, if so. */
+  past: Partial<Record<Face, Ups>>;
+};
 
-const poseOf = ({ front, ups }: Hold): Pose => ({
+const poseOf = ({ front, ups }: Pick<Hold, "front" | "ups">): Pose => ({
   front,
   up: around(front).reduce((best, up) =>
     (ups[up] ?? 0) > (ups[best] ?? 0) ? up : best,
@@ -99,7 +105,14 @@ const poseOf = ({ front, ups }: Hold): Pose => ({
 function follow(hold: Hold | null, told: Turn | null, front: Face): Hold {
   if (hold?.front === front) return hold;
   const ups: Hold["ups"] = {};
-  const add = (up: Face, weight: number) => (ups[up] = (ups[up] ?? 0) + weight);
+  const past: Hold["past"] = {};
+  const likeliest: Hold["ups"] = {};
+  const add = (up: Face, weight: number, before: Ups = {}) => {
+    ups[up] = (ups[up] ?? 0) + weight;
+    if (weight <= (likeliest[up] ?? 0)) return;
+    likeliest[up] = weight;
+    past[up] = before;
+  };
   if (!hold)
     for (const up of around(front))
       add(up, up === upright(front).up ? 0.85 : 0.05);
@@ -109,13 +122,25 @@ function follow(hold: Hold | null, told: Turn | null, front: Face): Hold {
         const once = turnPose({ front: hold.front, up }, turn);
         const twice = turnPose(once, turn);
         const weight = hold.ups[up] ?? 0;
+        const before = hold.past[up];
         if (once.front === front)
-          add(once.up, weight * (turn === told ? 0.8 : 0.06));
-        if (twice.front === front) add(twice.up, weight * 0.01);
+          add(once.up, weight * (turn === told ? 0.8 : 0.06), before);
+        if (twice.front === front) add(twice.up, weight * 0.01, before);
       }
   const total = Object.values(ups).reduce((sum, weight) => sum + weight, 0);
   for (const up of around(front)) ups[up] = (ups[up] ?? 0) / total;
-  return { front, ups };
+  return { front, ups, past };
+}
+
+/** A side that came in front, after which turn, and whether it was new. */
+type Step = { front: Face; told: Turn | null; isNew: boolean };
+
+function advance(hold: Hold | null, { front, told, isNew }: Step): Hold {
+  const next = follow(hold, told, front);
+  if (!isNew) return next;
+  const past: Hold["past"] = {};
+  for (const up of around(front)) past[up] = { ...next.past[up], [front]: up };
+  return { ...next, past };
 }
 
 /** Where each sticker of a side held with `up` on top belongs on that side. */
@@ -145,6 +170,8 @@ export type Sides = Partial<Record<Face, Shot>>;
 export type Scan = {
   /** Null until the first side is known. */
   hold: Hold | null;
+  /** How it got there. */
+  path: Step[];
   sides: Sides;
   /** How many times a side was kept, also when it was scanned again. */
   kept: number;
@@ -170,6 +197,7 @@ export type ScanAction =
 
 export const NEW_SCAN: Scan = {
   hold: null,
+  path: [],
   sides: {},
   kept: 0,
   idle: 0,
@@ -251,11 +279,17 @@ const blend = (before: Rgb[], now: Rgb[]) =>
 const rolled = (cells: Rgb[]) =>
   cells.map((_, i) => cells[(2 - (i % 3)) * 3 + Math.floor(i / 3)]);
 
+/** From where on two stickers differ. In the dark all colors lie closer. */
+const limitOf = (cells: Rgb[]) =>
+  Math.max(9, Math.max(...cells.map((rgb) => toLab(rgb)[0])) * 0.2);
+
+/** Has more than one color, so it can be told from every other side. */
+const hasPattern = (cells: Rgb[]) =>
+  cells.some((rgb) => change(toLab(rgb), toLab(cells[4])) > limitOf(cells));
+
 /** How many stickers differ between two pictures, however the side is held. */
 function differences(kept: Rgb[], now: Rgb[]) {
-  // In the dark all colors lie closer together.
-  const brightest = Math.max(...kept.map((rgb) => toLab(rgb)[0]));
-  const limit = Math.max(9, brightest * 0.2);
+  const limit = limitOf(kept);
   let cells = now;
   let least = 9;
   for (let quarter = 0; quarter < 4; quarter++, cells = rolled(cells))
@@ -273,31 +307,48 @@ function sideInView(cells: Rgb[], scan: Scan): Face {
     return hold.front;
   const face = sideWith(cells[4], scan, 12);
   const known = sides[face];
-  if (!known || differences(known.cells, cells) < 4) return face;
+  if (known && differences(known.cells, cells) < 4) return face;
   // In poor light two centers can look the same, but the other stickers tell
-  // that this is another side. `readCube` names the centers later.
-  return (
-    FACES.find(
-      (other) => sides[other] && differences(sides[other].cells, cells) < 2,
-    ) ?? sideWith(cells[4], scan, 30, missingSides(sides))
-  );
+  // which side this is. `readCube` names the centers later.
+  const seen = FACES.find((other) => {
+    const shot = sides[other];
+    // Without a pattern, red could pass for the orange side forever.
+    return (
+      shot &&
+      (known || hasPattern(shot.cells)) &&
+      differences(shot.cells, cells) < 2
+    );
+  });
+  if (seen) return seen;
+  return known ? sideWith(cells[4], scan, 30, missingSides(sides)) : face;
+}
+
+/** Every new side can tell that the ones before it were held another way. */
+function sidesAsHeld(sides: Sides, hold: Hold): Sides {
+  const ups = hold.past[poseOf(hold).up] ?? {};
+  const held: Sides = {};
+  for (const face of FACES) {
+    const shot = sides[face];
+    if (shot) held[face] = { ...shot, up: ups[face] ?? shot.up };
+  }
+  return held;
 }
 
 function keep(scan: Scan, face: Face, cells: Rgb[]): Scan {
-  const { turn, lost } = guidance(scan);
-  const hold = follow(scan.hold, turn, face);
-  if (scan.sides[face])
-    return {
-      ...scan,
-      hold,
-      idle: scan.idle + (scan.hold?.front === face ? 0 : 1),
-    };
+  const { turn: told, lost } = guidance(scan);
+  const isNew = !scan.sides[face];
+  // The camera goes on looking at a side that was just kept.
+  if (!isNew && scan.hold?.front === face) return scan;
+  const step = { front: face, told, isNew };
+  const hold = advance(scan.hold, step);
+  const shot = scan.sides[face] ?? { cells, up: poseOf(hold).up };
   return {
     ...scan,
     hold,
-    kept: scan.kept + 1,
-    idle: lost ? scan.idle + 1 : 0,
-    sides: { ...scan.sides, [face]: { cells, up: poseOf(hold).up } },
+    path: [...scan.path, step],
+    kept: scan.kept + (isNew ? 1 : 0),
+    idle: isNew && !lost ? 0 : scan.idle + 1,
+    sides: sidesAsHeld({ ...scan.sides, [face]: shot }, hold),
   };
 }
 
@@ -440,15 +491,30 @@ function shareColors(labs: Lab[]): { colors: Face[]; far: number[][] } {
 }
 
 /** A cube put together from its sides, and other ways to read the same. */
-function assemble(seen: Record<Face, Shot>, names: Names) {
+function assemble(seen: Record<Face, Shot>, names: Names, path: Step[]) {
   const shots = {} as Record<Face, Shot>;
   for (const face of FACES)
     shots[names[face]] = { cells: seen[face].cells, up: names[seen[face].up] };
 
-  // A swapped pair of names can leave a side with itself on top.
-  const ups = FACES.map((face) =>
-    around(face).includes(shots[face].up) ? shots[face].up : upright(face).up,
+  // With another name for a side, the same turns mean another way of holding.
+  const hold = path.reduce<Hold | null>(
+    (hold, step) => advance(hold, { ...step, front: names[step.front] }),
+    null,
   );
+  const ways: Ups[] = hold
+    ? around(hold.front)
+        .sort((a, b) => (hold.ups[b] ?? 0) - (hold.ups[a] ?? 0))
+        .map((up) => hold.past[up] ?? {})
+    : [{}];
+  // The side on top of each side, the likeliest way first. A swapped pair of
+  // names can leave a side with itself on top.
+  const tops = ways.map((way) =>
+    FACES.map((face) => {
+      const up = way[face] ?? shots[face].up;
+      return around(face).includes(up) ? up : upright(face).up;
+    }),
+  );
+  const ups = tops[0];
   const labs = FACES.flatMap((face) => shots[face].cells.map(toLab));
   const { colors, far } = shareColors(labs);
   // Where each cell belongs in the state, when the sides are held like this.
@@ -537,7 +603,8 @@ function assemble(seen: Record<Face, Shot>, names: Names) {
     }
   }
 
-  return { plain: build(colors, asHeld), rolledSides, traded };
+  const plain = tops.map((held) => build(colors, spots(held)));
+  return { plain, rolledSides, traded };
 }
 
 /**
@@ -545,13 +612,14 @@ function assemble(seen: Record<Face, Shot>, names: Names) {
  * few arrangements of stickers are a cube that exists. That corrects most
  * misread stickers, and sides that were held another way than we asked.
  */
-export function readCube(seen: Record<Face, Shot>): string {
-  const ways = nameCenters(seen).map((names) => assemble(seen, names));
+export function readCube(seen: Record<Face, Shot>, path: Step[] = []): string {
+  const ways = nameCenters(seen).map((names) => assemble(seen, names, path));
   // The smallest correction that gives a real cube.
-  for (const { plain } of ways) if (isPossible(plain)) return plain;
+  const real = ways.flatMap(({ plain }) => plain).find(isPossible);
+  if (real) return real;
   for (const { rolledSides, traded } of ways) {
     const state = rolledSides() ?? traded();
     if (state) return state;
   }
-  return ways[0].plain;
+  return ways[0].plain[0];
 }

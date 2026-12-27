@@ -121,7 +121,7 @@ export function CameraScan() {
     saveDraft({
       size: 3,
       mode: "camera",
-      state: readCube(scan.sides as Record<Face, Shot>),
+      state: readCube(scan.sides as Record<Face, Shot>, scan.path),
     });
     router.push("/isi-warna");
   });

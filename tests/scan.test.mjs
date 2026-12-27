@@ -4,7 +4,7 @@ import {
   COLORS,
   FACES,
   faceStart,
-  scramble,
+  scramble as anyScramble,
   stateAfter,
 } from "../src/lib/cube/index.ts";
 import {
@@ -30,6 +30,8 @@ function dice(seed) {
     return s / 4294967296;
   };
 }
+const shuffle = dice(11);
+const scramble = (n, random = shuffle) => anyScramble(n, random);
 const hex = (face) =>
   [1, 3, 5].map((i) => parseInt(COLORS[face].hex.slice(i, i + 2), 16));
 
@@ -154,7 +156,7 @@ test("the scanner reads a cube in every kind of light", () => {
       const state = stateAfter(3, scramble(3));
       const { scan, turns } = scanCube(state, how);
       assert.equal(turns.length, 5, name);
-      assert.equal(readCube(scan.sides), state, `${name}, ${state}`);
+      assert.equal(readCube(scan.sides, scan.path), state, `${name}, ${state}`);
     }
 });
 
@@ -246,7 +248,11 @@ test("turning the wrong way does not spoil the cube", () => {
     const state = stateAfter(3, scramble(3));
     const planned = scanCube(state, {}).turns[step - 1];
     const { scan } = scanCube(state, {}, { slip: { [step]: wrong[planned] } });
-    assert.equal(readCube(scan.sides), state, `slip at turn ${step}`);
+    assert.equal(
+      readCube(scan.sides, scan.path),
+      state,
+      `slip at turn ${step}`,
+    );
   }
 });
 
@@ -257,7 +263,32 @@ test("any side can come first, held any way", () => {
       const state = stateAfter(3, scramble(3));
       const start = { front, up };
       const { scan } = scanCube(state, LIGHTS["warm lamp"], { start });
-      assert.equal(readCube(scan.sides), state, `${front} with ${up} on top`);
+      assert.equal(
+        readCube(scan.sides, scan.path),
+        state,
+        `${front} with ${up} on top`,
+      );
+    }
+});
+
+test("another start and a wrong turn together are fine as well", () => {
+  // Red comes when orange is expected, and in warm light it can pass for it.
+  // It must not be kept twice, nor spoil how the sides before it were held.
+  const wrong = { left: "right", right: "left", up: "down", down: "up" };
+  for (const up of ["U", "R", "D"])
+    for (let step = 1; step <= 5; step++) {
+      const state = stateAfter(3, scramble(3));
+      const start = { front: "B", up };
+      const planned = scanCube(state, {}, { start }).turns[step - 1];
+      const { scan } = scanCube(state, LIGHTS["warm lamp"], {
+        start,
+        slip: { [step]: wrong[planned] },
+      });
+      assert.equal(
+        readCube(scan.sides, scan.path),
+        state,
+        `${up} on top, slip at turn ${step}`,
+      );
     }
 });
 
@@ -317,7 +348,7 @@ test("without help from the camera the button still works", () => {
     const { turn } = guidance(scan);
     if (turn) pose = turnPose(pose, turn);
   }
-  assert.equal(readCube(scan.sides), state);
+  assert.equal(readCube(scan.sides, scan.path), state);
 });
 
 test("orange next to red stays orange, on a real cube in front of a webcam", () => {

@@ -1360,6 +1360,14 @@
   .page-title p {
     color: var(--dim);
   }
+  /* The choice of method, with what it means next to it */
+  .method {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 6px;
+  }
   .section {
     padding-top: clamp(64px, 8vw, 112px);
   }

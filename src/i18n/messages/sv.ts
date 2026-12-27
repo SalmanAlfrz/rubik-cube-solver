@@ -267,7 +267,13 @@ export const sv: Messages = {
   },
   solution: {
     title: "Lösning",
-    wait: "Det tar oftast mindre än två sekunder.",
+    wait: "Det tar oftast två till tre sekunder.",
+    method: "Metod",
+    normal: "Vanlig",
+    normalHelp: "Bara de yttre sidorna vrids.",
+    mSlice: "M-slice",
+    mSliceHelp:
+      "M är mittlagret mellan vänster och höger. En vridning av det räknas som ett drag.",
     failed: "Dragen kunde inte visas",
     checkColors: "Kontrollera färgerna",
     signIn: "Logga in för att spara",

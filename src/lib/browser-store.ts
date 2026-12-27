@@ -2,16 +2,18 @@
 
 import { useSyncExternalStore } from "react";
 import { EMPTY, isCubeSize, isFace, sizeOf, type CubeSize } from "@/lib/cube";
-import type { InputMode } from "@/lib/types";
+import type { InputMode, SolveMethod } from "@/lib/types";
 
 // Work in progress lives in this browser tab only: the half-filled cube and
-// the last solution, so going back or refreshing never loses them.
+// its solutions, so going back or refreshing never loses them.
 const DRAFT = "rubik:draft";
-const SOLUTION = "rubik:solution";
+const SOLUTIONS = "rubik:solutions";
+const METHOD = "rubik:method";
 
 export type Draft = { size: CubeSize; state: string; mode: InputMode };
 export type Solution = {
   cubeState: string;
+  method: SolveMethod;
   moves: string[];
   solverVersion: string;
 };
@@ -61,13 +63,28 @@ export function useDraft(): Draft | null | undefined {
   }
 }
 
-export const saveSolution = (solution: Solution) => write(SOLUTION, solution);
-
-export function readSolution(cubeState: string): Solution | null {
+/** The solutions of one cube, one for each method. */
+function solutionsOf(cubeState: string): Solution[] {
   try {
-    const solution = JSON.parse(read(SOLUTION) ?? "null") as Solution | null;
-    return solution?.cubeState === cubeState ? solution : null;
+    const stored = JSON.parse(read(SOLUTIONS) ?? "[]") as Solution[];
+    return stored.filter((solution) => solution.cubeState === cubeState);
   } catch {
-    return null;
+    return [];
   }
 }
+export const readSolution = (cubeState: string, method: SolveMethod) =>
+  solutionsOf(cubeState).find((solution) => solution.method === method);
+
+/** Keeps a solution, and forgets those of the cube before it. */
+export const saveSolution = (solution: Solution) =>
+  write(SOLUTIONS, [
+    ...solutionsOf(solution.cubeState).filter(
+      ({ method }) => method !== solution.method,
+    ),
+    solution,
+  ]);
+
+/** The method chosen last, for the next cube. */
+export const saveMethod = (method: SolveMethod) => write(METHOD, method);
+export const readMethod = (): SolveMethod =>
+  read(METHOD) === JSON.stringify("m-slice") ? "m-slice" : "normal";

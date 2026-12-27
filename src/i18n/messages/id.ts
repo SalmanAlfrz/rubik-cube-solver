@@ -270,7 +270,13 @@ export const id = {
   },
   solution: {
     title: "Langkah penyelesaian",
-    wait: "Biasanya kurang dari dua detik.",
+    wait: "Biasanya dua sampai tiga detik.",
+    method: "Rumus",
+    normal: "Biasa",
+    normalHelp: "Hanya sisi luar yang diputar.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M adalah lapis tengah antara sisi kiri dan kanan. Sekali putar dihitung satu langkah.",
     failed: "Langkahnya belum bisa ditampilkan",
     checkColors: "Periksa warnanya",
     signIn: "Masuk untuk menyimpan",

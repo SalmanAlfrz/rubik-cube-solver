@@ -72,3 +72,38 @@ export function distances(
   }
   return distance;
 }
+
+/**
+ * Fewest moves from 0, 0 to every pair of two coordinates, whose move tables
+ * have `width` columns. The pair a, b is entry a × (number of b's) + b.
+ */
+export function pairDistances(
+  a: Uint16Array,
+  b: Uint16Array,
+  width: number,
+  moves: ArrayLike<number>,
+): Int8Array {
+  const sizeB = b.length / width;
+  const size = (a.length / width) * sizeB;
+  const distance = new Int8Array(size).fill(-1);
+  let frontier = new Int32Array(size);
+  let next = new Int32Array(size);
+  let count = 1;
+  distance[0] = 0;
+  for (let depth = 1; count; depth++) {
+    let found = 0;
+    for (let i = 0; i < count; i++) {
+      const inB = (frontier[i] % sizeB) * width;
+      const inA = ((frontier[i] / sizeB) | 0) * width;
+      for (let k = 0; k < moves.length; k++) {
+        const to = a[inA + moves[k]] * sizeB + b[inB + moves[k]];
+        if (distance[to] >= 0) continue;
+        distance[to] = depth;
+        next[found++] = to;
+      }
+    }
+    [frontier, next] = [next, frontier];
+    count = found;
+  }
+  return distance;
+}

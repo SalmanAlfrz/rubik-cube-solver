@@ -53,6 +53,28 @@ test.describe("guests", () => {
     }
   });
 
+  test("choose between a regular solution and one with M", async ({
+    request,
+  }) => {
+    const solve = (cubeState: string, method: string) =>
+      request.post("/api/solve", { headers, data: { cubeState, method } });
+    const cubeState = stateAfter(3, scramble(3));
+    for (const [method, turns] of [
+      ["normal", /^[URFDLB][2']?$/],
+      ["m-slice", /^[URFDLBM][2']?$/],
+    ] as const) {
+      const response = await solve(cubeState, method);
+      expect(response.status()).toBe(200);
+      const { moves } = (await response.json()).data;
+      expect(isSolved(applyMoves(cubeState, 3, moves), 3)).toBe(true);
+      expect(moves.every((move: string) => turns.test(move))).toBe(true);
+    }
+    expect((await solve(cubeState, "x-slice")).status()).toBe(422);
+    // Other sizes have one method, and use it whatever is asked for.
+    const small = await solve(stateAfter(2, scramble(2)), "m-slice");
+    expect((await small.json()).data.solverVersion).toMatch(/^2x2/);
+  });
+
   test("are told what is wrong with an impossible cube", async ({
     request,
   }) => {

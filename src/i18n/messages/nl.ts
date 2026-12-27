@@ -279,7 +279,13 @@ export const nl: Messages = {
   },
   solution: {
     title: "Oplossing",
-    wait: "Dit duurt meestal minder dan twee seconden.",
+    wait: "Dit duurt meestal twee tot drie seconden.",
+    method: "Methode",
+    normal: "Gewoon",
+    normalHelp: "Alleen de buitenste kanten draaien.",
+    mSlice: "M-slice",
+    mSliceHelp:
+      "M is de middelste laag tussen links en rechts. Eén draai ervan telt als één zet.",
     failed: "De zetten konden niet worden getoond",
     checkColors: "Controleer de kleuren",
     signIn: "Inloggen om te bewaren",

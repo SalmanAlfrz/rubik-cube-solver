@@ -257,7 +257,12 @@ export const ja: Messages = {
   },
   solution: {
     title: "解き方",
-    wait: "通常は2秒もかかりません。",
+    wait: "通常は2〜3秒かかります。",
+    method: "解き方",
+    normal: "通常",
+    normalHelp: "外側の面だけを回します。",
+    mSlice: "Mスライス",
+    mSliceHelp: "Mは左と右の間にある中央の層です。1回まわすと1手と数えます。",
     failed: "手順を表示できませんでした",
     checkColors: "色を確認する",
     signIn: "ログインして保存",

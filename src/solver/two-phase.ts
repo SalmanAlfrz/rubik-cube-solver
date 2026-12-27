@@ -1,193 +1,88 @@
+import type { Face } from "../lib/cube/index.ts";
 import {
   TURNS,
-  cornerMoves,
-  edgeMoves,
   invertPieces,
   readCubies,
   rotated,
   type Cubies,
 } from "./cubies.ts";
+import { rankPermutation, rankTurns } from "./ranks.ts";
 import {
-  distances,
-  rankPermutation,
-  rankTurns,
-  unrankPermutation,
-  unrankTurns,
-} from "./ranks.ts";
+  COMBOS,
+  PHASE_2,
+  TWISTS,
+  WIDTH,
+  allMoves,
+  mSliceTables,
+  rankSlice,
+  sideOf,
+  symmetries,
+  twoPhaseTables,
+} from "./two-phase-tables.ts";
 
-// Kociemba's two-phase algorithm for the 3x3.
+// Kociemba's two-phase algorithm for the 3x3, with or without M moves.
 //
 // Phase 1 brings the cube to a state where every piece is turned the right way
 // and the four middle-layer edges are in the middle layer. Phase 2 finishes it
 // with only U, D and half turns. Longer first phases often allow much shorter
-// second ones, so the search keeps going until the total is short enough.
+// second ones, so the search keeps going until it runs out of time or has tried
+// everything shorter than the best way it knows.
+//
+// The search never moves the centers. To it, M is a turn of R and one of L that
+// count as one move; `written` turns that into the M people do with their hands.
 
-const TWISTS = 2187;
-const FLIPS = 2048;
-const COMBOS = 495;
-const PERMS = 40320;
-/** Moves phase 2 may use: U U2 U' R2 F2 D D2 D' L2 B2. */
-const PHASE_2 = [0, 1, 2, 4, 7, 9, 10, 11, 13, 16];
-
-type Tables = ReturnType<typeof build>;
-let tables: Tables | undefined;
-/** Built once per process, in about a second. */
-export const twoPhaseTables = () => (tables ??= build());
-
-/** Which 4 of 12 slots hold middle-layer edges; 0 when all four are home. */
-const comboMasks: number[] = [];
-const comboRank = new Int16Array(4096);
-for (let mask = 4095; mask >= 0; mask--) {
-  let bits = 0;
-  for (let i = 0; i < 12; i++) bits += (mask >> i) & 1;
-  if (bits !== 4) continue;
-  comboRank[mask] = comboMasks.length;
-  comboMasks.push(mask);
-}
-/** Where the four edges first…first+3 are × 24 + their order. */
-function rankSlice(edges: ArrayLike<number>, first = 8) {
-  let mask = 0;
-  const order: number[] = [];
-  for (let slot = 0; slot < 12; slot++)
-    if (edges[slot] >= first && edges[slot] < first + 4) {
-      mask |= 1 << slot;
-      order.push(edges[slot]);
-    }
-  return comboRank[mask] * 24 + rankPermutation(order);
+/** Skips a second turn of one side, and orders turns of opposite sides. */
+function follows(last: number, side: number) {
+  if (last < 0) return true;
+  if (last < 6 && side < 6) return side !== last && side !== last - 3;
+  // A slice next to a turn of one of its own sides is the same as two turns.
+  const axis = (s: number) => (s < 6 ? s % 3 : s - 6);
+  return axis(last) !== axis(side);
 }
 
-/** Works out the six quarter turns and repeats them for halves and inverses. */
-function moveTable(
-  size: number,
-  apply: (state: number) => (m: number) => number,
-) {
-  const table = new Uint16Array(size * 18);
-  for (let state = 0; state < size; state++) {
-    const to = apply(state);
-    for (let m = 0; m < 18; m += 3) table[state * 18 + m] = to(m);
-  }
-  for (let state = 0; state < size; state++)
-    for (let m = 0; m < 18; m += 3) {
-      const half = table[table[state * 18 + m] * 18 + m];
-      table[state * 18 + m + 1] = half;
-      table[state * 18 + m + 2] = table[half * 18 + m];
-    }
-  return table;
-}
-
-function build() {
-  const twist = moveTable(TWISTS, (state) => {
-    const turn = unrankTurns(state, 8, 3);
-    return (m) => {
-      const { from, add } = cornerMoves[m];
-      return rankTurns(
-        from.map((s, i) => (turn[s] + add[i]) % 3),
-        3,
-      );
-    };
-  });
-  const flip = moveTable(FLIPS, (state) => {
-    const turn = unrankTurns(state, 12, 2);
-    return (m) => {
-      const { from, add } = edgeMoves[m];
-      return rankTurns(
-        from.map((s, i) => (turn[s] + add[i]) % 2),
-        2,
-      );
-    };
-  });
-  const slice = moveTable(COMBOS * 24, (state) => {
-    const mask = comboMasks[Math.floor(state / 24)];
-    const order = unrankPermutation(state % 24, 4);
-    const edges = new Array<number>(12).fill(0);
-    let k = 0;
-    for (let slot = 0; slot < 12; slot++)
-      if ((mask >> slot) & 1) edges[slot] = 8 + order[k++];
-    return (m) => rankSlice(edgeMoves[m].from.map((s) => edges[s]));
-  });
-  const corner = moveTable(PERMS, (state) => {
-    const at = unrankPermutation(state, 8);
-    return (m) => rankPermutation(cornerMoves[m].from.map((s) => at[s]));
-  });
-  const edge = new Uint16Array(PERMS * 10);
-  for (let state = 0; state < PERMS; state++) {
-    const at = unrankPermutation(state, 8);
-    for (let i = 0; i < 10; i++)
-      edge[state * 10 + i] = rankPermutation(
-        edgeMoves[PHASE_2[i]].from.slice(0, 8).map((s) => at[s]),
-      );
-  }
-
-  // The eight U and D edges are followed as two groups of four with the same
-  // table as the middle-layer edges. This joins both groups for phase 2.
-  const small = new Int8Array(COMBOS).fill(-1);
-  const joined = new Uint16Array(70 * 24 * 24);
-  let groups = 0;
-  for (let i = 0; i < COMBOS; i++) {
-    if (comboMasks[i] > 255) continue;
-    small[i] = groups;
-    for (let up = 0; up < 24; up++)
-      for (let down = 0; down < 24; down++) {
-        const order = [
-          unrankPermutation(up, 4),
-          unrankPermutation(down, 4).map((k) => k + 4),
-        ];
-        const next = [0, 0];
-        const at = Array.from({ length: 8 }, (_, slot) => {
-          const group = (comboMasks[i] >> slot) & 1 ? 0 : 1;
-          return order[group][next[group]++];
-        });
-        joined[(groups * 24 + up) * 24 + down] = rankPermutation(at);
-      }
-    groups++;
-  }
-
-  const combo = (state: number, m: number) =>
-    Math.floor(slice[state * 24 * 18 + m] / 24);
-  const comboMove = new Uint16Array(COMBOS * 18);
-  for (let i = 0; i < COMBOS; i++)
-    for (let m = 0; m < 18; m++) comboMove[i * 18 + m] = combo(i, m);
-
-  const twistCombo = distances(TWISTS * COMBOS, [0], 18, (s, m) => {
-    const c = s % COMBOS;
-    return twist[((s - c) / COMBOS) * 18 + m] * COMBOS + comboMove[c * 18 + m];
-  });
-  const flipCombo = distances(FLIPS * COMBOS, [0], 18, (s, m) => {
-    const c = s % COMBOS;
-    return flip[((s - c) / COMBOS) * 18 + m] * COMBOS + comboMove[c * 18 + m];
-  });
-  const twistFlip = distances(TWISTS * FLIPS, [0], 18, (s, m) => {
-    const f = s & (FLIPS - 1);
-    return twist[(s >> 11) * 18 + m] * FLIPS + flip[f * 18 + m];
-  });
-  const cornerSlice = distances(PERMS * 24, [0], 10, (s, m) => {
-    const p = s % 24;
-    return (
-      corner[((s - p) / 24) * 18 + PHASE_2[m]] * 24 + slice[p * 18 + PHASE_2[m]]
+/** The moves of one search, listed by the side that turned before. */
+function moveLists(slices: number[]) {
+  const after = (moves: number[]) =>
+    [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((last) =>
+      Uint8Array.from(moves.filter((m) => follows(last, sideOf(m)))),
     );
-  });
-  const edgeSlice = distances(PERMS * 24, [0], 10, (s, m) => {
-    const p = s % 24;
-    return edge[((s - p) / 24) * 10 + m] * 24 + slice[p * 18 + PHASE_2[m]];
-  });
+  const all = [...Array(18).keys(), ...slices];
   return {
-    twist,
-    flip,
-    slice,
-    corner,
-    edge,
-    small,
-    joined,
-    twistCombo,
-    flipCombo,
-    twistFlip,
-    cornerSlice,
-    edgeSlice,
+    first: after(all),
+    // Ending phase 1 on a phase 2 move only repeats a shorter first phase.
+    ending: after(all.filter((m) => !PHASE_2.includes(m))),
+    second: after(all.filter((m) => PHASE_2.includes(m))),
   };
+}
+const PLAIN = moveLists([]);
+/** By the axis that M turns around. */
+const WITH_M = [0, 1, 2].map((axis) =>
+  moveLists([0, 1, 2].map((k) => 18 + axis * 3 + k)),
+);
+
+/** A turn of one side, or of M: 1, 2 or 3 quarters. */
+type Turn = { side: Face | "M"; quarters: number };
+
+const RING: (Face | "M")[] = ["U", "F", "D", "B"];
+/**
+ * Writes turns the way hands do them. M carries the centers along: the white
+ * center on top goes to the front, so what turned U before turns F afterwards.
+ */
+function written(turns: Turn[]): string[] {
+  let carried = 0;
+  return turns.map(({ side, quarters }) => {
+    const at = RING.indexOf(side);
+    const name = at < 0 ? side : RING[(at + carried) % 4];
+    if (side === "M") carried += quarters;
+    return name + TURNS[quarters - 1];
+  });
 }
 
 /** One way of looking at the cube, and how to translate its solution back. */
 type View = {
+  lists: typeof PLAIN;
+  /** The original side behind each side of this view. */
+  face: Face[];
   twist: number;
   flip: number;
   slice: number;
@@ -198,18 +93,26 @@ type View = {
   restore: (moves: number[]) => string[];
 };
 
-const INVERSE_TURN = [2, 1, 0];
-
-function views(state: string): View[] {
+function views(state: string, mSlice: boolean): View[] {
   return [[], ["x", "y"], ["y'", "x'"]].flatMap((whole) => {
     const { state: held, face } = rotated(state, whole);
+    const axis = face.findIndex((side) => side === "R" || side === "L");
     const cubies = readCubies(held);
-    const name = (m: number) => face[Math.floor(m / 3)] + TURNS[m % 3];
+    const turn = (m: number): Turn => {
+      const quarters = (m % 3) + 1;
+      if (m < 18) return { side: face[Math.floor(m / 3)], quarters };
+      return {
+        side: "M",
+        quarters: face[axis] === "R" ? quarters : 4 - quarters,
+      };
+    };
     const inverse: Cubies = {
       corners: invertPieces(cubies.corners, 3),
       edges: invertPieces(cubies.edges, 2),
     };
     const view = (c: Cubies, restore: View["restore"]): View => ({
+      lists: mSlice ? WITH_M[axis] : PLAIN,
+      face,
       twist: rankTurns(c.corners.turn, 3),
       flip: rankTurns(c.edges.turn, 2),
       slice: rankSlice(c.edges.at),
@@ -219,64 +122,152 @@ function views(state: string): View[] {
       restore,
     });
     return [
-      view(cubies, (moves) => moves.map(name)),
+      view(cubies, (moves) => written(moves.map(turn))),
       view(inverse, (moves) =>
-        [...moves]
-          .reverse()
-          .map((m) => name(m - (m % 3) + INVERSE_TURN[m % 3])),
+        written(
+          moves
+            .map(turn)
+            .reverse()
+            .map(({ side, quarters }) => ({ side, quarters: 4 - quarters })),
+        ),
       ),
     ];
   });
 }
 
-/** Skips a second turn of one side, and orders turns of opposite sides. */
-const follows = (last: number, face: number) =>
-  last < 0 || (face !== last && face !== last - 3);
+/** What every move of one view is called in another one. */
+const translation = (from: View, to: View) =>
+  Uint8Array.from({ length: WIDTH }, (_, m) => {
+    const side = to.face.indexOf(from.face[sideOf(m) % 6]);
+    if (m < 18) return side * 3 + (m % 3);
+    // A slice is named after U, R or F: seen from behind it turns the other way.
+    return 18 + (side % 3) * 3 + (side < 3 ? m % 3 : 2 - (m % 3));
+  });
 
 export type TwoPhaseOptions = {
-  /** Good enough: stop searching at this many moves… */
-  target?: number;
-  /** …but use at least this long to look for something shorter. */
-  polishMs?: number;
-  /** Give up improving after this long and return the best found. */
+  /** Also use M, the layer between left and right. */
+  mSlice?: boolean;
+  /** Return the best way found after this long. */
   limitMs?: number;
 };
 
-/** Moves that solve a valid 3x3 state. */
+/** Moves that solve a valid 3x3 state, as few as can be found in the time. */
 export function solveTwoPhase(
   state: string,
-  { target = 20, polishMs = 120, limitMs = 1500 }: TwoPhaseOptions = {},
+  { mSlice = false, limitMs = 1000 }: TwoPhaseOptions = {},
 ): string[] {
+  const list = views(state, mSlice);
+  const {
+    far,
+    moves,
+    phase1: distance,
+    ...limits
+  } = mSlice ? mSliceTables() : twoPhaseTables();
+  const { cornerSlice, edgeSlice, twistCombo, flipCombo } = limits;
+  const { kind, backTwist } = symmetries();
   const {
     twist: twistMove,
     flip: flipMove,
     slice: sliceMove,
+    combo: comboMove,
     corner: cornerMove,
     edge: edgeMove,
     small,
     joined,
-    twistCombo,
-    flipCombo,
-    twistFlip,
-    cornerSlice,
-    edgeSlice,
-  } = twoPhaseTables();
+  } = allMoves();
+  // The distance of a state, from that of its neighbor and the two bits.
+  const nextDistance = new Uint8Array((far + 1) * 4).fill(far);
+  for (let from = 0; from <= far; from++)
+    for (let to = Math.max(0, from - 1); to < Math.min(far, from + 2); to++)
+      nextDistance[from * 4 + (to % 3)] = to;
   const started = performance.now();
-  const list = views(state);
-  const path = new Int8Array(40);
+  const path = new Uint8Array(40);
   let best: { view: View; moves: number[] } | undefined;
   let bestLength = 31;
+  /** The most moves that are still worth finding. */
+  let longest = 30;
   let nodes = 0;
   let stopped = false;
   let view = list[0];
 
-  function timeUp() {
-    const elapsed = performance.now() - started;
-    return (
-      best !== undefined &&
-      (elapsed > limitMs || (bestLength <= target && elapsed > polishMs))
-    );
+  /** The two bits of a phase 1 state. */
+  function bits(twist: number, flip: number, combo: number) {
+    const k = kind[flip * COMBOS + combo];
+    const at = (k >> 4) * TWISTS + backTwist[twist * 16 + (k & 15)];
+    return (distance[at >> 2] >> ((at & 3) * 2)) & 3;
   }
+
+  /** The distance of a view, by walking to the end of phase 1. */
+  function distanceOf({ twist, flip, slice }: View) {
+    let combo = (slice / 24) | 0;
+    let bit = bits(twist, flip, combo);
+    if (bit === 3) return far;
+    let steps = 0;
+    for (; twist || flip || combo; steps++) {
+      const closer = moves.find(
+        (m) =>
+          bits(
+            twistMove[twist * WIDTH + m],
+            flipMove[flip * WIDTH + m],
+            comboMove[combo * WIDTH + m],
+          ) ===
+          (bit + 2) % 3,
+      )!;
+      twist = twistMove[twist * WIDTH + closer];
+      flip = flipMove[flip * WIDTH + closer];
+      combo = comboMove[combo * WIDTH + closer];
+      bit = (bit + 2) % 3;
+    }
+    return steps;
+  }
+
+  // A solution also ends phase 1 of the two other directions, so close to the
+  // end those have to be near as well. This follows them along the path, up to
+  // `known` moves.
+  const others = [0, 1].map(() => ({
+    known: 0,
+    names: new Uint8Array(WIDTH),
+    twist: new Uint16Array(40),
+    flip: new Uint16Array(40),
+    combo: new Uint16Array(40),
+    away: new Uint8Array(40),
+  }));
+
+  function look(index: number) {
+    view = list[index];
+    others.forEach((other, i) => {
+      const from = (index + 2 + 2 * i) % 6;
+      other.known = 0;
+      other.names = translation(view, list[from]);
+      other.twist[0] = list[from].twist;
+      other.flip[0] = list[from].flip;
+      other.combo[0] = (list[from].slice / 24) | 0;
+      other.away[0] = away[from];
+    });
+  }
+
+  /** Whether another direction is at most `left` moves away after `length`. */
+  function isNear(other: (typeof others)[0], length: number, left: number) {
+    const { names, twist, flip, combo, away } = other;
+    let at = Math.min(other.known, length - 1);
+    for (; at < length; at++) {
+      const m = names[path[at]];
+      const w = twistMove[twist[at] * WIDTH + m];
+      const f = flipMove[flip[at] * WIDTH + m];
+      const c = comboMove[combo[at] * WIDTH + m];
+      twist[at + 1] = w;
+      flip[at + 1] = f;
+      combo[at + 1] = c;
+      away[at + 1] = nextDistance[away[at] * 4 + bits(w, f, c)];
+    }
+    other.known = at;
+    return away[at] <= left;
+  }
+
+  const usesM = (length: number) =>
+    path.subarray(0, length).some((m) => m >= 18);
+  /** Shorter, or as short but with the M moves that were asked for. */
+  const isBetter = (length: number) => length < bestLength || usesM(length);
 
   function phase2(
     corner: number,
@@ -286,41 +277,42 @@ export function solveTwoPhase(
     length: number,
     left: number,
   ): boolean {
-    if (left === 0) return corner === 0 && edge === 0 && slice === 0;
-    for (let i = 0; i < 10; i++) {
-      const m = PHASE_2[i];
-      const face = (m / 3) | 0;
-      if (!follows(last, face)) continue;
-      const c = cornerMove[corner * 18 + m];
-      const s = sliceMove[slice * 18 + m];
+    if (left === 0)
+      return corner === 0 && edge === 0 && slice === 0 && isBetter(length);
+    const moves = view.lists.second[last + 1];
+    for (let i = 0; i < moves.length; i++) {
+      const m = moves[i];
+      const c = cornerMove[corner * WIDTH + m];
+      const s = sliceMove[slice * WIDTH + m];
       if (cornerSlice[c * 24 + s] >= left) continue;
-      const e = edgeMove[edge * 10 + i];
+      const e = edgeMove[edge * WIDTH + m];
       if (edgeSlice[e * 24 + s] >= left) continue;
       path[length] = m;
-      if (phase2(c, e, s, face, length + 1, left - 1)) return true;
+      if (phase2(c, e, s, sideOf(m), length + 1, left - 1)) return true;
     }
     return false;
   }
 
-  function finish(length: number, slice: number) {
-    let { corner: corners, up, down } = view;
+  function finish(corner: number, slice: number, length: number) {
+    const most = Math.min(longest - length, length < 8 ? 13 : 10);
+    const least = cornerSlice[corner * 24 + slice];
+    if (least > most) return;
+    let { up, down } = view;
     for (let i = 0; i < length; i++) {
-      const m = path[i];
-      corners = cornerMove[corners * 18 + m];
-      up = sliceMove[up * 18 + m];
-      down = sliceMove[down * 18 + m];
+      up = sliceMove[up * WIDTH + path[i]];
+      down = sliceMove[down * WIDTH + path[i]];
     }
     const group = small[(up / 24) | 0];
     const edge = joined[(group * 24 + (up % 24)) * 24 + (down % 24)];
-    const least = Math.max(
-      cornerSlice[corners * 24 + slice],
-      edgeSlice[edge * 24 + slice],
-    );
-    const last = length ? (path[length - 1] / 3) | 0 : -1;
-    const most = Math.min(bestLength - 1 - length, length < 8 ? 13 : 10);
-    for (let left = least; left <= most; left++)
-      if (phase2(corners, edge, slice, last, length, left)) {
+    const last = length ? sideOf(path[length - 1]) : -1;
+    for (
+      let left = Math.max(least, edgeSlice[edge * 24 + slice]);
+      left <= most;
+      left++
+    )
+      if (phase2(corner, edge, slice, last, length, left)) {
         bestLength = length + left;
+        longest = mSlice && !usesM(bestLength) ? bestLength : bestLength - 1;
         best = { view, moves: [...path.slice(0, bestLength)] };
         return;
       }
@@ -329,48 +321,54 @@ export function solveTwoPhase(
   function phase1(
     twist: number,
     flip: number,
+    combo: number,
+    corner: number,
     slice: number,
+    away: number,
     last: number,
     length: number,
     left: number,
   ) {
-    if (left === 0) {
-      // Ending on a phase 2 move only repeats a shorter first phase.
-      if (length && PHASE_2.includes(path[length - 1])) return;
-      finish(length, slice);
-      if (timeUp()) stopped = true;
-      return;
-    }
-    if ((++nodes & 4095) === 0 && timeUp()) stopped = true;
-    for (let m = 0; m < 18 && !stopped; m++) {
-      const face = (m / 3) | 0;
-      if (!follows(last, face)) {
-        m += 2;
-        continue;
-      }
-      const w = twistMove[twist * 18 + m];
-      const s = sliceMove[slice * 18 + m];
-      const combo = (s / 24) | 0;
-      if (twistCombo[w * COMBOS + combo] >= left) continue;
-      const f = flipMove[flip * 18 + m];
-      if (flipCombo[f * COMBOS + combo] >= left) continue;
-      if (twistFlip[w * FLIPS + f] >= left) continue;
+    if ((++nodes & 1023) === 0 && best)
+      stopped = performance.now() - started > limitMs;
+    const { first, ending } = view.lists;
+    const moves = (left === 1 ? ending : first)[last + 1];
+    for (let i = 0; i < moves.length && !stopped; i++) {
+      const m = moves[i];
+      const w = twistMove[twist * WIDTH + m];
+      const c = comboMove[combo * WIDTH + m];
+      if (twistCombo[w * COMBOS + c] >= left) continue;
+      const f = flipMove[flip * WIDTH + m];
+      if (flipCombo[f * COMBOS + c] >= left) continue;
+      const to = nextDistance[away * 4 + bits(w, f, c)];
+      if (to >= left) continue;
       path[length] = m;
-      phase1(w, f, s, face, length + 1, left - 1);
+      for (const other of others)
+        if (other.known > length) other.known = length;
+      const rest = longest - length - 1;
+      if (
+        left > 1 &&
+        rest < far &&
+        !others.every((other) => isNear(other, length + 1, rest))
+      )
+        continue;
+      const p = cornerMove[corner * WIDTH + m];
+      const s = sliceMove[slice * WIDTH + m];
+      if (left === 1) finish(p, s, length + 1);
+      else phase1(w, f, c, p, s, to, sideOf(m), length + 1, left - 1);
     }
   }
 
-  for (let depth = 0; depth < bestLength && !stopped; depth++)
-    for (view of list) {
-      if (stopped || depth >= bestLength) break;
-      const combo = (view.slice / 24) | 0;
-      const least = Math.max(
-        twistCombo[view.twist * COMBOS + combo],
-        flipCombo[view.flip * COMBOS + combo],
-        twistFlip[view.twist * FLIPS + view.flip],
-      );
-      if (least <= depth)
-        phase1(view.twist, view.flip, view.slice, -1, 0, depth);
+  const away = list.map(distanceOf);
+  // A first phase as long as the best way known has nothing left to improve.
+  for (let depth = 0; depth <= longest && !stopped; depth++)
+    for (let i = 0; i < list.length && !stopped && depth <= longest; i++) {
+      if (away[i] > depth) continue;
+      look(i);
+      const { twist, flip, slice, corner } = view;
+      const combo = (slice / 24) | 0;
+      if (!depth) finish(corner, slice, 0);
+      else phase1(twist, flip, combo, corner, slice, away[i], -1, 0, depth);
     }
   if (!best) throw new Error("No solution: the cube state is not valid.");
   return best.view.restore(best.moves);

@@ -8,7 +8,8 @@ import {
 import { centerTables, solveCenters } from "./centers.ts";
 import { readCubies } from "./cubies.ts";
 import { edgeTables, pairEdges, simplify } from "./edges.ts";
-import { solveTwoPhase, twoPhaseTables } from "./two-phase.ts";
+import { solveTwoPhase } from "./two-phase.ts";
+import { twoPhaseTables } from "./two-phase-tables.ts";
 
 /** Swaps two edge pairs of a 4x4 that cannot be swapped on a 3x3. */
 const SWAP_EDGES = ["2R2", "U2", "2R2", "Uw2", "2R2", "Uw2"];
@@ -43,7 +44,11 @@ function isSwapped(state: string, n: number) {
 }
 
 /** Solves a 4x4 or 5x5: centers first, then edges, then like a 3x3. */
-export function solveBigCube(state: string, n: number): string[] {
+export function solveBigCube(
+  state: string,
+  n: number,
+  limitMs: number,
+): string[] {
   const { moves, swapped } = pairEdges(
     state,
     n,
@@ -53,5 +58,5 @@ export function solveBigCube(state: string, n: number): string[] {
   );
   const paired = simplify([...moves, ...(swapped ? SWAP_EDGES : [])]);
   const three = asThree(applyMoves(state, n, paired), n);
-  return simplify([...paired, ...solveTwoPhase(three)]);
+  return simplify([...paired, ...solveTwoPhase(three, { limitMs })]);
 }

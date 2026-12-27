@@ -286,7 +286,13 @@ export const fr: Messages = {
   },
   solution: {
     title: "Solution",
-    wait: "En général, moins de deux secondes.",
+    wait: "En général, deux à trois secondes.",
+    method: "Méthode",
+    normal: "Classique",
+    normalHelp: "Seules les faces extérieures tournent.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M est la tranche du milieu, entre la gauche et la droite. Chaque rotation compte pour un mouvement.",
     failed: "Impossible d'afficher les mouvements",
     checkColors: "Vérifier les couleurs",
     signIn: "Se connecter pour enregistrer",

@@ -6,7 +6,7 @@ import { CubeStage, PlayerControls, usePlayer } from "@/components/cube";
 import { Button } from "@/components/ui/button";
 import { useText } from "@/i18n/client";
 import { moveText } from "@/i18n/cube-text";
-import { solvedState, tileColors, type Face } from "@/lib/cube";
+import { solvedState, tileColors, tileFill, type Face } from "@/lib/cube";
 import {
   boldParts,
   demoSetup,
@@ -249,7 +249,7 @@ function DemoCard({
             <li key={i}>
               <span
                 className="tile"
-                data-color={colors[i] ?? "U"}
+                data-color={tileFill(move, colors[i])}
                 title={moveText(m, move, 3, colors[i])}
               >
                 {move}

@@ -276,7 +276,13 @@ export const de: Messages = {
   },
   solution: {
     title: "Lösung",
-    wait: "Das dauert meist weniger als zwei Sekunden.",
+    wait: "Das dauert meist zwei bis drei Sekunden.",
+    method: "Methode",
+    normal: "Normal",
+    normalHelp: "Nur die äußeren Seiten werden gedreht.",
+    mSlice: "M-Slice",
+    mSliceHelp:
+      "M ist die mittlere Ebene zwischen links und rechts. Eine Drehung davon zählt als ein Zug.",
     failed: "Die Züge konnten nicht angezeigt werden",
     checkColors: "Farben prüfen",
     signIn: "Zum Speichern anmelden",

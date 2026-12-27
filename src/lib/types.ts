@@ -10,6 +10,9 @@ export const PROGRESS = ["belum", "sedang", "selesai"] as const;
 export type ProgressStatus = (typeof PROGRESS)[number];
 export const INPUT_MODES = ["manual", "camera"] as const;
 export type InputMode = (typeof INPUT_MODES)[number];
+/** Only outer turns, or also M: the layer between left and right. */
+export const SOLVE_METHODS = ["normal", "m-slice"] as const;
+export type SolveMethod = (typeof SOLVE_METHODS)[number];
 
 export type LessonSummary = {
   slug: string;

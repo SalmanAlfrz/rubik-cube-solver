@@ -281,7 +281,13 @@ export const fil: Messages = {
   },
   solution: {
     title: "Solusyon",
-    wait: "Karaniwang wala pang dalawang segundo.",
+    wait: "Karaniwang dalawa hanggang tatlong segundo.",
+    method: "Paraan",
+    normal: "Karaniwan",
+    normalHelp: "Mga panlabas na gilid lang ang iniikot.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M ang gitnang layer sa pagitan ng kaliwa at kanan. Isang galaw ang bilang ng bawat ikot nito.",
     failed: "Hindi maipakita ang mga galaw",
     checkColors: "Suriin ang mga kulay",
     signIn: "Mag-sign in para i-save",

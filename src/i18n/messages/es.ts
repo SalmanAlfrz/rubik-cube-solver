@@ -283,7 +283,13 @@ export const es: Messages = {
   },
   solution: {
     title: "Solución",
-    wait: "Suele tardar menos de dos segundos.",
+    wait: "Suele tardar de dos a tres segundos.",
+    method: "Método",
+    normal: "Normal",
+    normalHelp: "Solo giran las caras exteriores.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M es la capa del medio, entre la izquierda y la derecha. Cada giro cuenta como un movimiento.",
     failed: "No se pudieron mostrar los movimientos",
     checkColors: "Revisar los colores",
     signIn: "Inicia sesión para guardar",

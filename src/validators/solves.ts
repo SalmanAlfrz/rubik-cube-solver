@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { FACES, sizeOf } from "@/lib/cube";
-import { INPUT_MODES } from "@/lib/types";
+import { INPUT_MODES, SOLVE_METHODS } from "@/lib/types";
 import { because } from "./common";
 
 const cubeState = z
@@ -9,7 +9,11 @@ const cubeState = z
   .regex(new RegExp(`^[${FACES.join("")}]*$`), because("empty"))
   .refine((state) => sizeOf(state) !== null, because("size"));
 
-export const solveSchema = z.strictObject({ cubeState });
+export const solveSchema = z.strictObject({
+  cubeState,
+  /** Sizes without another method are solved the normal way. */
+  method: z.enum(SOLVE_METHODS, because("data")).default("normal"),
+});
 
 export const createSolveSchema = z.strictObject({
   cubeState,

@@ -292,7 +292,13 @@ export const pl: Messages = {
   },
   solution: {
     title: "Rozwiązanie",
-    wait: "Zwykle trwa to mniej niż dwie sekundy.",
+    wait: "Zwykle trwa to dwie do trzech sekund.",
+    method: "Metoda",
+    normal: "Zwykła",
+    normalHelp: "Obracają się tylko zewnętrzne ściany.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M to środkowa warstwa między lewą a prawą ścianą. Jeden jej obrót liczy się jako jeden ruch.",
     failed: "Nie udało się pokazać ruchów",
     checkColors: "Sprawdź kolory",
     signIn: "Zaloguj się, aby zapisać",

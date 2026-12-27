@@ -41,12 +41,17 @@ prototype/                      the static HTML prototype the pages came from
 
 A cube state is a string of colors: the sides U, R, F, D, L, B, each from top left to bottom right. `checkCube` in `src/lib/cube/check.ts` explains why a state is impossible; the browser uses it for quick feedback and the server uses the same function for the real decision.
 
-| Size | Method                                                                  | Usual length    |
-| ---- | ----------------------------------------------------------------------- | --------------- |
-| 2x2  | A table with the distance of every state, so the way is always shortest | at most 11      |
-| 3x3  | Kociemba's two-phase algorithm from three directions and the inverse    | 20 or fewer     |
-| 4x4  | Centers, then edge pairs, then as a 3x3                                 | about 55 to 65  |
-| 5x5  | The same, with one more kind of center piece                            | about 85 to 100 |
+| Size       | Method                                                                  | Usual length    |
+| ---------- | ----------------------------------------------------------------------- | --------------- |
+| 2x2        | A table with the distance of every state, so the way is always shortest | at most 11      |
+| 3x3        | Kociemba's two-phase algorithm from three directions and the inverse    | 18 or 19        |
+| 3x3 with M | The same search, which may also turn the layer between left and right   | about 18        |
+| 4x4        | Centers, then edge pairs, then as a 3x3                                 | about 55 to 65  |
+| 5x5        | The same, with one more kind of center piece                            | about 85 to 100 |
+
+The 3x3 search finds an answer of about 20 moves within a tenth of a second and then spends the rest of its time, two seconds, on shorter ones. `two-phase-tables.ts` holds what keeps it out of dead ends: the exact distance to the end of phase 1 for 2.2 billion states, in 35 MB per method thanks to the symmetry of the cube. When more than two cubes wait in line, each one gets less time.
+
+Visitors choose the method on the solution page, and `POST /api/solve` takes it as `method`: `normal` or `m-slice`. M counts as one move. It carries the centers along, so a solution with M may end with another color on top.
 
 The tables take a few seconds to build. `src/instrumentation.ts` starts two threads with the server: one for 2x2 and 3x3, and one for the bigger cubes, so a slow 5x5 never holds up a 3x3. To add a size, write a module with `prepare` and `solve` and add it to `ENGINES` in `src/solver/index.ts`.
 

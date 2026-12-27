@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, SkipBack } from "lucide-react";
 import { useText } from "@/i18n/client";
 import { moveText } from "@/i18n/cube-text";
 import { fill } from "@/i18n/text";
+import { tileFill } from "@/lib/cube";
 import { SPEEDS, type Player } from "./use-player";
 
 export function PlayButton({
@@ -129,7 +130,7 @@ export function MoveTiles({
             <button
               type="button"
               className={`tile${move.length > 2 ? " is-long" : ""}${state}`}
-              data-color={player.colors[i] ?? "U"}
+              data-color={tileFill(move, player.colors[i])}
               title={sentence}
               aria-label={fill(m.cube.step, { n: i + 1, move, sentence })}
               aria-current={!finished && i === current ? "step" : undefined}

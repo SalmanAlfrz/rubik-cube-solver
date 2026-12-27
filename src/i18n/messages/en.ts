@@ -267,7 +267,13 @@ export const en: Messages = {
   },
   solution: {
     title: "Solution",
-    wait: "This usually takes less than two seconds.",
+    wait: "This usually takes two to three seconds.",
+    method: "Method",
+    normal: "Regular",
+    normalHelp: "Only the outer sides turn.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M is the middle layer between left and right. One turn of it counts as one move.",
     failed: "The moves could not be shown",
     checkColors: "Check the colors",
     signIn: "Sign in to save",

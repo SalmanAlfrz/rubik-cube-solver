@@ -280,7 +280,13 @@ export const ro: Messages = {
   },
   solution: {
     title: "Soluție",
-    wait: "De obicei durează sub două secunde.",
+    wait: "De obicei durează două-trei secunde.",
+    method: "Metodă",
+    normal: "Obișnuită",
+    normalHelp: "Se rotesc doar fețele exterioare.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M este stratul din mijloc, dintre stânga și dreapta. O rotire a lui se numără ca o mutare.",
     failed: "Mutările nu au putut fi afișate",
     checkColors: "Verifică culorile",
     signIn: "Conectează-te ca să salvezi",

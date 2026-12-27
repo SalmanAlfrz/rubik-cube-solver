@@ -37,6 +37,29 @@ async function playToEnd(page: Page) {
   ).toBeVisible();
 }
 
+test("a 3x3 can be solved with M, and that choice stays", async ({ page }) => {
+  // Two turns that M does in one.
+  await open(page, `/solusi?rubik=${stateAfter(3, ["R", "L'"])}`);
+  const steps = page.getByRole("list", { name: "Semua langkah" });
+  await expect(steps.getByRole("button")).toHaveCount(2, SOLVING);
+  await button(page, "M slice").click();
+  await expect(steps.getByRole("button")).toHaveText(["M'"], SOLVING);
+  await expect(button(page, "M slice")).toBeFocused();
+  await expect(page).toHaveURL(/&rumus=m-slice$/);
+  await playToEnd(page);
+
+  await reload(page);
+  await expect(steps.getByRole("button")).toHaveText(["M'"], SOLVING);
+  await button(page, "Biasa").click();
+  await expect(steps.getByRole("button")).toHaveCount(2, SOLVING);
+  await expect(page).not.toHaveURL(/rumus/);
+
+  // The 2x2 has no middle layer.
+  await open(page, `/solusi?rubik=${stateAfter(2, ["R"])}`);
+  await expect(steps.getByRole("button")).toHaveCount(1, SOLVING);
+  await expect(button(page, "M slice")).toHaveCount(0);
+});
+
 test("a guest copies a cube by hand and follows the steps", async ({
   page,
 }) => {

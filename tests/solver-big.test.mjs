@@ -21,7 +21,7 @@ for (const [n, cubes, longest] of [
       const state = stateAfter(n, [...scramble(n), ...hold]);
       assert.deepEqual(checkCube(state), []);
       const started = performance.now();
-      const { moves } = solveCube(state);
+      const { moves } = solveCube(state, { limitMs: 100 });
       const ms = performance.now() - started;
       assert.ok(isSolved(applyMoves(state, n, moves), n), state);
       assert.ok(moves.length <= longest, `${moves.length} moves`);

@@ -266,7 +266,13 @@ export const ko: Messages = {
   },
   solution: {
     title: "풀이",
-    wait: "보통 2초도 걸리지 않아요.",
+    wait: "보통 2~3초 걸려요.",
+    method: "방식",
+    normal: "기본",
+    normalHelp: "바깥쪽 면만 돌려요.",
+    mSlice: "M 슬라이스",
+    mSliceHelp:
+      "M은 왼쪽과 오른쪽 사이의 가운데 층이에요. 한 번 돌리면 한 번의 회전으로 세요.",
     failed: "회전 순서를 보여 줄 수 없어요",
     checkColors: "색 확인하기",
     signIn: "로그인하고 저장하기",

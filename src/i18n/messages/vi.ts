@@ -254,7 +254,13 @@ export const vi: Messages = {
   },
   solution: {
     title: "Lời giải",
-    wait: "Thường mất chưa tới hai giây.",
+    wait: "Thường mất hai đến ba giây.",
+    method: "Cách giải",
+    normal: "Thông thường",
+    normalHelp: "Chỉ xoay các mặt ngoài.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M là tầng giữa, nằm giữa mặt trái và mặt phải. Mỗi lần xoay tầng này tính là một bước.",
     failed: "Chưa hiển thị được các bước",
     checkColors: "Kiểm tra màu",
     signIn: "Đăng nhập để lưu",

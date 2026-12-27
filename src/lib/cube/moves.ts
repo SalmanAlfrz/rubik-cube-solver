@@ -1,4 +1,5 @@
 import {
+  EMPTY,
   FACES,
   NORMALS,
   faceOf,
@@ -178,14 +179,16 @@ export function tileColors(
   return moves.map((text) => {
     const move = parseMove(text, n);
     if (!move) return null;
-    if (move.whole) {
-      state = applyMove(state, n, move);
-      return null;
-    }
-    if (move.from > 0 || n % 2 === 0) return null;
     const color = state[faceStart(n, move.face) + (n * n - 1) / 2];
+    // The middle layer carries the centers along, just like the whole cube.
+    state = applyMove(state, n, move);
+    if (move.whole || move.from > 0 || n % 2 === 0) return null;
     return (FACES as readonly string[]).includes(color)
       ? (color as Face)
       : null;
   });
 }
+
+/** What a tile is drawn in. M, E and S are gray, since they turn no side. */
+export const tileFill = (move: string, color: Face | null = null) =>
+  color ?? (/^[MES]/.test(move) ? EMPTY : "U");

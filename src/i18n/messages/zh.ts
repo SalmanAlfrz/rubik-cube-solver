@@ -227,7 +227,12 @@ export const zh: Messages = {
   },
   solution: {
     title: "解法",
-    wait: "通常不到两秒。",
+    wait: "通常需要两到三秒。",
+    method: "解法",
+    normal: "普通",
+    normalHelp: "只转动外侧的面。",
+    mSlice: "M 中层",
+    mSliceHelp: "M 是左右两面之间的中间层，转动一次算一步。",
     failed: "没能显示步骤",
     checkColors: "检查颜色",
     signIn: "登录后保存",

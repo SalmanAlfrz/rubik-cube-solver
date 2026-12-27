@@ -266,7 +266,13 @@ export const hu: Messages = {
   },
   solution: {
     title: "Megoldás",
-    wait: "Ez általában két másodpercnél is rövidebb.",
+    wait: "Ez általában két-három másodperc.",
+    method: "Módszer",
+    normal: "Hagyományos",
+    normalHelp: "Csak a külső oldalak forognak.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "Az M a bal és a jobb oldal közötti középső réteg. Egy elforgatása egy lépésnek számít.",
     failed: "A lépéseket nem sikerült megjeleníteni",
     checkColors: "Színek ellenőrzése",
     signIn: "Bejelentkezés a mentéshez",

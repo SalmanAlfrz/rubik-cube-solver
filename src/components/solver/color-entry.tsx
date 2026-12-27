@@ -11,6 +11,7 @@ import { useText } from "@/i18n/client";
 import { issueText } from "@/i18n/cube-text";
 import { fill, type Text } from "@/i18n/text";
 import {
+  readMethod,
   saveDraft,
   saveSolution,
   useDraft,
@@ -312,10 +313,11 @@ function Workbench({
     }
     dispatch({ type: "issues", issues: [] });
     setSolving(true);
+    const method = size === 3 ? readMethod() : "normal";
     const result = await sendJson<{ moves: string[]; solverVersion: string }>(
       "/api/solve",
       "POST",
-      { cubeState: colors },
+      { cubeState: colors, method },
     );
     if (!result.ok) {
       setSolving(false);
@@ -323,8 +325,8 @@ function Workbench({
         { kind: "failed", message: result.message, stickers: [], faces: [] },
       ]);
     }
-    saveSolution({ cubeState: colors, ...result.data });
-    router.push(solutionLink(colors, s.mode));
+    saveSolution({ cubeState: colors, method, ...result.data });
+    router.push(solutionLink(colors, s.mode, method));
   }
 
   const counts = countColors(colors);

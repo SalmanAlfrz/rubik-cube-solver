@@ -14,11 +14,16 @@ import { Button } from "@/components/ui/button";
 import { useText } from "@/i18n/client";
 import { moveText } from "@/i18n/cube-text";
 import { fill } from "@/i18n/text";
-import { readSolution, saveSolution, type Solution } from "@/lib/browser-store";
-import type { CubeSize } from "@/lib/cube";
+import {
+  readSolution,
+  saveMethod,
+  saveSolution,
+  type Solution,
+} from "@/lib/browser-store";
+import { tileFill, type CubeSize } from "@/lib/cube";
 import { sendJson } from "@/lib/send";
 import { solutionLink } from "@/lib/solution-link";
-import type { InputMode } from "@/lib/types";
+import { SOLVE_METHODS, type InputMode, type SolveMethod } from "@/lib/types";
 
 type CubeProps = {
   size: CubeSize;
@@ -28,9 +33,14 @@ type CubeProps = {
 };
 
 /** Finds the steps for the cube in the address, then plays them. */
-export function SolutionLoader(props: CubeProps) {
-  const { cubeState } = props;
+export function SolutionLoader({
+  initialMethod,
+  ...props
+}: CubeProps & { initialMethod: SolveMethod }) {
+  const { size, cubeState, mode } = props;
   const { m } = useText();
+  const [method, setMethod] = useState(initialMethod);
+  const [switched, setSwitched] = useState(false);
   const [attempt, setAttempt] = useState(0);
   // Kept here because the button moves to another place after the last step.
   const [saving, setSaving] = useState<SaveStatus>("idle");
@@ -43,15 +53,15 @@ export function SolutionLoader(props: CubeProps) {
     async function load(): Promise<
       { solution: Solution } | { error?: string }
     > {
-      const stored = readSolution(cubeState);
+      const stored = readSolution(cubeState, method);
       if (stored) return { solution: stored };
-      const sent = await sendJson<Omit<Solution, "cubeState">>(
+      const sent = await sendJson<Pick<Solution, "moves" | "solverVersion">>(
         "/api/solve",
         "POST",
-        { cubeState },
+        { cubeState, method },
       );
       if (!sent.ok) return { error: sent.message };
-      const solution = { cubeState, ...sent.data };
+      const solution = { cubeState, method, ...sent.data };
       saveSolution(solution);
       return { solution };
     }
@@ -59,15 +69,32 @@ export function SolutionLoader(props: CubeProps) {
     return () => {
       current = false;
     };
-  }, [cubeState, attempt]);
+  }, [cubeState, method, attempt]);
+
+  function choose(next: SolveMethod) {
+    if (next === method) return;
+    saveMethod(next);
+    setMethod(next);
+    setSwitched(true);
+    setSaving("idle");
+    setResult(null);
+    window.history.replaceState(null, "", solutionLink(cubeState, mode, next));
+  }
+  // Only a 3x3 has a second method.
+  const choice = size === 3 && (
+    <MethodChoice method={method} choose={choose} keepFocus={switched} />
+  );
 
   if (!result)
     return (
-      <div className="wrap" role="status">
+      <div className="wrap">
         <div className="page-title">
           <div>
-            <h1>{m.fill.solving}</h1>
-            <p>{m.solution.wait}</p>
+            <div className="stack gap-2.5" role="status">
+              <h1>{m.fill.solving}</h1>
+              <p>{m.solution.wait}</p>
+            </div>
+            {choice}
           </div>
         </div>
       </div>
@@ -78,6 +105,7 @@ export function SolutionLoader(props: CubeProps) {
         <div className="page-title">
           <div>
             <h1>{m.solution.failed}</h1>
+            {choice}
           </div>
         </div>
         <div className="warning" role="alert">
@@ -104,6 +132,7 @@ export function SolutionLoader(props: CubeProps) {
     <SolutionView
       {...props}
       moves={result.solution.moves}
+      choice={choice}
       action={
         <SaveButton
           {...props}
@@ -113,6 +142,41 @@ export function SolutionLoader(props: CubeProps) {
         />
       }
     />
+  );
+}
+
+/** Switches between only outer turns and also M. */
+function MethodChoice({
+  method,
+  choose,
+  keepFocus,
+}: {
+  method: SolveMethod;
+  choose: (method: SolveMethod) => void;
+  /** The buttons are drawn anew with every solution. */
+  keepFocus: boolean;
+}) {
+  const text = useText().m.solution;
+  const names = { normal: text.normal, "m-slice": text.mSlice };
+  return (
+    <div className="method">
+      <div className="segmented" role="group" aria-label={text.method}>
+        {SOLVE_METHODS.map((each) => (
+          <button
+            key={each}
+            type="button"
+            aria-pressed={each === method}
+            autoFocus={keepFocus && each === method}
+            onClick={() => choose(each)}
+          >
+            {names[each]}
+          </button>
+        ))}
+      </div>
+      <p className="fine">
+        {method === "m-slice" ? text.mSliceHelp : text.normalHelp}
+      </p>
+    </div>
   );
 }
 
@@ -138,7 +202,7 @@ function SaveButton({
     return (
       <Button asChild variant="outline">
         <Link
-          href={`/masuk?kembali=${encodeURIComponent(solutionLink(cubeState, mode))}`}
+          href={`/masuk?kembali=${encodeURIComponent(solutionLink(cubeState, mode, solution.method))}`}
         >
           {text.signIn}
         </Link>
@@ -172,11 +236,14 @@ export function SolutionView({
   size,
   cubeState,
   moves = NO_MOVES,
+  choice,
   action,
 }: {
   size: CubeSize;
   cubeState: string;
   moves?: string[];
+  /** The buttons for another method. */
+  choice?: React.ReactNode;
   action?: React.ReactNode;
 }) {
   const { m, count, sentences } = useText();
@@ -234,6 +301,7 @@ export function SolutionView({
               text.keep,
             )}
           </p>
+          {choice}
         </div>
         {!finished && (
           <div className="line">
@@ -283,7 +351,7 @@ export function SolutionView({
             >
               <span
                 className={`tile tile-giant${/[a-z]|^\d/.test(move) ? " is-wide" : ""}`}
-                data-color={player.colors[current] ?? "U"}
+                data-color={tileFill(move, player.colors[current])}
               >
                 {move.replace("'", "")}
                 {move.endsWith("'") && <i>&apos;</i>}

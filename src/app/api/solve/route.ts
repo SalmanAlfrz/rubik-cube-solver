@@ -8,8 +8,8 @@ export const runtime = "nodejs";
 
 export function POST(request: Request) {
   return withApi(request, async () => {
-    const { cubeState } = solveSchema.parse(await readJson(request));
-    const result = await solve(cubeState).catch((error: unknown) => {
+    const { cubeState, method } = solveSchema.parse(await readJson(request));
+    const result = await solve(cubeState, method).catch((error: unknown) => {
       if (!(error instanceof SolverBusyError)) throw error;
       throw new ApiError(503, "SOLVER_BUSY");
     });

@@ -3,6 +3,7 @@
 Aplikasi web untuk menyelesaikan rubik, belajar caranya, dan mencoba pola.
 
 - **Solver** untuk 2x2, 3x3, 4x4, dan 5x5. Isi warna dengan mengetuk stiker atau lewat kamera, lalu ikuti langkahnya di rubik 3D.
+- **Dua rumus untuk 3x3:** biasa, atau dengan M slice (lapis tengah) yang langkahnya sering lebih sedikit.
 - **Belajar**: materi bertahap dengan peraga 3D. Progres tersimpan untuk pengguna yang masuk.
 - **Pola**: galeri pola beserta cara membuatnya.
 - **Timer**: latihan kecepatan dengan acakan otomatis, grafik, dan rekor.
@@ -69,5 +70,5 @@ Mulai dari [docs/architecture.md](docs/architecture.md) untuk susunan kode, cara
 ## Kalau ada masalah
 
 - **Database tidak tersambung:** jalankan `npm run doctor`, lalu ikuti sarannya.
-- **Port 3000 terpakai:** isi `BETTER_AUTH_URL=http://localhost:3001` di `.env.local`, lalu `npm run dev -- --port 3001`. Alamatnya harus sama persis, kalau tidak permintaan ditolak.
+- **Port 3000 terpakai:** `npm run dev` pindah sendiri ke port berikutnya, misalnya 3001. Buka alamat yang ditulisnya; tidak ada yang perlu diatur. Untuk `npm run start`, `BETTER_AUTH_URL` di `.env.local` harus sama persis dengan alamat yang dibuka, kalau tidak permintaan ditolak.
 - **Kamera tidak muncul:** browser hanya mengizinkan kamera di localhost atau https. Mengisi warna manual selalu bisa.

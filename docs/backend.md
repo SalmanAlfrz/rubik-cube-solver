@@ -23,20 +23,20 @@ Authenticate every entrypoint before calling a service. `withApiSession` perform
 
 ## Endpoints
 
-| Method and path                              | Who     | Result                                                      |
-| -------------------------------------------- | ------- | ----------------------------------------------------------- |
-| `POST /api/solve`                            | anyone  | `{ moves, solverVersion, moveCount, elapsedMs }`            |
-| `GET /api/lessons`, `GET /api/lessons/:slug` | anyone  | published lessons; `status` is null for guests              |
-| `PUT /api/lessons/:slug/progress`            | account | saves `belum`, `sedang`, or `selesai`                       |
-| `GET /api/patterns`                          | anyone  | the pattern library                                         |
-| `GET`, `POST /api/solves`                    | account | own saved solutions; saving checks that the moves solve it  |
-| `GET`, `DELETE /api/solves/:id`              | account | one own solution                                            |
-| `GET`, `POST /api/times`                     | account | own times: count, best, and the latest 100                  |
-| `DELETE /api/times/:id`                      | account | removes one own time                                        |
-| `GET`, `POST /api/admin/lessons`             | admin   | all lessons with drafts; `POST` answers 409 for a used slug |
-| `PATCH`, `DELETE /api/admin/lessons/:id`     | admin   | changes some fields, or removes the lesson                  |
-| `GET`, `POST /api/admin/patterns`            | admin   | all patterns; the slug comes from the name                  |
-| `PATCH`, `DELETE /api/admin/patterns/:id`    | admin   | replaces the pattern's fields; the slug stays the same      |
+| Method and path                              | Who     | Result                                                                      |
+| -------------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `POST /api/solve`                            | anyone  | `{ moves, solverVersion, moveCount, elapsedMs }`; `method` may be `m-slice` |
+| `GET /api/lessons`, `GET /api/lessons/:slug` | anyone  | published lessons; `status` is null for guests                              |
+| `PUT /api/lessons/:slug/progress`            | account | saves `belum`, `sedang`, or `selesai`                                       |
+| `GET /api/patterns`                          | anyone  | the pattern library                                                         |
+| `GET`, `POST /api/solves`                    | account | own saved solutions; saving checks that the moves solve it                  |
+| `GET`, `DELETE /api/solves/:id`              | account | one own solution                                                            |
+| `GET`, `POST /api/times`                     | account | own times: count, best, and the latest 100                                  |
+| `DELETE /api/times/:id`                      | account | removes one own time                                                        |
+| `GET`, `POST /api/admin/lessons`             | admin   | all lessons with drafts; `POST` answers 409 for a used slug                 |
+| `PATCH`, `DELETE /api/admin/lessons/:id`     | admin   | changes some fields, or removes the lesson                                  |
+| `GET`, `POST /api/admin/patterns`            | admin   | all patterns; the slug comes from the name                                  |
+| `PATCH`, `DELETE /api/admin/patterns/:id`    | admin   | replaces the pattern's fields; the slug stays the same                      |
 
 `POST` and `PATCH` accept `Content-Type: application/json`. Every mutation, including DELETE and the public `/api/solve`, requires an `Origin` header matching `BETTER_AUTH_URL`; browsers send it for same-origin fetches, command-line clients must set it. Results come in `data`. IDs are UUIDs and timestamps are ISO strings.
 

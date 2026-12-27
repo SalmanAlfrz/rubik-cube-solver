@@ -11,7 +11,7 @@ export default async function SolutionPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { rubik, cara } = await searchParams;
+  const { rubik, cara, rumus } = await searchParams;
   const cubeState = typeof rubik === "string" ? rubik : "";
   const size = sizeOf(cubeState);
   // An address without a solvable cube has nothing to show.
@@ -23,6 +23,7 @@ export default async function SolutionPage({
       size={size}
       cubeState={cubeState}
       mode={cara === "kamera" ? "camera" : "manual"}
+      initialMethod={size === 3 && rumus === "m-slice" ? "m-slice" : "normal"}
       signedIn={Boolean(await getSession())}
     />
   );

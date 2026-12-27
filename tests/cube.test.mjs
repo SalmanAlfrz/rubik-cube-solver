@@ -51,6 +51,14 @@ test("notation follows the cube size", () => {
     "F",
     null,
   ]);
+  // M and wide turns through the middle carry the centers along.
+  assert.deepEqual(tileColors(3, solvedState(3), ["M", "D2", "M'", "D"]), [
+    null,
+    "F",
+    null,
+    "D",
+  ]);
+  assert.deepEqual(tileColors(5, solvedState(5), ["3Rw", "U"]), ["R", "F"]);
 });
 
 test("every size has the pieces a real cube has", () => {

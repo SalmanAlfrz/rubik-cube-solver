@@ -280,7 +280,13 @@ export const it: Messages = {
   },
   solution: {
     title: "Soluzione",
-    wait: "Di solito bastano meno di due secondi.",
+    wait: "Di solito bastano due o tre secondi.",
+    method: "Metodo",
+    normal: "Normale",
+    normalHelp: "Girano solo le facce esterne.",
+    mSlice: "M slice",
+    mSliceHelp:
+      "M è lo strato centrale tra sinistra e destra. Ogni suo giro conta come una mossa.",
     failed: "Impossibile mostrare le mosse",
     checkColors: "Controlla i colori",
     signIn: "Accedi per salvare",

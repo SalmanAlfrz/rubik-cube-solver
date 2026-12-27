@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { useText } from "@/i18n/client";
 import { fill } from "@/i18n/text";
 import { saveDraft } from "@/lib/browser-store";
-import { FILL_ORDER, type Face } from "@/lib/cube";
+import { EMPTY, FILL_ORDER, type Face } from "@/lib/cube";
 import { readCamera, readColor } from "@/lib/scan";
 import {
   NEW_SCAN,
@@ -171,7 +171,7 @@ export function CameraScan() {
     open(cameras[(cameras.indexOf(now) + 1) % cameras.length]);
   }
 
-  const { from, turn, to } = guidance(scan);
+  const { from, turn, to, lost } = guidance(scan);
   const { live } = scan;
   /** A side we do not have yet is in the aiming square. */
   const found = live && !scan.sides[live.face] ? live : null;
@@ -188,18 +188,18 @@ export function CameraScan() {
   const pictureTurn = turn && (mirror ? FLIPPED_TURN[turn] : turn);
   const center = (face: Face) =>
     fill(m.fill.sideCenter, { side: m.side[face], color: m.color[face] });
+  // One instruction per side. It stays until that side is kept, however much
+  // the picture shakes; the dots show what the camera sees in the meantime.
   const [title, advice] = complete
     ? [text.complete, text.completeText]
-    : found
-      ? [text.hold, center(found.face)]
-      : pictureTurn
-        ? [
-            text.turn[pictureTurn],
-            fill(text.until, { color: m.color[to.front] }),
-          ]
-        : from
-          ? [center(to.front), text.aim]
-          : [text.begin, text.start];
+    : pictureTurn
+      ? [
+          text.turn[pictureTurn],
+          lost ? text.aim : fill(text.until, { color: m.color[to.front] }),
+        ]
+      : from
+        ? [center(to.front), text.aim]
+        : [text.begin, text.start];
 
   return (
     <div className="wrap">
@@ -305,14 +305,22 @@ export function CameraScan() {
                     <i key={i} data-color={dots?.[i]} />
                   ))}
                 </div>
-                {ready && !found && !complete && (turn || !from) && (
+                {ready && !complete && (turn || !from) && (
                   <TurnGuide
-                    key={`${from?.front}${to.front}${mirror}`}
+                    key={`${scan.kept} ${scan.idle} ${mirror}`}
+                    away={!!found && found.held > 0.2}
                     turn={pictureTurn}
                     from={inPicture(sideAsHeld(scan.sides, from ?? to))}
-                    to={inPicture(
-                      sideAsHeld(scan.sides, turn ? to : turnPose(to, "down")),
-                    )}
+                    to={
+                      lost
+                        ? Array(9).fill(EMPTY)
+                        : inPicture(
+                            sideAsHeld(
+                              scan.sides,
+                              turn ? to : turnPose(to, "down"),
+                            ),
+                          )
+                    }
                   />
                 )}
                 {scan.kept > 0 && <span key={scan.kept} className="flash" />}
@@ -355,7 +363,7 @@ export function CameraScan() {
               <div className="scan-net" role="group" aria-label={text.read}>
                 {FILL_ORDER.map((face) => {
                   const known = sideColors(scan.sides, face);
-                  const now = !complete && (found?.face ?? to.front) === face;
+                  const now = !complete && !lost && to.front === face;
                   return (
                     <button
                       key={face}

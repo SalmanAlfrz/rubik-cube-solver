@@ -230,7 +230,6 @@ export const ja: Messages = {
     withoutCamera: "カメラがなくても、色はいつでも手で入力できます。",
     fillManually: "色を手で入力する",
     start: "緑の中心をカメラに向け、白の中心を上にします。",
-    hold: "そのまま動かさないで",
     turn: {
       left: "キューブを左に回す",
       right: "キューブを右に回す",

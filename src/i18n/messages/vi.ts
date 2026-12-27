@@ -228,7 +228,6 @@ export const vi: Messages = {
     withoutCamera: "Bạn luôn có thể nhập màu bằng tay mà không cần camera.",
     fillManually: "Nhập màu bằng tay",
     start: "Hướng tâm xanh lá vào camera, tâm trắng ở trên.",
-    hold: "Giữ yên một chút",
     turn: {
       left: "Xoay khối sang trái",
       right: "Xoay khối sang phải",

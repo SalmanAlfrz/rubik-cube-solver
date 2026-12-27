@@ -253,7 +253,6 @@ export const nl: Messages = {
     fillManually: "Kleuren met de hand invullen",
     start:
       "Richt het groene midden naar de camera, met het witte midden boven.",
-    hold: "Houd even stil",
     turn: {
       left: "Draai de kubus naar links",
       right: "Draai de kubus naar rechts",

@@ -254,7 +254,6 @@ export const fil: Messages = {
       "Puwede mong ilagay palagi ang mga kulay nang mano-mano, kahit walang camera.",
     fillManually: "Ilagay ang kulay nang mano-mano",
     start: "Iharap sa camera ang berdeng gitna, nasa itaas ang puting gitna.",
-    hold: "Huwag munang gumalaw",
     turn: {
       left: "Iikot ang cube pakaliwa",
       right: "Iikot ang cube pakanan",

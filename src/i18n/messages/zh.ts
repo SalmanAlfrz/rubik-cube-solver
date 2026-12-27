@@ -203,7 +203,6 @@ export const zh: Messages = {
     withoutCamera: "没有相机也可以随时手动填颜色。",
     fillManually: "手动填颜色",
     start: "绿色中心对着相机，白色中心朝上。",
-    hold: "请保持不动",
     turn: {
       left: "把魔方向左转",
       right: "把魔方向右转",

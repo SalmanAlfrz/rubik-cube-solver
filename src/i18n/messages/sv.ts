@@ -240,7 +240,6 @@ export const sv: Messages = {
     withoutCamera: "Du kan alltid fylla i färgerna för hand, utan kamera.",
     fillManually: "Fyll i färgerna för hand",
     start: "Rikta den gröna mitten mot kameran, med den vita mitten överst.",
-    hold: "Håll stilla",
     turn: {
       left: "Vrid kuben åt vänster",
       right: "Vrid kuben åt höger",

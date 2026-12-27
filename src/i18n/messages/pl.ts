@@ -265,7 +265,6 @@ export const pl: Messages = {
     withoutCamera: "Kolory zawsze można wpisać ręcznie, bez aparatu.",
     fillManually: "Wpisz kolory ręcznie",
     start: "Skieruj zielony środek do aparatu, biały środek na górze.",
-    hold: "Nie ruszaj kostką",
     turn: {
       left: "Obróć kostkę w lewo",
       right: "Obróć kostkę w prawo",

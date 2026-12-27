@@ -259,7 +259,6 @@ export const fr: Messages = {
       "Tu peux toujours entrer les couleurs à la main, sans caméra.",
     fillManually: "Entrer les couleurs à la main",
     start: "Montre le centre vert à la caméra, avec le centre blanc en haut.",
-    hold: "Ne bouge plus",
     turn: {
       left: "Tourne le cube vers la gauche",
       right: "Tourne le cube vers la droite",

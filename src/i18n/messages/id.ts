@@ -243,7 +243,6 @@ export const id = {
     withoutCamera: "Mengisi warna secara manual selalu bisa tanpa kamera.",
     fillManually: "Isi warna manual",
     start: "Hadapkan pusat hijau ke kamera, dengan pusat putih di atas.",
-    hold: "Tahan sebentar",
     turn: {
       left: "Putar rubik ke kiri",
       right: "Putar rubik ke kanan",

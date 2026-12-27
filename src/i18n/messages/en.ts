@@ -241,7 +241,6 @@ export const en: Messages = {
     fillManually: "Enter colors by hand",
     start:
       "Point the green center at the camera, with the white center on top.",
-    hold: "Hold still",
     turn: {
       left: "Turn the cube left",
       right: "Turn the cube right",

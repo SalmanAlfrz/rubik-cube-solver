@@ -239,7 +239,6 @@ export const ko: Messages = {
     withoutCamera: "카메라가 없어도 색은 언제든 직접 넣을 수 있어요.",
     fillManually: "색 직접 넣기",
     start: "초록색 가운데를 카메라로 향하게 하고, 흰색 가운데를 위로 하세요.",
-    hold: "잠시 그대로 두세요",
     turn: {
       left: "큐브를 왼쪽으로 돌리세요",
       right: "큐브를 오른쪽으로 돌리세요",

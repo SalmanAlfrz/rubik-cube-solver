@@ -96,7 +96,7 @@ function scanCube(state, how, { start = { front: "F", up: "U" }, slip } = {}) {
   let now = 0;
   const turns = [];
   while (missingSides(scan.sides).length) {
-    assert.ok(turns.length < 12, "the guide goes in circles");
+    assert.ok(turns.length < 16, "the guide goes in circles");
     const views = [0, 1, 2].map((x) =>
       readView(
         picture(seenFrom(state, pose), {
@@ -176,6 +176,7 @@ test("a side is kept only when it holds still, and only once", () => {
     from: { front: "F", up: "U" },
     turn: "left",
     to: { front: "R", up: "U" },
+    lost: false,
   });
   // Still the same side: nothing new to keep.
   scan = show(show(scan, 0, 1300), 0, 2600);
@@ -257,6 +258,51 @@ test("any side can come first, held any way", () => {
       const { scan } = scanCube(state, LIGHTS["warm lamp"], { start });
       assert.equal(readCube(scan.sides), state, `${front} with ${up} on top`);
     }
+});
+
+test("in poor light the guide still ends, whatever side comes first", () => {
+  const solved = FACES.map((face) => face.repeat(9)).join("");
+  for (const how of Object.values(LIGHTS))
+    assert.equal(readCube(scanCube(solved, how).scan.sides), solved);
+  // Held in ways where the guide used to go in circles.
+  for (const [front, up] of ["FR", "DR", "DB", "BR", "LD"])
+    for (let i = 0; i < 2; i++) {
+      const { scan } = scanCube(
+        stateAfter(3, scramble(3)),
+        LIGHTS["dim and warm"],
+        { start: { front, up } },
+      );
+      assert.deepEqual(missingSides(scan.sides), []);
+    }
+});
+
+test("a shaky picture does not change what to do", () => {
+  const state = stateAfter(3, scramble(3));
+  const random = dice(5);
+  const view = (pose, cube) => ({
+    ...readView(picture(seenFrom(state, pose), { random, width: 120 })),
+    cube,
+  });
+  let pose = { front: "F", up: "U" };
+  let scan = NEW_SCAN;
+  let now = 0;
+  const show = (cube) =>
+    (scan = scanReducer(scan, {
+      type: "frame",
+      view: view(pose, cube),
+      now: (now += 100),
+    }));
+  for (let i = 0; i < 8; i++) show(true);
+  const told = guidance(scan);
+  // The same side, the next one for a moment, nothing, and back again.
+  for (let round = 0; round < 6; round++) {
+    pose = round % 2 ? turnPose({ front: "F", up: "U" }, told.turn) : pose;
+    for (const cube of [true, false, true, true, false, false, false, false])
+      show(cube);
+    pose = { front: "F", up: "U" };
+    assert.deepEqual(guidance(scan), told);
+  }
+  assert.equal(scan.kept, 1);
 });
 
 test("without help from the camera the button still works", () => {

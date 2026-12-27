@@ -9,14 +9,18 @@ const POINT: Record<Turn, number> = { down: 0, left: 90, up: 180, right: 270 };
 
 /**
  * A see-through cube over the camera picture that shows the next turn: the side
- * in front moves away and the next one takes its place. Without a turn it leans
- * a little, to show which side belongs on top.
+ * in front moves away and the next one takes its place. It does that twice, and
+ * then only the arrow stays. Without a turn it leans a little, to show which
+ * side belongs on top.
  */
 export function TurnGuide({
+  away,
   turn,
   from,
   to,
 }: {
+  /** Step aside, because the camera is reading a side. */
+  away: boolean;
   turn: Turn | null;
   from: Stickers;
   to: Stickers;
@@ -29,10 +33,16 @@ export function TurnGuide({
     </div>
   );
   return (
-    <div className="turn-guide" data-turn={turn ?? "lean"} aria-hidden>
-      <div className="turn-cube">
-        {side(from, "turn-from")}
-        {side(to, "turn-to")}
+    <div
+      className={`turn-guide${away ? " is-away" : ""}`}
+      data-turn={turn ?? "lean"}
+      aria-hidden
+    >
+      <div className="turn-scene">
+        <div className="turn-cube">
+          {side(from, "turn-from")}
+          {side(to, "turn-to")}
+        </div>
       </div>
       {turn && (
         <ArrowBigDown

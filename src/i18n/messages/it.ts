@@ -254,7 +254,6 @@ export const it: Messages = {
     fillManually: "Inserisci i colori a mano",
     start:
       "Punta il centro verde verso la fotocamera, con il centro bianco in alto.",
-    hold: "Resta fermo",
     turn: {
       left: "Ruota il cubo a sinistra",
       right: "Ruota il cubo a destra",

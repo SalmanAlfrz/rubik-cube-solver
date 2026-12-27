@@ -281,8 +281,27 @@ test("the camera keeps each side by itself and says how to turn", async ({
         : [],
     );
   const kept = (face: Face) => page.locator(`.scan-net [data-side="${face}"]`);
-  const heading = (name: string) =>
-    expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  const said: string[] = [];
+  const heading = async (name: string) => {
+    said.push(name);
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+  };
+  // Everything the page tells the visitor to do, in order.
+  await page.addInitScript(() => {
+    const told: string[] = [];
+    Object.assign(window, { told });
+    const note = () => {
+      const now = document.querySelector(".workbench h2")?.textContent;
+      if (now && now !== told.at(-1)) told.push(now);
+    };
+    new MutationObserver(note).observe(document, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  });
 
   await open(page, "/scan");
   await button(page, "Nyalakan kamera").click();
@@ -305,6 +324,7 @@ test("the camera keeps each side by itself and says how to turn", async ({
       await button(page, "Cermin").click();
       await heading(text.scan.turn[turn]);
       await button(page, "Cermin").click();
+      await heading(text.scan.turn[mirrored[turn] as Turn]);
     }
     if (pose.front === "B") {
       // A side can be scanned again.
@@ -314,11 +334,16 @@ test("the camera keeps each side by itself and says how to turn", async ({
       await heading(`Sisi ${text.side.B}, pusat ${text.color.B}`);
       await show(pose);
       await expect(kept("B")).toBeEnabled();
+      await heading(text.scan.turn[mirrored[turn] as Turn]);
     }
     pose = turnPose(pose, turn);
     await show(pose);
   }
   await heading(text.scan.complete);
+  // One instruction per side, and no flicker in between.
+  expect(
+    await page.evaluate(() => (window as unknown as { told: string[] }).told),
+  ).toEqual(said.filter((name, i) => name !== said[i - 1]));
 
   await expect(page).toHaveURL(/\/isi-warna/);
   await expect(page.getByText("Warna ini datang dari kamera")).toBeVisible();

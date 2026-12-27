@@ -253,7 +253,6 @@ export const ro: Messages = {
     withoutCamera: "Poți completa oricând culorile manual, fără cameră.",
     fillManually: "Completează culorile manual",
     start: "Îndreaptă centrul verde spre cameră, cu centrul alb sus.",
-    hold: "Ține-l nemișcat",
     turn: {
       left: "Rotește cubul spre stânga",
       right: "Rotește cubul spre dreapta",

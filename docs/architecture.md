@@ -60,7 +60,9 @@ The tables take a few seconds to build. `src/instrumentation.ts` starts two thre
 
 The scanner looks at the picture ten times a second, in the browser; no picture leaves the device. `readView` accepts a side only when it sees nine even patches with gaps between them, so a wall or a hand is never kept. A side that stays still for 0.6 seconds is kept by itself, and `guidance` picks the turn for the next one: five quarter turns show all six sides.
 
-People do not always turn the way they are told. `scanReducer` therefore keeps track of how likely each way of holding the cube is. `readCube` gives every color exactly nine stickers and prefers a cube that can exist, which corrects most misread stickers. Visitors can still change colors on the next page.
+A hand shakes, so what the camera sees changes all the time. The instruction does not follow that: it changes only when a side is kept. The dots on the stickers show the rest.
+
+People do not always turn the way they are told. `scanReducer` therefore keeps track of how likely each way of holding the cube is. When two turns in a row bring nothing new, it stops guessing and goes all round with five turns that work however the cube is held. `readCube` gives every color exactly nine stickers and prefers a cube that can exist, which corrects most misread stickers. Visitors can still change colors on the next page.
 
 Reading always uses the picture as the camera sees it. The mirror only changes what is shown, so `camera-scan.tsx` swaps left and right for the dots, the arrow and the text together. `tests/scan.test.mjs` draws cubes in different light, with and without stickers, and scans them.
 

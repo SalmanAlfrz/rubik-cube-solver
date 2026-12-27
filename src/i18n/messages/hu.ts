@@ -239,7 +239,6 @@ export const hu: Messages = {
     withoutCamera: "A színeket kamera nélkül, kézzel is mindig megadhatod.",
     fillManually: "Színek megadása kézzel",
     start: "Fordítsd a zöld közepet a kamera felé, a fehér közép legyen felül.",
-    hold: "Tartsd mozdulatlanul",
     turn: {
       left: "Fordítsd balra a kockát",
       right: "Fordítsd jobbra a kockát",

@@ -255,7 +255,6 @@ export const pt: Messages = {
     withoutCamera: "Você sempre pode preencher as cores à mão, sem câmera.",
     fillManually: "Preencher as cores à mão",
     start: "Aponte o centro verde para a câmera, com o centro branco em cima.",
-    hold: "Segure firme",
     turn: {
       left: "Gire o cubo para a esquerda",
       right: "Gire o cubo para a direita",

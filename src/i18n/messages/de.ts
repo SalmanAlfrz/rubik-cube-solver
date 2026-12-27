@@ -249,7 +249,6 @@ export const de: Messages = {
       "Von Hand kannst du die Farben immer eingeben, auch ohne Kamera.",
     fillManually: "Farben von Hand eingeben",
     start: "Richte die grüne Mitte zur Kamera, mit der weißen Mitte oben.",
-    hold: "Kurz stillhalten",
     turn: {
       left: "Drehe den Würfel nach links",
       right: "Drehe den Würfel nach rechts",

@@ -256,7 +256,6 @@ export const es: Messages = {
     withoutCamera: "Siempre puedes poner los colores a mano, sin cámara.",
     fillManually: "Poner los colores a mano",
     start: "Apunta el centro verde a la cámara, con el centro blanco arriba.",
-    hold: "No te muevas",
     turn: {
       left: "Gira el cubo a la izquierda",
       right: "Gira el cubo a la derecha",

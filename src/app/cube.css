@@ -2136,7 +2136,8 @@
   .camera .aim i[data-color]::after {
     content: "";
     display: block;
-    width: calc(26% + 34% * var(--held));
+    width: calc(16% + 44% * var(--held));
+    transition: width 150ms linear;
     aspect-ratio: 1;
     margin: auto;
     border-radius: 50%;
@@ -2149,7 +2150,7 @@
     display: grid;
   }
 
-  /* The next turn, over the picture: a cube that turns, then steps aside. */
+  /* The next turn, over the picture: a cube that turns twice, then an arrow. */
   .turn-guide {
     position: absolute;
     left: 50%;
@@ -2158,13 +2159,24 @@
     aspect-ratio: 1;
     translate: -50% -50%;
     container-type: size;
-    perspective: 340cqw;
     direction: ltr;
     pointer-events: none;
+    /* Quick to step aside, slow to return: a shaky picture must not make it
+       blink. */
+    transition: opacity 300ms 700ms;
+    --half: 50cqw;
+  }
+  .turn-guide.is-away {
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .turn-scene {
+    position: absolute;
+    inset: 0;
+    perspective: 340cqw;
     /* Without animation it stays, so the camera picture has to show through. */
     opacity: 0.55;
-    animation: turn-show 2.8s infinite;
-    --half: 50cqw;
+    animation: turn-show 2.4s 0.2s 2 both;
   }
   .turn-guide[data-turn="left"] {
     --axis: 0, 1, 0;
@@ -2188,11 +2200,14 @@
     transform-style: preserve-3d;
     transform: translateZ(calc(-1 * var(--half)))
       rotate3d(var(--axis), calc(var(--end) * var(--turned, 0.36)));
-    animation: turn-cube 2.8s infinite;
+    animation: turn-cube 2.4s 0.2s 2 both;
   }
-  .turn-guide[data-turn="lean"] .turn-cube {
-    --turned: 0.28;
-    animation: none;
+  .turn-guide[data-turn="lean"] {
+    .turn-scene,
+    .turn-cube {
+      --turned: 0.28;
+      animation: none;
+    }
   }
   .turn-cube .face {
     position: absolute;
@@ -2221,20 +2236,18 @@
     100% {
       opacity: 0;
     }
-    10%,
-    72% {
-      opacity: 0.9;
-    }
-    84% {
-      opacity: 0;
+    14%,
+    80% {
+      opacity: 0.85;
     }
   }
   @keyframes turn-cube {
     0%,
-    18% {
+    16% {
       transform: translateZ(calc(-1 * var(--half))) rotate3d(var(--axis), 0deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
     }
-    60%,
+    66%,
     100% {
       transform: translateZ(calc(-1 * var(--half)))
         rotate3d(var(--axis), var(--end));

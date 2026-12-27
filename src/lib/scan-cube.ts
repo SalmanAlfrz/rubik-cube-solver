@@ -29,10 +29,14 @@ export type Turn = "left" | "right" | "up" | "down";
 
 const TURNS: Turn[] = ["left", "down", "right", "up"];
 const START: Face = "F";
+/** Shows all six sides, however the cube is held when it starts. */
+const ALL_ROUND: Turn[] = ["left", "left", "down", "left", "left"];
+/** Turns in a row that may bring a side we know before we go all round. */
+const PATIENCE = 2;
 /** A side has to stay still this long before it is kept, in ms. */
 const HOLD = 600;
 /** A few bad pictures in between do not count as moving, in ms. */
-const BLINK = 250;
+const BLINK = 350;
 
 const cross = (a: Vec, b: Vec): Vec => [
   a[1] * b[2] - a[2] * b[1],
@@ -135,11 +139,14 @@ export type Scan = {
   sides: Sides;
   /** How many times a side was kept, also when it was scanned again. */
   kept: number;
+  /** Turns since then that only showed sides we already have. Once that is too
+   * many, it counts every turn, to go all round. */
+  idle: number;
   /** The side in the aiming square, and how long it has been still, 0 to 1. */
   live: {
     face: Face;
+    /** Evened out over the last pictures, so grain does not count. */
     cells: Rgb[];
-    first: Rgb[];
     since: number;
     seen: number;
     held: number;
@@ -152,21 +159,36 @@ export type ScanAction =
   | { type: "redo"; face: Face }
   | { type: "restart" };
 
-export const NEW_SCAN: Scan = { hold: null, sides: {}, kept: 0, live: null };
+export const NEW_SCAN: Scan = {
+  hold: null,
+  sides: {},
+  kept: 0,
+  idle: 0,
+  live: null,
+};
 
 export const missingSides = (sides: Sides) =>
   FACES.filter((face) => !sides[face]);
 
-/** What to do next: which way to turn, and how the cube is held after it. */
-export function guidance({ hold, sides }: Scan): {
+/**
+ * What to do next: which way to turn, and how the cube is held after it. When
+ * `lost`, the cube is not held the way we think, so `to` is only a guess.
+ */
+export function guidance({ hold, sides, idle }: Scan): {
   from: Pose | null;
   turn: Turn | null;
   to: Pose;
+  lost: boolean;
 } {
-  if (!hold) return { from: null, turn: null, to: upright(START) };
+  const lost = idle >= PATIENCE;
+  if (!hold) return { from: null, turn: null, to: upright(START), lost };
   const from = poseOf(hold);
-  const turn = sides[from.front] ? nextTurn(from, missingSides(sides)) : null;
-  return { from, turn, to: turn ? turnPose(from, turn) : from };
+  const turn = !sides[from.front]
+    ? null
+    : lost
+      ? ALL_ROUND[(idle - PATIENCE) % ALL_ROUND.length]
+      : nextTurn(from, missingSides(sides));
+  return { from, turn, to: turn ? turnPose(from, turn) : from, lost };
 }
 
 /** The colors of this cube in this light, from the centers seen so far. */
@@ -183,26 +205,78 @@ export function learnedColors(sides: Sides): References {
 }
 
 /** The side a center belongs to. In doubt it is the one we asked for. */
-function sideWith(center: Rgb, scan: Scan, trust: number): Face {
+function sideWith(
+  center: Rgb,
+  scan: Scan,
+  trust: number,
+  from: readonly Face[] = FACES,
+): Face {
   const lab = toLab(center);
   const colors = learnedColors(scan.sides);
   const wanted = guidance(scan).to.front;
   const far = (face: Face) =>
     distance(lab, colors[face]) -
     (face === wanted && !scan.sides[face] ? trust : 0);
-  return FACES.reduce((best, face) => (far(face) < far(best) ? face : best));
+  return from.reduce((best, face) => (far(face) < far(best) ? face : best));
 }
 
+const apart = (a: Rgb[], b: Rgb[]) =>
+  a.map((rgb, i) => distance(toLab(rgb), toLab(b[i])));
 const isSteady = (before: Rgb[], now: Rgb[]) =>
-  before.every((rgb, i) => distance(toLab(rgb), toLab(now[i])) < 10);
+  apart(before, now).every((d) => d < 14);
+const blend = (before: Rgb[], now: Rgb[]) =>
+  before.map((rgb, i) => rgb.map((v, c) => v * 0.7 + now[i][c] * 0.3) as Rgb);
+
+/** Turns a side a quarter, as if the cube rolled in front of the camera. */
+const rolled = (cells: Rgb[]) =>
+  cells.map((_, i) => cells[(2 - (i % 3)) * 3 + Math.floor(i / 3)]);
+
+/** How many stickers differ between two pictures, however the side is held. */
+function differences(kept: Rgb[], now: Rgb[]) {
+  // In the dark all colors lie closer together.
+  const brightest = Math.max(...kept.map((rgb) => toLab(rgb)[0]));
+  const limit = Math.max(9, brightest * 0.2);
+  let cells = now;
+  let least = 9;
+  for (let quarter = 0; quarter < 4; quarter++, cells = rolled(cells))
+    least = Math.min(least, apart(kept, cells).filter((d) => d > limit).length);
+  return least;
+}
+
+/** The side in the aiming square. */
+function sideInView(cells: Rgb[], scan: Scan): Face {
+  const { hold, sides } = scan;
+  // While the last side is still there, a change of light must not turn it
+  // into the side that comes next.
+  const last = hold && sides[hold.front];
+  if (last && apart(last.cells, cells).filter((d) => d < 14).length >= 8)
+    return hold.front;
+  const face = sideWith(cells[4], scan, 12);
+  const known = sides[face];
+  if (!known || differences(known.cells, cells) < 4) return face;
+  // In poor light two centers can look the same, but the other stickers tell
+  // that this is another side. `readCube` names the centers later.
+  return (
+    FACES.find(
+      (other) => sides[other] && differences(sides[other].cells, cells) < 2,
+    ) ?? sideWith(cells[4], scan, 30, missingSides(sides))
+  );
+}
 
 function keep(scan: Scan, face: Face, cells: Rgb[]): Scan {
-  const hold = follow(scan.hold, guidance(scan).turn, face);
-  if (scan.sides[face]) return { ...scan, hold };
+  const { turn, lost } = guidance(scan);
+  const hold = follow(scan.hold, turn, face);
+  if (scan.sides[face])
+    return {
+      ...scan,
+      hold,
+      idle: scan.idle + (scan.hold?.front === face ? 0 : 1),
+    };
   return {
     ...scan,
     hold,
     kept: scan.kept + 1,
+    idle: lost ? scan.idle + 1 : 0,
     sides: { ...scan.sides, [face]: { cells, up: poseOf(hold).up } },
   };
 }
@@ -212,7 +286,7 @@ export function scanReducer(scan: Scan, action: ScanAction): Scan {
   if (action.type === "redo") {
     const sides = { ...scan.sides };
     delete sides[action.face];
-    return { ...scan, sides, live: null };
+    return { ...scan, sides, idle: 0, live: null };
   }
   const { view } = action;
   if (!missingSides(scan.sides).length) return scan;
@@ -229,16 +303,16 @@ export function scanReducer(scan: Scan, action: ScanAction): Scan {
       : scan;
 
   const { cells } = view;
-  const face = sideWith(cells[4], scan, 12);
-  const same = live?.face === face && isSteady(live.first, cells);
+  const face = sideInView(cells, scan);
+  const same = live?.face === face && isSteady(live.cells, cells);
   const since = same ? live.since : action.now;
   const held = Math.min(1, (action.now - since) / HOLD);
-  const first = same ? live.first : cells;
+  const even = same ? blend(live.cells, cells) : cells;
   const next = {
     ...scan,
-    live: { face, cells, first, since, seen: action.now, held },
+    live: { face, cells: even, since, seen: action.now, held },
   };
-  return held < 1 ? next : keep(next, face, cells);
+  return held < 1 ? next : keep(next, face, even);
 }
 
 /** The colors of a side in reading order, as far as the light is known. */
